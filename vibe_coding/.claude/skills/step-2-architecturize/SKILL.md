@@ -25,7 +25,7 @@ The `cleancode` MCP server is the source for framework and storage choices. When
 - External managed services (topic 11): `getServiceOptions(kind)`, for example `getServiceOptions("cms")`.
 - Tags for recorded answers: `getAvailableScaffoldTags`.
 
-Full-stack frameworks such as Next.js, Laravel or Rails appear for both sides; when one is chosen for the frontend, ask whether it also serves the backend. If the server is unavailable or has nothing for a language, say so and propose options yourself.
+Full-stack frameworks such as Next.js, Laravel or Rails appear for both sides; when one is chosen for the frontend, ask whether it also serves the backend. If the server is unavailable or has nothing for a language, say so and propose options yourself. When no `mcp__cleancode__*` tool is available at all, tell the user once, before the first question, that the options come from your own knowledge, and how to enable the server: start Claude Code in `vibe_coding/` with `claude --mcp-config ../mcp/.mcp.json` (README, Quick start, step 2), then check `/mcp`. Do not stop the wizard for it.
 
 ## Wizard
 The topics below must be covered, but the questions are not fixed text. Write each question from what you found in the PRD, the answers so far and the existing code: say what you noticed and why it matters, then ask. For example, after the user picks React and Node.js: "We found that React and Node.js share one language (TypeScript). Do you want a monorepo?"

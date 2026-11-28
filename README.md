@@ -36,7 +36,7 @@ New here? Read the [sample outcomes](#3-sample-outcomes) first to see what the p
    cd vibe_coding
    claude --mcp-config ../mcp/.mcp.json
    ```
-   Approve the `cleancode` server if asked, then run `/mcp` to check that it shows 11 tools.
+   Approve the `cleancode` server if asked, then run `/mcp` to check that it shows 11 tools. If you skip this step, steps 2 and 3 still run, but they tell you that options and scaffolds come from the model's own knowledge instead of the server.
 3. Put a PRD in `vibe_coding/`, for example `docs/prd.md`, and run the step commands in order:
    ```
    /step-1-extract-prd docs/prd.md
