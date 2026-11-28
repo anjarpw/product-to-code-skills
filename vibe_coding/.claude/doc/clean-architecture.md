@@ -2,7 +2,7 @@
 
 From *Clean Architecture* (2017) by Robert C. Martin: which way dependencies should point. Each point has three do's and three don'ts. Treat them as heuristics, not laws: several don'ts are about overdoing a principle.
 
-[Back to the project overview](../../README.md) · Previous: [Clean Code](clean-code.md) · Next: [Domain-Driven Design](domain-driven-design.md)
+[Back to the project overview](../../../README.md) · Previous: [Clean Code](clean-code.md) · Next: [Domain-Driven Design](domain-driven-design.md)
 
 ## Contents
 - [2.1 The dependency rule](#21-the-dependency-rule)

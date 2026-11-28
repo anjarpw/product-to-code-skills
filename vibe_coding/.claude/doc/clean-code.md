@@ -2,7 +2,7 @@
 
 From *Clean Code* (2008) by Robert C. Martin: how the code inside a module should read. Each point has three do's and three don'ts. Treat them as heuristics, not laws: several don'ts are about overdoing a principle.
 
-[Back to the project overview](../../README.md) · Next: [Clean Architecture](clean-architecture.md)
+[Back to the project overview](../../../README.md) · Next: [Clean Architecture](clean-architecture.md)
 
 ## Contents
 - [1.1 Intention-revealing names](#11-intention-revealing-names)

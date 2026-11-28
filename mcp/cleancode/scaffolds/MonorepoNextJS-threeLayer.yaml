@@ -1,0 +1,61 @@
+# Scaffold: MonorepoNextJS-threeLayer
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <entity> and <use-case> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+
+base: create-next-app with TypeScript and the App Router
+notes:
+  - One Next.js app serves the pages and the API; the service and repository layers stay behind interfaces.
+  - Business logic lives only in server/services, the service layer. Route handlers, pages and repositories hold no business rules.
+  - Services depend on contracts, never on an ORM or a vendor SDK, so they do not know which one is used.
+  - Route handlers stay thin. They parse the request with a shared schema, call one service and map the result to a response.
+  - Only server/repositories imports the ORM. Client code never imports from server/.
+  - Every external service, such as auth, email, payments or a CMS, sits behind a contract. Only its folder in server/adapters imports its SDK.
+  - server/container.ts is the only place that chooses implementations.
+
+tree:
+  app/:
+    _: Pages and API routes (App Router)
+    <entity>/page.tsx: Client page that calls the API through the data-fetching hooks
+    api/:
+      _: Thin route handlers; each one calls a service from server/container.ts
+      <entity>/route.ts: List and create
+      <entity>/[id]/route.ts: Read, update and delete one resource
+  components/: Presentational components, no data fetching
+  lib/:
+    api-client.ts: fetch wrapper that turns error responses into typed errors
+    hooks/: Data-fetching hooks, one file per entity
+  shared/:
+    _: Imported by both client and server; no framework or ORM imports
+    schemas/: Request validation schemas, one file per entity
+    types.ts: Response DTOs
+  server/:
+    _: Server-only code
+    contracts/:
+      _: Interfaces only; vendor-neutral
+      <entity>.service.ts: Service contract
+      <entity>.repository.ts: Repository contract
+      <service>.gateway.ts: External service contract
+    services/:
+      _: Service layer, where the business logic lives
+      <entity>.service.ts: Use cases and business rules; checks authorization against the caller
+    repositories/:
+      _: One subfolder per storage implementation, each implementing server/contracts
+      prisma/:
+        client.ts: Database client singleton
+        <entity>.repository.ts: ORM implementation of the repository contract
+      memory/:
+        <entity>.repository.ts: In-memory implementation for tests and demos
+    adapters/:
+      _: Implementations of external service contracts
+      <service>/: The only folder that imports this service's SDK
+    auth/: Session reading and role guards
+    errors.ts: Application errors and their HTTP status, mapped in one place
+    container.ts: Composition root; picks implementations from configuration
+  prisma/:
+    schema.prisma: Data model
+    migrations/: Generated migrations
+    seed.ts: Development seed
+  tests/:
+    services/: Business logic tests against the in-memory repositories
+    api/: Route handler tests

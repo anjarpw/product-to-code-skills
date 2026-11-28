@@ -1,0 +1,58 @@
+# Scaffold: NextJS-Supabase-Ports
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <entity> and <use-case> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+
+base: create-next-app with TypeScript and the App Router; Supabase CLI for the local stack
+notes:
+  - Business logic lives only in server/services, the service layer. Pages, route handlers and adapters hold no business rules.
+  - Services depend only on server/domain and server/contracts, and receive implementations as arguments. They do not know that Supabase is used.
+  - Contracts are vendor-neutral. Their names, types and errors never mention Supabase or expose database rows, sessions or SDK errors.
+  - Supabase is an external managed service. Only server/adapters/supabase imports its SDK, except lib/supabase-browser.ts and middleware.ts for the auth session.
+  - Every other external service also gets a contract and its own adapter folder.
+  - Only server/container.ts chooses implementations. A lint rule on imports enforces these boundaries.
+  - A Supabase outage or a later move to self-hosted PostgreSQL changes adapters only.
+  - The service-role key is server-only. The browser uses the anon key, and row-level security protects the data.
+  - Row-level security policies live in migrations next to the tables they protect.
+
+tree:
+  app/:
+    _: Pages and route handlers
+    <entity>/page.tsx: Page for one entity
+    api/<entity>/route.ts: Thin route handler; calls a service from server/container.ts
+    auth/callback/route.ts: Passes the auth code to the auth contract
+  components/: Presentational components
+  lib/:
+    supabase-browser.ts: Browser client with the anon key, for auth state only
+  server/:
+    _: Server-only code
+    domain/: Entities and rules, with no SDK imports
+    services/:
+      _: Service layer, where the business logic lives; imports only domain and contracts
+      <use-case>.service.ts: One use case per file; checks authorization and applies business rules
+    contracts/:
+      _: Interfaces only; vendor-neutral
+      <entity>.repository.ts: Repository contract
+      auth.gateway.ts: Auth contract
+      storage.gateway.ts: File storage contract
+      <service>.gateway.ts: Contract for another external service
+    adapters/:
+      _: One folder per vendor, each implementing server/contracts
+      supabase/:
+        _: Supabase implementation of the contracts
+        client.ts: Server client created per request from the session cookie
+        <entity>.repository.ts: Implements a repository contract with Supabase queries
+        auth.gateway.ts: Implements the auth contract
+        storage.gateway.ts: Implements the file storage contract
+        mappers.ts: Maps database rows to domain types (anti-corruption layer)
+      <service>/: Implements another external service contract; the only folder that imports its SDK
+      memory/: In-memory implementations of the contracts for tests
+    container.ts: Composition root
+  supabase/:
+    config.toml: Local stack configuration
+    migrations/: Tables, row-level security policies and functions
+    seed.sql: Development seed
+  middleware.ts: Refreshes the session cookie
+  tests/:
+    services/: Business logic tests against the in-memory adapters
+    contract/: Adapter tests against the local Supabase stack

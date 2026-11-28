@@ -1,0 +1,78 @@
+# Scaffold: Monorepo-ReactVite-NestJS-CleanArchitecture
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <entity>, <feature> and <use-case> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+
+base: npm workspaces; apps/web from "npm create vite" (react-ts), apps/api from "nest new"
+notes:
+  - The dependency rule points inward. domain imports nothing; application imports domain; adapters and infrastructure import application.
+  - Business logic lives in the API's domain (rules) and application (service layer). Controllers and adapters hold no business rules.
+  - NestJS decorators and modules stay in adapters and infrastructure, never in domain or application.
+  - Use cases depend on contracts (interfaces) declared in application; adapters implement them.
+  - Every database and external service sits behind a contract. Only adapters and infrastructure import its SDK.
+  - The web app has its own service layer for client-side logic, behind contracts. Authorization and rules of record stay in the API.
+  - packages/shared is the only code both apps import. It holds schemas and DTOs, no logic.
+
+tree:
+  package.json: Workspace root; scripts that run both apps
+  apps/:
+    api/:
+      _: NestJS backend
+      src/:
+        domain/:
+          _: Entities, aggregates, value objects and domain errors; plain TypeScript
+          <entity>.ts: Aggregate or entity with its invariants
+          value-objects/: Small immutable types such as quantities and codes
+          errors.ts: Domain errors
+        application/:
+          _: Service layer, where the business logic lives
+          <use-case>.service.ts: One use case per file, with its input and output types
+          contracts/:
+            _: Interfaces only; vendor-neutral
+            <entity>.repository.ts: Repository contract
+            <service>.gateway.ts: External service contract
+            transaction.ts: Transaction contract
+            clock.ts: Clock contract
+        adapters/:
+          http/:
+            _: Controllers, request parsing and error mapping
+            <entity>.controller.ts: Calls use cases; no business rules
+            error-filter.ts: Maps domain and application errors to HTTP responses
+          persistence/:
+            _: ORM schema and implementations of the repository contracts
+            schema.ts: Table definitions
+            <entity>.repository.ts: Implements a repository contract
+          <service>/: Implements an external service contract; the only folder that imports its SDK
+        infrastructure/:
+          _: Framework wiring and clients
+          database.ts: Database client and transactions
+          modules/: NestJS modules that bind contracts to adapters
+          config.ts: Validated environment configuration
+        main.ts: Bootstrap
+      migrations/: Generated SQL migrations
+      test/:
+        unit/: Business logic tests with in-memory fakes
+        integration/: Adapter tests against a real database
+    web/:
+      _: React single-page app built with Vite
+      src/:
+        features/:
+          _: One folder per feature
+          <feature>/:
+            contracts.ts: Interfaces for the data and services this feature needs; vendor-neutral
+            services/: Service layer of this feature; client-side logic in plain TypeScript that uses only contracts
+            api.ts: Implements the contracts with the API client
+            context.ts: Provides the implementations to the feature's hooks
+            hooks/: Query hooks that call the services
+            components/: Screens and components, with no business logic
+        adapters/<service>/: Implements a contract with a client-side vendor SDK; the only folder that imports it
+        ui/: Shared presentational components
+        api-client/: Typed API calls built on the shared DTOs
+        app/: Composition root, router, providers and layout
+        main.tsx: Entry point
+  packages/:
+    shared/:
+      _: Imported by both apps
+      src/:
+        schemas/: Request validation schemas
+        dtos.ts: Response types

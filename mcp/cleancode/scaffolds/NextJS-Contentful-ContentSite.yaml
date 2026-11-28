@@ -1,0 +1,53 @@
+# Scaffold: NextJS-Contentful-ContentSite
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <content-type> is a placeholder: expand it from content_model in step-2-architecture.json. <service> is another external service from services; skip it when there is none.
+
+base: create-next-app with TypeScript and the App Router
+notes:
+  - Contentful is an external managed service. Only src/content/contentful imports its SDK or knows its data shapes.
+  - Dependencies point to the contract. Pages call the business layer, the business layer calls interfaces such as those in src/content/contract, and implementations such as src/content/contentful sit behind them.
+  - Business logic lives only in src/business, the service layer. Pages, route handlers, components and CMS implementations hold no business rules.
+  - The business layer does not know which CMS is used. It imports only contracts, and receives implementations as arguments.
+  - Every other external service also gets an interface in src/contracts and its own folder in src/adapters.
+  - The contract is CMS-neutral. Its names, types and errors never mention Contentful or expose entries, sys fields, rich text documents or SDK errors.
+  - Only src/container.ts chooses and imports implementations. A lint rule on imports enforces these boundaries.
+  - The delivery token is server-only; the preview token is used only when draft mode is on.
+  - Content type migrations are code, reviewed and run like database migrations.
+
+tree:
+  src/:
+    app/:
+      _: Pages, rendered statically and revalidated by webhook; they get business services from src/container.ts
+      <content-type>/[slug]/page.tsx: Detail page for one content type
+      api/revalidate/route.ts: CMS webhook; passes the request to the content change interface and revalidates paths
+      api/draft/route.ts: Turns draft mode on for previews
+    components/: Presentational components, including rendering of the contract's rich text type
+    business/:
+      _: Service layer, where the business logic lives; imports only src/content/contract and src/contracts
+      <content-type>.service.ts: Use cases for one content type; takes the content repository interface as an argument
+    content/:
+      _: Content access
+      contract/:
+        _: Interfaces and types that the business layer and every CMS implementation share; imports no SDK and no implementation
+        types.ts: The site's own content types
+        rich-text.ts: The site's own rich text node types
+        content-repository.ts: ContentRepository interface, for example getBySlug and list, with a preview option
+        content-change.ts: ContentChangeSource interface; verifies a webhook request and returns which content changed
+        errors.ts: Content errors, for example content unavailable
+      contentful/:
+        _: Contentful implementation of the contract; the only folder that imports the Contentful SDK
+        client.ts: Delivery and preview clients
+        <content-type>.mapper.ts: Maps a Contentful entry to the site's type (anti-corruption layer)
+        rich-text.mapper.ts: Maps a Contentful rich text document to the site's rich text type
+        content-repository.ts: Implements ContentRepository and turns SDK errors into content errors
+        content-change.ts: Implements ContentChangeSource; checks the secret and reads the Contentful webhook payload
+      fixtures/: Static implementation of the contract for tests and offline development
+    contracts/<service>.gateway.ts: Interface for an external service other than the CMS
+    adapters/<service>/: Implements that interface; the only folder that imports its SDK
+    container.ts: Composition root; the only file that imports implementations, and passes them to the business services
+  contentful/:
+    migrations/: Content type migrations, one file per change
+  tests/:
+    business/: Business tests against the fixtures implementation
+    content/: Mapper tests with recorded entries

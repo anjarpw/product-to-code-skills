@@ -1,0 +1,56 @@
+# Scaffold: Fastify-ModularMonolith-DDD
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <context>, <aggregate> and <use-case> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+
+base: npm init with TypeScript and Fastify
+notes:
+  - One deployable, split into bounded contexts. Each context owns its tables and its model.
+  - Business logic lives in each context's domain (rules and invariants) and application (service layer). HTTP and infrastructure hold no business rules.
+  - The application layer depends on the domain and on contracts, never on a database library or a vendor SDK.
+  - Every database and external service sits behind an interface in application/contracts. Only infrastructure and platform import vendor SDKs.
+  - A context exposes only its public API (api.ts) and the events it publishes. Other contexts never import its internals.
+  - Contexts talk through the public API or through domain events on the in-process bus; never through each other's tables.
+  - Inside a context the dependency rule holds. Domain imports nothing, application imports domain, and infrastructure implements the application's contracts.
+
+tree:
+  src/:
+    contexts/:
+      _: One folder per bounded context
+      <context>/:
+        domain/:
+          <aggregate>.ts: Aggregate root with its invariants
+          value-objects/: Immutable types of this context
+          events.ts: Domain events this context publishes
+          errors.ts: Domain errors
+        application/:
+          _: Service layer, where this context's use cases live
+          <use-case>.service.ts: One use case per file
+          contracts/:
+            _: Interfaces only; vendor-neutral
+            <aggregate>.repository.ts: Repository contract
+            <service>.gateway.ts: External service contract
+          handlers/: Handlers for other contexts' events
+        infrastructure/:
+          <aggregate>.repository.ts: Implements a repository contract
+          <service>/: Implements an external service contract; the only folder here that imports its SDK
+          translators/: Anti-corruption layer for data from other contexts or outside systems
+        http/routes.ts: Fastify plugin with this context's routes; calls the application layer
+        api.ts: Public API other contexts may call
+        module.ts: Composition root of this context; binds contracts to implementations
+    shared-kernel/:
+      _: Small set of types every context agrees on, such as ids and money; change it rarely
+    platform/:
+      _: Technical services shared by all contexts
+      event-bus.ts: In-process domain event bus
+      database.ts: Database client and transactions
+      outbox.ts: Stores events with the transaction and publishes them after commit
+      config.ts: Validated environment configuration
+    app.ts: Registers each context's module and routes
+    server.ts: Starts listening
+  migrations/:
+    _: One subfolder per context, so ownership of tables stays visible
+    <context>/: Migrations for one context
+  tests/:
+    architecture/: Checks that contexts import only each other's api.ts, and that domain and application import no vendor SDK
+    <context>/: Business logic tests with fakes, and integration tests for one context

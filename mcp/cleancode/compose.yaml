@@ -8,3 +8,4 @@ services:
     volumes:
       - ./options.json:/app/options.json:ro
       - ./catalog.json:/app/catalog.json:ro
+      - ./scaffolds:/app/scaffolds:ro

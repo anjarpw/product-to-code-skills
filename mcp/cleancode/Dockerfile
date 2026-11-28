@@ -2,5 +2,6 @@
 FROM node:24-alpine
 WORKDIR /app
 COPY package.json server.ts options.json catalog.json ./
+COPY scaffolds ./scaffolds
 USER node
 ENTRYPOINT ["node", "server.ts"]

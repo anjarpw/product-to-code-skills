@@ -4,21 +4,46 @@
     "react.js": "react",
     "next": "nextjs",
     "next.js": "nextjs",
+    "vitejs": "vite",
+    "nest": "nestjs",
+    "nest.js": "nestjs",
+    "vuejs": "vue",
+    "vue.js": "vue",
+    "expressjs": "express",
     "ts": "typescript",
     "js": "javascript",
     "node": "nodejs",
+    "node.js": "nodejs",
+    "go": "golang",
+    "c#": "csharp",
+    ".net": "csharp",
+    "dotnet": "csharp",
+    "asp.net core": "aspnet-core",
+    "asp.net": "aspnet-core",
+    "ror": "rails",
+    "ruby on rails": "rails",
     "full-stack": "fullstack",
     "full stack": "fullstack",
     "frontend-only": "frontend",
     "fe": "frontend",
     "backend-only": "backend",
     "be": "backend",
+    "single-page-app": "spa",
+    "single page app": "spa",
     "mono-repo": "monorepo",
+    "polyrepo": "separate-repositories",
     "3-layer": "three-layer",
     "3 layer": "three-layer",
     "layered": "three-layer",
     "clean": "clean-architecture",
     "clean architecture": "clean-architecture",
+    "hexagonal": "ports-and-adapters",
+    "onion": "clean-architecture",
+    "modular monolith": "modular-monolith",
+    "bounded contexts": "bounded-contexts",
+    "headless-cms": "cms",
+    "headless cms": "cms",
+    "baas": "backend-platform",
     "postgres": "postgresql",
     "mongo": "mongodb",
     "same-language": "backend-frontend-same-language"
@@ -26,19 +51,63 @@
   "scaffolds": [
     {
       "key": "MonorepoNextJS-threeLayer",
-      "description": "One Next.js app provides both the pages (SSR) and the API endpoints, while the service and repository layers stay separate and isolated behind interfaces. The repository folder has one subfolder per ORM or storage implementation, with sample files.",
-      "githubPath": "public-scaffolding-repo/MonorepoNextJS-threeLayer",
-      "tags": [
-        "react",
-        "nextjs",
-        "typescript",
-        "fullstack",
-        "monorepo",
-        "three-layer",
-        "ioc",
-        "repository-pattern",
-        "backend-frontend-same-language"
-      ]
+      "description": "One Next.js app provides both the pages and the API endpoints, while the service and repository layers stay separate and isolated behind interfaces. The repository folder has one subfolder per ORM or storage implementation, plus an in-memory one for tests. Business logic lives in the service layer, and external services sit behind contracts.",
+      "tags": ["react", "nextjs", "typescript", "nodejs", "fullstack", "monorepo", "single-app", "three-layer", "ioc", "repository-pattern", "backend-frontend-same-language", "prisma"]
+    },
+    {
+      "key": "Monorepo-ReactVite-NestJS-CleanArchitecture",
+      "description": "npm workspaces monorepo with a React single-page app built with Vite, a NestJS API in Clean Architecture layers (domain, application, adapters, infrastructure), and a shared package for schemas and DTOs. Business logic lives in the service layer, and databases and external services sit behind contracts.",
+      "tags": ["react", "vite", "spa", "nestjs", "typescript", "nodejs", "fullstack", "monorepo", "npm-workspaces", "backend-frontend-same-language", "clean-architecture", "ports-and-adapters", "ddd-tactical", "feature-folders"]
+    },
+    {
+      "key": "NextJS-Supabase-Ports",
+      "description": "Next.js app that uses Supabase for the database, auth and file storage, with the Supabase SDK kept behind contracts in one adapter folder and row-level security policies in migrations. Business logic lives in a service layer that does not know Supabase is used.",
+      "tags": ["react", "nextjs", "typescript", "nodejs", "fullstack", "single-app", "supabase", "backend-platform", "postgresql", "external-managed-service", "ports-and-adapters", "anti-corruption-layer", "row-level-security"]
+    },
+    {
+      "key": "NextJS-Contentful-ContentSite",
+      "description": "Content-driven Next.js site with a business service layer that reads content through CMS-neutral contracts implemented for Contentful, with webhook revalidation, draft-mode previews and content type migrations as code.",
+      "tags": ["react", "nextjs", "typescript", "nodejs", "frontend", "contentful", "cms", "external-managed-service", "ports-and-adapters", "anti-corruption-layer", "static-generation"]
+    },
+    {
+      "key": "ReactVite-SPA-FeatureFolders",
+      "description": "Frontend-only React single-page app built with Vite, organized by feature, with server data in the query cache, client state in a small store and filters in the URL. Each feature has a service layer for its logic, behind contracts.",
+      "tags": ["react", "vite", "spa", "typescript", "frontend", "separate-repositories", "feature-folders"]
+    },
+    {
+      "key": "Vue-Vite-SPA-FeatureFolders",
+      "description": "Frontend-only Vue single-page app built with Vite, Vue Router and Pinia, organized by feature, with data loading in composables. Each feature has a service layer for its logic, behind contracts.",
+      "tags": ["vue", "vite", "spa", "typescript", "frontend", "separate-repositories", "feature-folders", "pinia"]
+    },
+    {
+      "key": "Express-API-threeLayer",
+      "description": "Backend-only Express API in TypeScript with routes, services and repositories, each behind an interface and wired in one composition root. Business logic lives in the service layer, and external services sit behind contracts.",
+      "tags": ["express", "typescript", "nodejs", "backend", "separate-repositories", "three-layer", "ioc", "repository-pattern", "rest"]
+    },
+    {
+      "key": "Fastify-ModularMonolith-DDD",
+      "description": "Backend-only Fastify modular monolith split into bounded contexts. Each context has its own domain, application and infrastructure folders, a public API and domain events, and the contexts communicate through an in-process event bus with an outbox. Each context's application folder is its service layer and reaches the outside only through contracts.",
+      "tags": ["fastify", "typescript", "nodejs", "backend", "modular-monolith", "bounded-contexts", "ddd-strategic", "ddd-tactical", "domain-events", "outbox", "clean-architecture"]
+    },
+    {
+      "key": "Go-Gin-CleanArchitecture",
+      "description": "Backend-only Go service with Gin, using cmd and internal folders in Clean Architecture layers. Use-case interfaces are declared where they are used, with PostgreSQL and in-memory adapters. The use cases are the service layer and do not know which vendor is used.",
+      "tags": ["golang", "gin", "backend", "separate-repositories", "clean-architecture", "ports-and-adapters", "postgresql", "rest"]
+    },
+    {
+      "key": "ASPNetCore-CleanArchitecture",
+      "description": "Backend-only ASP.NET Core solution with one project per layer (Domain, Application, Infrastructure, Api), so project references enforce the dependency rule. Uses EF Core and minimal APIs. The Application project is the service layer and reaches external services only through interfaces.",
+      "tags": ["csharp", "aspnet-core", "backend", "separate-repositories", "clean-architecture", "cqrs", "ef-core", "rest"]
+    },
+    {
+      "key": "Laravel-DomainModules",
+      "description": "Laravel app that keeps the framework's folders and moves business code into domain modules with actions, repository contracts and Eloquent implementations. Actions are the service layer, and external services sit behind contracts.",
+      "tags": ["php", "laravel", "fullstack", "backend", "domain-modules", "repository-pattern", "ddd-tactical", "eloquent"]
+    },
+    {
+      "key": "Rails-ServiceObjects",
+      "description": "Rails app that keeps the Rails conventions and adds service objects that return results, query objects, policies and serializers. Service objects hold the business logic, and external services sit behind contracts.",
+      "tags": ["ruby", "rails", "fullstack", "backend", "service-objects", "active-record", "rest"]
     }
   ]
 }

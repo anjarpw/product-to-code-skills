@@ -1,0 +1,45 @@
+# Scaffold: Laravel-DomainModules
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <Module>, <Entity>, <Action> and <Service> are placeholders: expand them from step-2-architecture.json. <Service> comes from services in step-2-architecture.json; skip it when there is none.
+
+base: composer create-project laravel/laravel
+notes:
+  - Laravel's own folders stay (app/Http, app/Models, routes, database). Business code moves into app/Domain modules.
+  - Business logic lives only in each module's Entities and Actions. Actions are the service layer.
+  - Controllers stay thin. They validate with a form request, call one action and return a resource.
+  - Actions depend on interfaces in Contracts. Eloquent models are used only inside the module's Infrastructure folder.
+  - Every external service sits behind an interface in Contracts. Only Infrastructure imports its SDK or calls its facade.
+  - Each module's service provider binds its interfaces to implementations.
+
+tree:
+  app/:
+    Domain/:
+      _: One folder per module
+      <Module>/:
+        Entities/<Entity>.php: Plain PHP entity with its rules
+        Actions/<Action>.php: Service layer; one use case per class with its business logic
+        Contracts/:
+          _: Interfaces only; vendor-neutral
+          <Entity>Repository.php: Repository contract
+          <Service>Gateway.php: External service contract
+        Infrastructure/:
+          _: Implementations of the contracts
+          Eloquent<Entity>Repository.php: Implements the repository contract with Eloquent
+          <Service>/: Implements an external service contract
+        Data/: Input and output data objects
+        Exceptions/: Domain exceptions
+        ModuleServiceProvider.php: Binds this module's interfaces
+    Http/:
+      Controllers/<Entity>Controller.php: Thin controller
+      Requests/: Form request validation
+      Resources/: API resources (response shapes)
+    Models/: Eloquent models, used by the Infrastructure folders
+  database/:
+    migrations/: Migrations
+    factories/: Model factories for tests
+  routes/api.php: API routes
+  tests/:
+    Unit/Domain/: Business logic tests with fake implementations
+    Feature/: HTTP tests
+    Arch/: Architecture tests that keep modules apart and vendor SDKs inside Infrastructure

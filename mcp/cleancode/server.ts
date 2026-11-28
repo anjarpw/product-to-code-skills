@@ -5,6 +5,7 @@
 // no enums, namespaces or constructor parameter properties.
 // stdout carries protocol messages only; log to stderr.
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { createInterface } from "node:readline";
 
 // ---------- data shapes ----------
@@ -52,7 +53,6 @@ interface Options {
 interface Scaffold {
   key: string;
   description: string;
-  githubPath: string;
   tags?: string[];
 }
 
@@ -64,7 +64,6 @@ interface Catalog {
 interface ScaffoldMatch {
   key: string;
   description: string;
-  githubPath: string;
   score: number;
   matched: string[];
   missing: string[];
@@ -93,11 +92,12 @@ const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 // ---------- data files ----------
 // Read on every call, so edits apply without a restart.
 // SCAFFOLD_CATALOG may point to another catalog file, for example a shared one.
+// Each scaffold's tree is a YAML file in a scaffolds/ folder next to the catalog: scaffolds/<key>.yaml.
 
 const readJson = <T>(path: string | URL): T => JSON.parse(readFileSync(path, "utf8")) as T;
 const loadOptions = (): Options => readJson<Options>(new URL("./options.json", import.meta.url));
-const loadCatalog = (): Catalog =>
-  readJson<Catalog>(process.env.SCAFFOLD_CATALOG || new URL("./catalog.json", import.meta.url));
+const catalogPath = (): string | URL => process.env.SCAFFOLD_CATALOG || new URL("./catalog.json", import.meta.url);
+const loadCatalog = (): Catalog => readJson<Catalog>(catalogPath());
 
 // ---------- languages, frameworks, libraries ----------
 
@@ -171,11 +171,26 @@ function searchScaffolds(terms: unknown, limit: number): ScaffoldMatch[] {
       const mentioned = wanted.filter((t) => !tags.has(t) && text.includes(t));
       const score = (matched.length + 0.5 * mentioned.length) / wanted.length;
       const missing = wanted.filter((t) => !matched.includes(t) && !mentioned.includes(t));
-      return { key: s.key, description: s.description, githubPath: s.githubPath, score: Math.round(score * 100) / 100, matched, missing };
+      return { key: s.key, description: s.description, score: Math.round(score * 100) / 100, matched, missing };
     })
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score || a.key.localeCompare(b.key))
     .slice(0, limit);
+}
+
+/** The scaffold's YAML tree, returned as text. Only catalog keys are accepted, so the key cannot name another file. */
+function readScaffoldTree(key: unknown): string {
+  const wanted = requireString(key, "key").trim();
+  const { scaffolds = [] } = loadCatalog();
+  const scaffold = scaffolds.find((s) => s.key === wanted);
+  if (!scaffold) throw new Error(`Unknown scaffold "${wanted}". Available: ${scaffolds.map((s) => s.key).join(", ")}`);
+  const base = catalogPath();
+  const catalogUrl = base instanceof URL ? base : pathToFileURL(base);
+  try {
+    return readFileSync(new URL(`scaffolds/${encodeURIComponent(scaffold.key)}.yaml`, catalogUrl), "utf8");
+  } catch {
+    throw new Error(`Scaffold "${scaffold.key}" has no tree file at scaffolds/${scaffold.key}.yaml`);
+  }
 }
 
 // ---------- tool table ----------
@@ -278,7 +293,7 @@ const TOOLS: Record<string, Tool> = {
     },
   ),
   getAvailableScaffoldingOptionsForProject: tool(
-    "Search the scaffold catalog with any terms that describe the project, in any order, for example [\"ReactJS\", \"NextJS\", \"Typescript\", \"FullStack\", \"Monorepo\"]. Returns ranked {key, description, githubPath, score, matched, missing}; empty when nothing fits.",
+    "Search the scaffold catalog with any terms that describe the project, in any order, for example [\"ReactJS\", \"NextJS\", \"Typescript\", \"FullStack\", \"Monorepo\"]. Returns ranked {key, description, score, matched, missing}; empty when nothing fits. Read a result's tree with getScaffoldStructure.",
     ({ stack, limit = 5 }) => {
       if (!Number.isInteger(limit) || (limit as number) < 1 || (limit as number) > 20) {
         throw new Error("limit must be an integer from 1 to 20");
@@ -290,6 +305,12 @@ const TOOLS: Record<string, Tool> = {
       limit: { type: "integer", minimum: 1, maximum: 20, description: "Maximum results, default 5" },
     },
     ["stack"],
+  ),
+  getScaffoldStructure: tool(
+    "Return a scaffold's supplementary folder tree as YAML text: base (how the framework generates its own files), notes (rules the tree follows) and tree. Keys ending in \"/\" are folders, other keys are files, and \"_\" is a folder's own description. Placeholders such as <entity> are expanded from the design.",
+    ({ key }) => readScaffoldTree(key),
+    { key: str("A key from getAvailableScaffoldingOptionsForProject, for example MonorepoNextJS-threeLayer") },
+    ["key"],
   ),
 };
 
@@ -311,7 +332,7 @@ function handle({ id, method, params = {} }: Request): void {
       result: {
         protocolVersion: wanted && PROTOCOLS.includes(wanted) ? wanted : PROTOCOLS[0],
         capabilities: { tools: {} },
-        serverInfo: { name: "cleancode", version: "2.1.0" },
+        serverInfo: { name: "cleancode", version: "2.2.0" },
       },
     });
     return;
@@ -326,7 +347,7 @@ function handle({ id, method, params = {} }: Request): void {
     if (!Object.hasOwn(TOOLS, name)) return fail(id, -32602, `Unknown tool: ${name}`);
     try {
       const value = TOOLS[name].run(params.arguments ?? {});
-      return send({ id, result: { content: [{ type: "text", text: JSON.stringify(value) }] } });
+      return send({ id, result: { content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }] } });
     } catch (error) {
       return send({ id, result: { content: [{ type: "text", text: errorText(error) }], isError: true } });
     }

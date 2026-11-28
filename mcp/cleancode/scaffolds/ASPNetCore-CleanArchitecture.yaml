@@ -1,0 +1,54 @@
+# Scaffold: ASPNetCore-CleanArchitecture
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <Entity>, <UseCase> and <Service> are placeholders: expand them from step-2-architecture.json. <Service> comes from services in step-2-architecture.json; skip it when there is none.
+
+base: dotnet new sln, with one project per layer (classlib for Domain, Application and Infrastructure; webapi for Api)
+notes:
+  - Backend only. Project references enforce the dependency rule. Domain references nothing; Application references Domain; Infrastructure and Api reference Application.
+  - Business logic lives in Domain (rules) and Application (service layer). Endpoints and Infrastructure hold no business rules.
+  - Application reaches databases and external services only through the interfaces in Abstractions, so it does not know which vendor is used.
+  - Entity Framework Core and vendor SDKs appear only in Infrastructure.
+  - Api/Program.cs is the composition root; each layer adds its services through one extension method.
+
+tree:
+  <Product>.sln: Solution file
+  src/:
+    Domain/:
+      _: Entities, value objects and domain errors; no package references
+      Entities/<Entity>.cs: Entity with its invariants
+      ValueObjects/: Immutable types
+      Errors/: Domain exceptions or result errors
+    Application/:
+      _: Service layer, where the business logic lives
+      <UseCase>/:
+        _: One folder per use case
+        <UseCase>Command.cs: Input
+        <UseCase>Handler.cs: The service for this use case; applies business rules
+        <UseCase>Validator.cs: Input validation
+      Abstractions/:
+        _: Contracts (interfaces only); vendor-neutral
+        I<Entity>Repository.cs: Repository contract
+        I<Service>Gateway.cs: External service contract
+        IUnitOfWork.cs: Transaction contract
+        IClock.cs: Clock contract
+      DependencyInjection.cs: Registers application services
+    Infrastructure/:
+      _: Implementations of the contracts
+      Persistence/:
+        AppDbContext.cs: EF Core context
+        Configurations/: Entity type configurations
+        Repositories/<Entity>Repository.cs: Implements a repository contract
+        Migrations/: EF Core migrations
+      <Service>/: Implements an external service contract; the only folder that uses its SDK
+      DependencyInjection.cs: Registers infrastructure services
+    Api/:
+      _: HTTP layer
+      Endpoints/<Entity>Endpoints.cs: Minimal API endpoints; call the handlers
+      Middleware/ErrorHandling.cs: Maps errors to problem details
+      Program.cs: Composition root
+  tests/:
+    Domain.Tests/: Domain unit tests
+    Application.Tests/: Business logic tests with fakes
+    Api.Tests/: Integration tests with WebApplicationFactory
+    Architecture.Tests/: Checks the project dependencies

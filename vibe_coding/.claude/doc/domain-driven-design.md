@@ -2,7 +2,7 @@
 
 From *Domain-Driven Design* (2003) by Eric Evans, extended by Vaughn Vernon and others: what the boundaries are and what the model means. Each point has three do's and three don'ts. Treat them as heuristics, not laws: several don'ts are about overdoing a principle.
 
-[Back to the project overview](../../README.md) · Previous: [Clean Architecture](clean-architecture.md)
+[Back to the project overview](../../../README.md) · Previous: [Clean Architecture](clean-architecture.md)
 
 ## Contents
 - [3.1 Ubiquitous language](#31-ubiquitous-language)

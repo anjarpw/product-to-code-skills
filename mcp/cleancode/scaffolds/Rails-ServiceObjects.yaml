@@ -1,0 +1,44 @@
+# Scaffold: Rails-ServiceObjects
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <entity>, <action> and <service> are placeholders: expand them from step-2-architecture.json. <service> comes from services in step-2-architecture.json; skip it when there is none.
+
+base: rails new, in API mode when there is a separate frontend
+notes:
+  - Rails conventions stay; this adds layers for business rules.
+  - Business logic lives only in app/services, the service layer. Controllers, models, jobs and adapters hold no workflows.
+  - Controllers call one service object and render the result. Models hold associations, scopes and simple validations.
+  - Every external service, such as auth, email, payments, storage or a CMS, sits behind a contract. Only its folder in app/adapters uses its gem.
+  - Service objects receive adapters as arguments with a default from app/container.rb, so they do not know which vendor is used.
+  - Active Record is the abstraction over the database, so service objects use models directly.
+  - A service object returns a result (success or failure) instead of raising for expected failures.
+  - Queries that are reused or complex live in query objects.
+
+tree:
+  app/:
+    controllers/api/<entity>_controller.rb: Thin controller
+    services/:
+      _: Service layer, where the business logic lives; one use case per class, namespaced by entity
+      <entity>/<action>.rb: Service object with a single call method
+      result.rb: Success and failure result type
+    contracts/:
+      _: Interfaces as modules that document the methods; vendor-neutral
+      <service>_gateway.rb: External service contract
+    adapters/:
+      _: Implementations of the contracts
+      <service>/gateway.rb: Implements the contract with the vendor's gem and translates its errors
+      fake/<service>_gateway.rb: Fake implementation for tests
+    container.rb: Composition root; picks the implementation of each contract
+    queries/: Query objects for reusable or complex reads
+    serializers/: Response shapes
+    policies/: Authorization rules per resource
+    forms/: Input validation for requests that span several models
+    models/: Active Record models
+  db/:
+    migrate/: Migrations
+    seeds.rb: Development seed
+  spec/:
+    services/: Business logic tests with fake adapters
+    contracts/: Shared examples that every implementation of a contract must pass
+    requests/: HTTP tests
+    policies/: Authorization tests

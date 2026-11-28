@@ -1,0 +1,50 @@
+# Scaffold: Express-API-threeLayer
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <entity> is a placeholder: expand it from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+
+base: npm init with TypeScript and Express
+notes:
+  - Backend only. Three layers, each behind an interface (routes, services, repositories).
+  - Business logic lives only in src/services, the service layer. Routes, repositories and adapters hold no business rules.
+  - Services depend on src/contracts and application errors, never on Express, the ORM or a vendor SDK.
+  - Routes parse and validate, call one service and map the result.
+  - Only src/repositories imports the ORM or the database driver.
+  - Every external service, such as auth, email, payments or storage, sits behind a contract. Only its folder in src/adapters imports its SDK.
+  - src/container.ts wires everything; nothing else calls new on a service, a repository or an adapter.
+
+tree:
+  src/:
+    routes/:
+      _: Express routers, one per resource
+      <entity>.routes.ts: Routes for one resource
+      index.ts: Mounts all routers
+    middleware/:
+      auth.ts: Authenticates the request through the auth contract and attaches the caller
+      error-handler.ts: Maps application errors to HTTP responses
+      validate.ts: Validates the body, query and params with a schema
+    contracts/:
+      _: Interfaces only; vendor-neutral
+      <entity>.service.ts: Service contract
+      <entity>.repository.ts: Repository contract
+      <service>.gateway.ts: External service contract
+    services/:
+      _: Service layer, where the business logic lives
+      <entity>.service.ts: Business rules and authorization
+    repositories/:
+      _: One subfolder per storage implementation
+      sql/<entity>.repository.ts: Database implementation
+      memory/<entity>.repository.ts: In-memory implementation for tests
+    adapters/:
+      _: Implementations of external service contracts
+      <service>/: The only folder that imports this service's SDK
+    schemas/: Request validation schemas
+    errors.ts: Application error types
+    config.ts: Validated environment configuration
+    container.ts: Composition root
+    app.ts: Builds the Express app, so tests can use it without a port
+    server.ts: Starts listening
+  migrations/: Database migrations
+  tests/:
+    services/: Business logic tests against in-memory repositories
+    routes/: HTTP tests against app.ts

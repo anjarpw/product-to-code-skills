@@ -18,21 +18,22 @@ An MCP server that gives the clean-code skills their preset choices: languages, 
 
 ```
 mcp/
-├── .mcp.json            # MCP config, loaded with claude --mcp-config mcp/.mcp.json
+├── .mcp.json            # MCP config: from vibe_coding/, claude --mcp-config ../mcp/.mcp.json
 └── cleancode/
     ├── README.md        # this file
     ├── server.ts        # the server: protocol, tool table, search
     ├── options.json     # languages, frameworks, libraries, services, storage
-    ├── catalog.json     # scaffolds for the search
+    ├── catalog.json     # scaffolds for the search: key, description, tags
+    ├── scaffolds/       # one YAML folder tree per scaffold: <key>.yaml
     ├── package.json     # "type": "module"; Node.js 22.18 or later
     ├── Dockerfile       # node:24-alpine, runs server.ts as a non-root user
-    ├── compose.yaml     # mounts options.json and catalog.json read-only
-    └── .dockerignore    # sends only the four files the image needs
+    ├── compose.yaml     # mounts options.json, catalog.json and scaffolds/ read-only
+    └── .dockerignore    # sends only the files the image needs
 ```
 
 ## Run it
 
-Claude Code starts the server itself from `mcp/.mcp.json` when you start it from the project root with `claude --mcp-config mcp/.mcp.json`. To load it without the flag, copy that file to the project root. You only build the image, or check your Node.js version.
+Claude Code starts the server itself from `mcp/.mcp.json`. Start Claude Code in `vibe_coding/`, where the skills are, with `claude --mcp-config ../mcp/.mcp.json`. To load it without the flag, copy that file into `vibe_coding/`; its paths still point to `../mcp/`. You only build the image, or check your Node.js version.
 
 ### With Docker (default)
 
@@ -49,7 +50,7 @@ docker compose -f mcp/cleancode/compose.yaml build
   "mcpServers": {
     "cleancode": {
       "command": "docker",
-      "args": ["compose", "-f", "${CLAUDE_PROJECT_DIR:-.}/mcp/cleancode/compose.yaml", "run", "--rm", "-T", "cleancode"]
+      "args": ["compose", "-f", "${CLAUDE_PROJECT_DIR:-.}/../mcp/cleancode/compose.yaml", "run", "--rm", "-T", "cleancode"]
     }
   }
 }
@@ -57,23 +58,23 @@ docker compose -f mcp/cleancode/compose.yaml build
 
 - `-T` keeps stdin and stdout as plain pipes, which an MCP server over stdio needs.
 - `--rm` removes the container when the session ends.
-- The data files are mounted, so edits to `options.json` and `catalog.json` apply on the next tool call, with no rebuild or restart.
+- The data files are mounted, so edits to `options.json`, `catalog.json` and `scaffolds/` apply on the next tool call, with no rebuild or restart.
 
 ### Without Docker
 
 With Node.js 22.18 or later, which runs TypeScript files directly, change `mcp/.mcp.json` to:
 
 ```json
-{ "mcpServers": { "cleancode": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/mcp/cleancode/server.ts"] } } }
+{ "mcpServers": { "cleancode": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/../mcp/cleancode/server.ts"] } } }
 ```
 
 ### Check it in Claude Code
 
-Start Claude Code from the project root with `claude --mcp-config mcp/.mcp.json`, and approve the `cleancode` server if asked. Then run `/mcp`: it should show the server as connected with 10 tools.
+Start Claude Code in `vibe_coding/` with `claude --mcp-config ../mcp/.mcp.json`, and approve the `cleancode` server if asked. Then run `/mcp`: it should show the server as connected with 11 tools.
 
 ## Tools
 
-Every tool returns its result as JSON text. Input errors come back as a tool result with `isError: true` and a message, so Claude can correct the call.
+Every tool returns its result as JSON text, except `getScaffoldStructure`, which returns YAML text. Input errors come back as a tool result with `isError: true` and a message, so Claude can correct the call.
 
 Names, labels and aliases are matched without regard to case: `"NestJS"`, `"nest"` and `"nestjs"` all find the same framework, and `"typescript"` or `"node"` find `javascript`.
 
@@ -113,25 +114,49 @@ Examples:
 
 | Tool | Parameters | Returns |
 |---|---|---|
-| `getAvailableScaffoldingOptionsForProject` | `stack` (array of terms, any order), `limit?` (1-20, default 5) | `[{key, description, githubPath, score, matched, missing}]`, best first; `[]` when nothing fits |
+| `getAvailableScaffoldingOptionsForProject` | `stack` (array of terms, any order), `limit?` (1-20, default 5) | `[{key, description, score, matched, missing}]`, best first; `[]` when nothing fits |
+| `getScaffoldStructure` | `key` | The scaffold's folder tree from `scaffolds/<key>.yaml`, as YAML text. Only keys in `catalog.json` are accepted |
 
 ```json
-getAvailableScaffoldingOptionsForProject({ "stack": ["ReactJS", "NextJS", "Typescript", "FullStack", "Monorepo"] })
+getAvailableScaffoldingOptionsForProject({ "stack": ["ReactJS", "NextJS", "Typescript", "FullStack", "Monorepo"], "limit": 2 })
 
 [{
   "key": "MonorepoNextJS-threeLayer",
-  "githubPath": "public-scaffolding-repo/MonorepoNextJS-threeLayer",
+  "description": "One Next.js app provides both the pages and the API endpoints, ...",
   "score": 1,
   "matched": ["react", "nextjs", "typescript", "fullstack", "monorepo"],
   "missing": []
+}, {
+  "key": "Monorepo-ReactVite-NestJS-CleanArchitecture",
+  "description": "npm workspaces monorepo with a React single-page app built with Vite, ...",
+  "score": 0.8,
+  "matched": ["react", "typescript", "fullstack", "monorepo"],
+  "missing": ["nextjs"]
 }]
 ```
 
-`missing` lists the terms the scaffold does not cover, which step 3 handles itself. See [how the score works](#scaffold-search).
+`missing` lists the terms the scaffold does not cover, which step 3 handles itself. See [how the score works](#scaffold-search). Step 3 then reads the chosen tree with `getScaffoldStructure("MonorepoNextJS-threeLayer")`.
+
+The catalog has 12 scaffolds. Each one names the folder that holds the business logic, and keeps external vendors behind contracts (interfaces):
+
+| Key | For |
+|---|---|
+| `MonorepoNextJS-threeLayer` | One Next.js app for pages and API; services and repositories behind interfaces |
+| `Monorepo-ReactVite-NestJS-CleanArchitecture` | React with Vite plus a NestJS API in Clean Architecture layers, with a shared package |
+| `NextJS-Supabase-Ports` | Next.js on Supabase, with a service layer, the SDK behind contracts and row-level security in migrations |
+| `NextJS-Contentful-ContentSite` | Content site with a service layer and Contentful behind CMS-neutral contracts |
+| `ReactVite-SPA-FeatureFolders` | Frontend-only React single-page app, organized by feature |
+| `Vue-Vite-SPA-FeatureFolders` | Frontend-only Vue single-page app with Pinia, organized by feature |
+| `Express-API-threeLayer` | Backend-only Express API: routes, services, repositories |
+| `Fastify-ModularMonolith-DDD` | Backend-only modular monolith with bounded contexts, domain events and an outbox |
+| `Go-Gin-CleanArchitecture` | Backend-only Go service with `cmd/` and `internal/` in Clean Architecture layers |
+| `ASPNetCore-CleanArchitecture` | Backend-only .NET solution with one project per layer |
+| `Laravel-DomainModules` | Laravel with business code in domain modules |
+| `Rails-ServiceObjects` | Rails with service objects, query objects and policies |
 
 ## Data files
 
-Both files are read on every tool call.
+The data files are read on every tool call.
 
 ### options.json
 
@@ -200,7 +225,6 @@ Order matters: list the library you would recommend first. Step 3 still checks e
     {
       "key": "MonorepoNextJS-threeLayer",
       "description": "One Next.js app provides both the pages and the API ...",
-      "githubPath": "public-scaffolding-repo/MonorepoNextJS-threeLayer",
       "tags": ["react", "nextjs", "typescript", "fullstack", "monorepo", "three-layer"]
     }
   ]
@@ -212,10 +236,51 @@ Order matters: list the library you would recommend first. Step 3 still checks e
 | `aliases` | Search terms mapped to a tag, in lowercase |
 | `scaffolds[].key` | Unique name, recorded in `step-3-implementation-detail.json` |
 | `scaffolds[].description` | Shown to the user when choosing; also searched |
-| `scaffolds[].githubPath` | Where step 3 reads the scaffold's tree and sample files |
 | `scaffolds[].tags` | Lowercase kebab-case terms the scaffold covers |
 
-To use a shared catalog, set the `SCAFFOLD_CATALOG` environment variable to its path.
+Each entry needs a tree file at `scaffolds/<key>.yaml`. To use a shared catalog, set the `SCAFFOLD_CATALOG` environment variable to its path; the server then reads the tree files from a `scaffolds/` folder next to that catalog.
+
+### scaffolds/&lt;key&gt;.yaml
+
+A scaffold is supplementary. It adds layers, contracts and wiring on top of what the framework generates, and never replaces the framework's own files.
+
+```yaml
+# Scaffold: Express-API-threeLayer
+base: npm init with TypeScript and Express
+notes:
+  - Business logic lives only in src/services, the service layer.
+  - Only src/repositories imports the ORM or the database driver.
+tree:
+  src/:
+    contracts/:
+      _: Interfaces only
+      <entity>.service.ts: Service contract
+    services/:
+      _: Service layer, where the business logic lives
+      <entity>.service.ts: Business rules and authorization
+    repositories/:
+      sql/<entity>.repository.ts: Database implementation
+    container.ts: Composition root
+  migrations/: Database migrations
+```
+
+| Key | Meaning |
+|---|---|
+| `base` | How the framework's own files are generated, for example `nest new` |
+| `notes` | Rules the tree follows, such as which folder may import the ORM |
+| `tree` | The folders and files to add |
+
+Inside `tree`:
+- A key ending in `/` is a folder. Its value is either a description or a map of what it contains.
+- Any other key is a file, and its value is a description.
+- `_` is a folder's own description, used when the folder also lists contents.
+- A key may hold several path segments, such as `sql/<entity>.repository.ts`.
+- Placeholders in angle brackets, such as `<entity>` or `<feature>`, stand for names that step 3 takes from the design.
+
+YAML traps to avoid:
+- Quote names that start with `@`, `*`, `&`, `!`, `[` or `{`, such as `"@types/"`.
+- Don't put `: ` (colon and space) inside a description or a note. YAML reads it as a key, so rephrase or quote the text.
+- Indent with two spaces. A wrong indent silently moves a file into another folder.
 
 ## Extend the presets
 
@@ -229,7 +294,7 @@ To use a shared catalog, set the `SCAFFOLD_CATALOG` environment variable to its 
 
 **An external managed service.** Add an entry under `services` with its `kind`, `provides` and, per language, its SDKs and tools. It then appears in `getServiceOptions` and adds its aspects when a skill passes `service`.
 
-**A scaffold.** Add an entry to `catalog.json`. Reuse tags from `getAvailableScaffoldTags` where they fit, so step 2's recorded answers find it.
+**A scaffold.** Add an entry to `catalog.json`, and its tree as `scaffolds/<key>.yaml`, in the format above. Mark the service layer, and put every external vendor behind a contract. Reuse tags from `getAvailableScaffoldTags` where they fit, so step 2's recorded answers find it.
 
 After editing, check the JSON is valid, for example with `node -e "JSON.parse(require('fs').readFileSync('mcp/cleancode/options.json','utf8'))"`.
 
@@ -248,7 +313,7 @@ printf '%s\n' \
 Output:
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"cleancode","version":"2.0.0"}}}
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"cleancode","version":"2.2.0"}}}
 {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"[\"zustand\",\"redux-toolkit\",\"jotai\"]"}]}}
 ```
 
@@ -287,9 +352,9 @@ npx -p typescript -p @types/node tsc --noEmit --strict --erasableSyntaxOnly \
 |---|---|---|
 | `/mcp` shows the server as failed | The image is not built, or Docker is not running | Start Docker, then run the build command above |
 | Fails only on the first start | Claude Code timed out while Compose built the image | Build the image before starting Claude Code |
-| `/mcp` does not list `cleancode` | Claude Code was started without the config | Start it with `claude --mcp-config mcp/.mcp.json`, or copy that file to the project root |
-| `/mcp` shows "pending approval" | The config was copied to the project root, and project servers need approval once | Approve it in `/mcp`, or reset with `claude mcp reset-project-choices` |
+| `/mcp` does not list `cleancode` | Claude Code was started without the config | From `vibe_coding/`, start it with `claude --mcp-config ../mcp/.mcp.json`, or copy that file into `vibe_coding/` |
+| `/mcp` shows "pending approval" | The config was copied into `vibe_coding/`, and project servers need approval once | Approve it in `/mcp`, or reset with `claude mcp reset-project-choices` |
 | `SyntaxError` on a type annotation | Node.js older than 22.18 without Docker | Use Docker, or upgrade Node.js |
 | A tool returns `Unknown programmingLang`, `framework` or `service` | The name is not a key, label or alias | Check `getAvailableProgrammingLang`, `getFrameworkOptions` or `getServiceOptions`, or add an alias |
 | Edits to `options.json` do not show | The file is invalid JSON, so every call fails | Validate the file; the tool's error message says what failed to parse |
-| The compose file is not found | `${CLAUDE_PROJECT_DIR}` was not set, so the path fell back to `.` | Start Claude Code from the project root |
+| The compose file is not found | Claude Code was started outside `vibe_coding/`, so `../mcp/` points elsewhere | Start Claude Code in `vibe_coding/` |

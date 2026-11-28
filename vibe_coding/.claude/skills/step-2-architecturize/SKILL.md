@@ -53,8 +53,15 @@ Add every answered question to `wizard_answers`, in the order asked, including a
 
 Step 3 uses these tags to search for a scaffold, so every decision that affects the folder layout needs a tag.
 
-## Principles
-Before designing, read `${CLAUDE_SKILL_DIR}/../../../docs/principles/clean-architecture.md`, and `${CLAUDE_SKILL_DIR}/../../../docs/principles/domain-driven-design.md` for the domain model. Read only the sections that bear on a decision. If the files are missing, continue without them.
+## References
+These are shared knowledge docs in `.claude/doc/`, next to the skills. Read only the sections listed, when the step reaches them. If a file is missing, for example after copying the skills elsewhere, continue without it.
+
+| Document | Sections | Use them for |
+|---|---|---|
+| `${CLAUDE_SKILL_DIR}/../../doc/clean-architecture.md` | 2.1-2.12 Dependency rule, layers, ports and adapters, composition root | Layers and their allowed dependencies |
+| `${CLAUDE_SKILL_DIR}/../../doc/clean-architecture.md` | 2.13-2.20 Screaming architecture, components, keeping options open | Code structure, and choosing the lightest structure that fits |
+| `${CLAUDE_SKILL_DIR}/../../doc/domain-driven-design.md` | 3.3-3.8 Bounded contexts, context map, subdomains, anticorruption layer | Boundaries, and integrating external managed services |
+| `${CLAUDE_SKILL_DIR}/../../doc/domain-driven-design.md` | 3.11-3.14 Aggregates, invariants, aggregate design rules, repositories | Data model and transactions; record an ADR when a design breaks a rule, as in 3.13 |
 
 ## Design rules
 - Dependencies point inward: domain, then application (use cases), then interface adapters, then infrastructure. The domain imports no framework, ORM or HTTP code.

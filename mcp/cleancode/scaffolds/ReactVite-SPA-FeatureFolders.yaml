@@ -1,0 +1,52 @@
+# Scaffold: ReactVite-SPA-FeatureFolders
+# Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
+# Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
+# "_" is a folder's own description. <feature> and <entity> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+
+base: npm create vite with the react-ts template
+notes:
+  - Frontend only; the API lives in another repository.
+  - Code is grouped by feature. A feature imports shared code but never another feature's internals, only its index.ts.
+  - Client-side business logic lives only in each feature's services folder, in plain TypeScript with no React or SDK imports. Authorization and rules of record stay on the server.
+  - Services depend only on contracts. They do not know whether data comes from the API, Supabase, Contentful or another vendor.
+  - Components call hooks, hooks call services, and services call contracts.
+  - Only a feature's api.ts and the adapter folders implement contracts. Only an adapter folder imports its vendor's SDK.
+  - Only src/app/container.ts chooses implementations; providers pass them to the features.
+  - Server data lives in the query cache; client-only shared state lives in a small store; filters live in the URL.
+
+tree:
+  src/:
+    app/:
+      _: Application shell
+      container.ts: Composition root; picks the implementation of each contract
+      router.tsx: Routes, lazy-loaded per feature
+      providers.tsx: Query client, store, theme and contract providers
+      layout.tsx: Shell layout
+    features/:
+      _: One folder per feature
+      <feature>/:
+        index.ts: The feature's public exports
+        contracts.ts: Interfaces for the data and services this feature needs; vendor-neutral
+        services/:
+          _: Service layer, where the feature's business logic lives
+          <entity>.service.ts: Business logic that takes the contracts as arguments
+        api.ts: Implements the contracts with the API client
+        context.ts: Provides the implementations to the feature's hooks
+        pages/: Route components
+        components/: Components used only by this feature
+        hooks/: Query and mutation hooks that call the services
+        types.ts: Types used only by this feature
+    shared/:
+      ui/: Design system components
+      api/:
+        client.ts: fetch wrapper with auth headers and typed errors
+        query-keys.ts: Query key factory
+      contracts/: Interfaces for services that several features use, such as auth or analytics
+      adapters/<service>/: Implements a contract with a vendor SDK; the only folder that imports it
+      store/: Client-only shared state
+      lib/: Small helpers with no React imports
+    main.tsx: Entry point
+  tests/:
+    services/: Business logic tests with fake implementations of the contracts
+    features/: Component and hook tests with fake implementations
+    e2e/: Browser tests

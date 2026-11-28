@@ -14,7 +14,6 @@ export interface ImplementationDetail {
   scaffold: {
     /** Catalog key of the chosen scaffold, or null for "None". */
     key: string | null;
-    githubPath: string | null;
     /** Search terms the scaffold did not cover, handled by Claude instead. */
     missing: string[];
   };

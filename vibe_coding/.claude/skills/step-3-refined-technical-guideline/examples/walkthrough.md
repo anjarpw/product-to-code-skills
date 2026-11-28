@@ -28,9 +28,9 @@ Two aspects show the other outcomes:
 
 ## 3. Folder structure
 1. `getAvailableScaffoldingOptionsForProject` with every `wizard_answers` tag plus the language and ORM: `["fullstack", "react", "vite", "spa", "nodejs", "nestjs", "monorepo", "backend-frontend-same-language", "postgresql", "relational", "row-locking", "oidc", "sso", "clean-architecture", "ddd-tactical", "idempotency", "typescript", "drizzle"]`.
-2. The only result is `MonorepoNextJS-threeLayer`, score 0.28: it matches 5 terms and misses 13, including `vite`, `nestjs` and `clean-architecture`.
-3. **Ask.** "The only scaffold is built for one Next.js app with three layers, while this design is React with Vite plus NestJS with Clean Architecture. Use it?" Options: "None, derive from step-2-architecture.json" (recommended) / `MonorepoNextJS-threeLayer`. The user picks None.
-4. Claude derives the folders from `structure.layers`, the monorepo layout and each framework's conventions, and maps every layer to a folder.
+2. The best result is `Monorepo-ReactVite-NestJS-CleanArchitecture`, score 0.61: it matches 11 terms and misses 7 (`postgresql`, `relational`, `row-locking`, `oidc`, `sso`, `idempotency`, `drizzle`). The next is `MonorepoNextJS-threeLayer` at 0.33, built for one Next.js app.
+3. **Ask.** "`Monorepo-ReactVite-NestJS-CleanArchitecture` has the same apps and layers as this design. It doesn't cover the database, locking, single sign-on or idempotency, which I'll add. Use it?" Options: `Monorepo-ReactVite-NestJS-CleanArchitecture` (recommended) / `MonorepoNextJS-threeLayer` / "None, derive from step-2-architecture.json". The user picks the recommended one.
+4. `getScaffoldStructure("Monorepo-ReactVite-NestJS-CleanArchitecture")` returns the YAML tree. Claude keeps its folders and expands the placeholders: `<feature>` becomes skus, locations, movements and stock. It covers the missing terms itself: Drizzle's schema goes in `adapters/persistence`, its migrations in `apps/api/drizzle`, the OpenID Connect client in `infrastructure`, and the idempotency check in `adapters/http`. Every layer in `structure.layers` maps to a folder.
 
 ## 4. Conventions and enforcement
 Conventions cite the principle they come from, such as "(3.10)". Each layer rule gets an enforcement entry, here dependency-cruiser rules run in CI. Then Claude shows the library list, waits for approval and writes the file, without installing anything.
