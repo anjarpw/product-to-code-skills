@@ -68,11 +68,40 @@ clean-code/
 │       ├── Dockerfile, compose.yaml       # runs the server in a container
 │       ├── options.json                   # languages, frameworks, libraries, services, storage
 │       └── catalog.json                   # scaffold catalog for the search
-└── docs/principles/
-    ├── clean-code.md
-    ├── clean-architecture.md
-    └── domain-driven-design.md
+├── docs/
+│   ├── prd.md                         # sample PRD: inventory management
+│   └── principles/
+│       ├── clean-code.md
+│       ├── clean-architecture.md
+│       └── domain-driven-design.md
+└── .aicontext/                        # worked example: the pipeline's output for docs/prd.md
+    ├── step-1-product_req_desc.json
+    ├── step-2-architecture.json
+    ├── step-3-implementation-detail.json
+    └── step-4-deliverables/
+        ├── migrations/postgresql/     # DDL up and down, dev seed, README
+        ├── api/                       # openapi.yaml, swagger.yaml, Postman collection and environment
+        ├── prototype/                 # index.html and one page per screen
+        ├── prd-refined.md
+        └── trd.md
 ```
+
+## Worked example
+
+`.aicontext/` holds the full output of all four steps for the sample PRD in `docs/prd.md`, an inventory system with SKUs, several warehouses, stock in and out, transfers and count adjustments. The step 1-3 files are the same as the skills' examples. The step 4 deliverables follow each generator skill's rules and were checked:
+
+| Deliverable | How it was checked |
+|---|---|
+| Migrations | Applied to PostgreSQL 16: up, down, up again, seed; 11 rules rejected what they should, 4 allowed what they should; two simultaneous issues of the last 10 units: exactly one succeeded |
+| API contracts | Every `$ref` resolves; 10 operations in all three formats; 118 OpenAPI and 105 Swagger examples validate against their own schemas; Postman uses only defined variables |
+| Prototype | Clicked through in Chrome from `file://`: 30 checks, no console errors, no network requests |
+| Refined PRD and TRD | Every requirement, criterion, decision, use case, endpoint and library appears; links resolve |
+
+Building the deliverables surfaced two gaps in the sample design. The first is fixed; the second is left open on purpose, as an example of what step 4 reports:
+- A transfer records two movements under one `Idempotency-Key`, so the key is unique together with the movement type (ADR-007).
+- No endpoint lists SKUs or locations, although every movement screen needs them. The prototype, PRD and TRD all flag it.
+
+Running the skills in this repository writes to `.aicontext/` and replaces the example.
 
 ## Getting started
 
@@ -148,4 +177,4 @@ They support each other: DDD's domain model sits in Clean Architecture's inner c
 - DDD's strategic concepts (bounded contexts, subdomains, aggregates) are not yet part of the step outputs.
 - `githubPath` in `catalog.json` is a placeholder until the scaffold repository exists.
 - The JSON outputs are described by TypeScript types but not validated at runtime.
-- The step 4 generators have not yet been run end to end on a real project, and do not yet use `services` or `content_model` (for example Supabase access policies in migrations, or Contentful content-model migrations).
+- The step 4 generator skills have not yet run end to end inside Claude Code: the worked example was produced by following their rules. They also do not yet use `services` or `content_model` (for example Supabase access policies in migrations, or Contentful content-model migrations).

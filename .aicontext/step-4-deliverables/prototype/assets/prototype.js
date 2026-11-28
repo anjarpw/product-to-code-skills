@@ -923,10 +923,19 @@
           var holds = kind === "locations" && item.active && DATA.levels.some(function (l) { return l.location === code && l.onHand > 0; });
           if (holds) return showTip(el, "<strong>409 location_has_stock</strong>: " + esc(code) + " still holds stock, so it cannot be deactivated (AC-005).<br><small>Prototype: no request is sent.</small>");
           item.active = !item.active;
+          renderAdmin(kind); wireApi(document); keepRole(document);
         } else {
-          var name = window.prompt("New name for " + code, item.name); if (!name) return; item.name = name;
+          // rename in place: the name cell becomes a field with Save and Cancel
+          var cell = el.closest("tr").children[1];
+          cell.innerHTML = '<input aria-label="New name for ' + esc(code) + '" maxlength="200" required value="' + esc(item.name) + '"> ' +
+            '<button type="button" data-save>Save</button> <button type="button" class="secondary" data-cancel>Cancel</button>';
+          var input = cell.querySelector("input"); input.focus(); input.select();
+          cell.querySelector("[data-save]").addEventListener("click", function () {
+            if (!input.value.trim()) { input.reportValidity(); return; }
+            item.name = input.value.trim(); renderAdmin(kind); wireApi(document); keepRole(document);
+          });
+          cell.querySelector("[data-cancel]").addEventListener("click", function () { renderAdmin(kind); wireApi(document); keepRole(document); });
         }
-        renderAdmin(kind); wireApi(document); keepRole(document);
       });
     });
   }
