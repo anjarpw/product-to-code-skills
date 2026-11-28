@@ -1,0 +1,59 @@
+---
+name: generate
+description: "Step 4: generate deliverables from the step 1-3 outputs: SQL migrations, an API contract (OpenAPI, Swagger or Postman), an HTML prototype, a refined PRD and a technical requirement document."
+argument-hint: "[migrations] [api-contract] [prototype] [refined-prd] [trd] [all]"
+disable-model-invocation: true
+allowed-tools: Skill(generate-migrations) Skill(generate-api-contract) Skill(generate-prototype) Skill(generate-refined-prd) Skill(generate-trd)
+---
+
+# Generate deliverables
+
+This skill decides what to generate and asks every question. Each deliverable is made by its own skill, which runs as a forked subagent without this conversation and cannot ask questions. So settle every choice here and pass it as an argument.
+
+Requested: $ARGUMENTS
+
+## 1. Check the inputs
+All inputs are in `.aicontext/`.
+
+| Deliverable | Skill | Needs |
+|---|---|---|
+| Migration scripts | `generate-migrations` | product_req_desc.json, architecture.json |
+| API contract | `generate-api-contract` | product_req_desc.json, architecture.json |
+| Prototype | `generate-prototype` | product_req_desc.json, architecture.json |
+| Refined PRD | `generate-refined-prd` | product_req_desc.json |
+| Technical requirement document | `generate-trd` | all three files |
+
+- A deliverable whose inputs are missing cannot be generated: say which command creates them.
+- Check the hash chain: `architecture.json` `input.sha256` must match `product_req_desc.json`, and `implementation-detail.json` `input.sha256` must match `architecture.json`. If not, warn that the outputs would be built on stale inputs and ask whether to continue.
+- Migrations need a SQL database in `architecture.json` `stack.databases`. With none, say migrations do not apply and drop them.
+- An API contract needs a non-empty `api`. A prototype needs at least one use case.
+
+## 2. Choose
+If `$ARGUMENTS` names deliverables (`migrations`, `api-contract`, `prototype`, `refined-prd`, `trd`, `all`) or options, use them and ask only what is still open.
+
+Otherwise ask with AskUserQuestion, in one call (each question allows several answers):
+1. "Which documents?" (multi-select): Refined PRD / Technical requirement document
+2. "Which technical outputs?" (multi-select): Migration scripts / API contract / Prototype
+
+Then one more call with only the questions that apply:
+- API contract format: OpenAPI 3.1 (recommended: Swagger UI and Postman both import it) / Swagger 2.0 / Postman collection / All three
+- SQL dialect: only when `stack.databases` has more than one SQL database
+- Prototype script: Separate prototype.js file (recommended) / Inline in each page
+
+Outputs go to `.aicontext/generated/`. If any chosen output already exists there, list it and ask once whether to replace it.
+
+## 3. Run the skills
+Invoke each chosen skill with the Skill tool, one at a time, in this order, so the TRD can link to what the others produced:
+
+| Order | Skill | Arguments |
+|---|---|---|
+| 1 | `generate-migrations` | the dialect: `postgresql`, `mysql`, `sqlite` or `sqlserver` |
+| 2 | `generate-api-contract` | the format: `openapi`, `swagger`, `postman` or `all` |
+| 3 | `generate-prototype` | `external` or `inline` |
+| 4 | `generate-refined-prd` | none |
+| 5 | `generate-trd` | none |
+
+Do not write the deliverables yourself. If a skill fails or reports a blocking gap, note it and continue with the others.
+
+## 4. Report
+One short table: deliverable, files written, checks run, open issues. Then list anything a skill could not decide and left as a note in its output. Do not repeat the files' content.

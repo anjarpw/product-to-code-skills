@@ -1,0 +1,291 @@
+# cleancode MCP server
+
+An MCP server that gives the clean-code skills their preset choices: languages, frameworks, libraries per language and framework, external managed services, databases and scaffolds. It has no dependencies, runs over stdio, and is written in TypeScript that Node.js runs directly.
+
+[Back to the project overview](../../README.md)
+
+## Contents
+- [Files](#files)
+- [Run it](#run-it)
+- [Tools](#tools)
+- [Data files](#data-files)
+- [Extend the presets](#extend-the-presets)
+- [Test it by hand](#test-it-by-hand)
+- [How it works](#how-it-works)
+- [Troubleshooting](#troubleshooting)
+
+## Files
+
+```
+mcp/cleancode/
+├── server.ts        # the server: protocol, tool table, search
+├── options.json     # languages, frameworks, libraries, services, storage
+├── catalog.json     # scaffolds for the search
+├── package.json     # "type": "module"; Node.js 22.18 or later
+├── Dockerfile       # node:24-alpine, runs server.ts as a non-root user
+├── compose.yaml     # mounts options.json and catalog.json read-only
+└── .dockerignore    # sends only the four files the image needs
+```
+
+## Run it
+
+Claude Code starts the server itself from `.mcp.json` at the project root. You only build the image, or check your Node.js version.
+
+### With Docker (default)
+
+Build the image once, and again after every change to `server.ts`:
+
+```bash
+docker compose -f mcp/cleancode/compose.yaml build
+```
+
+`.mcp.json` then starts a fresh container for each Claude Code session:
+
+```json
+{
+  "mcpServers": {
+    "cleancode": {
+      "command": "docker",
+      "args": ["compose", "-f", "${CLAUDE_PROJECT_DIR:-.}/mcp/cleancode/compose.yaml", "run", "--rm", "-T", "cleancode"]
+    }
+  }
+}
+```
+
+- `-T` keeps stdin and stdout as plain pipes, which an MCP server over stdio needs.
+- `--rm` removes the container when the session ends.
+- The data files are mounted, so edits to `options.json` and `catalog.json` apply on the next tool call, with no rebuild or restart.
+
+### Without Docker
+
+With Node.js 22.18 or later, which runs TypeScript files directly, change `.mcp.json` to:
+
+```json
+{ "mcpServers": { "cleancode": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/mcp/cleancode/server.ts"] } } }
+```
+
+### Check it in Claude Code
+
+Restart Claude Code in the project and approve the `cleancode` server when asked. Then run `/mcp`: it should show the server as connected with 10 tools. From a shell, `claude mcp list` shows the same status.
+
+## Tools
+
+Every tool returns its result as JSON text. Input errors come back as a tool result with `isError: true` and a message, so Claude can correct the call.
+
+Names, labels and aliases are matched without regard to case: `"NestJS"`, `"nest"` and `"nestjs"` all find the same framework, and `"typescript"` or `"node"` find `javascript`.
+
+### Choosing a stack (step 2)
+
+| Tool | Parameters | Returns |
+|---|---|---|
+| `getFrontEndStackOptions` | none | Labels of frontend and full-stack frameworks: `["React", "Vue", "Angular", "Next.js", "Laravel", "Ruby on Rails"]` |
+| `getBackendStackOptions` | none | Labels of languages that have a backend or full-stack framework: `["NodeJS", "Golang", "C#", "PHP", "Ruby"]` |
+| `getFrameworkOptions` | `programmingLang?`, `side?` (`"frontend"` or `"backend"`) | `[{name, label, language, side}]`. Full-stack frameworks match both sides |
+| `getStorageOptions` | none | `["PostgreSQL", "MySQL", "MongoDB", "SQLite"]` |
+| `getServiceOptions` | `kind?` | External managed services as `[{name, label, kind, provides, languages}]`. Kinds: `backend-platform`, `cms`, `auth`, `payments`, `email`, `search`, `storage`, `analytics`, `other` |
+| `getAvailableScaffoldTags` | none | Every tag used in `catalog.json`, so recorded answers use words the search knows |
+
+### Choosing libraries (step 3)
+
+| Tool | Parameters | Returns |
+|---|---|---|
+| `getAvailableProgrammingLang` | none | Language keys: `["javascript", "golang", "csharp", "php", "ruby"]` |
+| `getAvailableAspects` | `programmingLang`, `framework?`, `service?` | Aspects that have presets, such as `orm`, `state-management` or a service's `sdk` |
+| `getSpecificLibraryOptions` | `programmingLang`, `aspect`, `framework?`, `service?` | Library names: the service's tools first, then the framework's own, then the language-wide ones, without duplicates. `[]` when there is no preset |
+
+Examples:
+
+| Call | Result |
+|---|---|
+| `getSpecificLibraryOptions("javascript", "orm")` | `["prisma", "drizzle", "typeorm", "sequelize"]` |
+| `getSpecificLibraryOptions("javascript", "orm", "nestjs")` | `["typeorm", "prisma", "drizzle", "mikro-orm", "sequelize"]` |
+| `getSpecificLibraryOptions("javascript", "state-management", "react")` | `["zustand", "redux-toolkit", "jotai"]` |
+| `getSpecificLibraryOptions("javascript", "state-management", "vue")` | `["pinia"]` |
+| `getSpecificLibraryOptions("javascript", "state-management")` | `[]`: state management is per framework, so pass one |
+| `getSpecificLibraryOptions("golang", "orm", "laravel")` | Error: `Framework "Laravel" is PHP, not Golang` |
+| `getSpecificLibraryOptions("javascript", "sdk", service: "supabase")` | `["@supabase/supabase-js", "@supabase/ssr"]` |
+| `getSpecificLibraryOptions("javascript", "migrations", service: "contentful")` | `["contentful-migration", "contentful-cli"]` |
+
+### Finding a scaffold (step 3)
+
+| Tool | Parameters | Returns |
+|---|---|---|
+| `getAvailableScaffoldingOptionsForProject` | `stack` (array of terms, any order), `limit?` (1-20, default 5) | `[{key, description, githubPath, score, matched, missing}]`, best first; `[]` when nothing fits |
+
+```json
+getAvailableScaffoldingOptionsForProject({ "stack": ["ReactJS", "NextJS", "Typescript", "FullStack", "Monorepo"] })
+
+[{
+  "key": "MonorepoNextJS-threeLayer",
+  "githubPath": "public-scaffolding-repo/MonorepoNextJS-threeLayer",
+  "score": 1,
+  "matched": ["react", "nextjs", "typescript", "fullstack", "monorepo"],
+  "missing": []
+}]
+```
+
+`missing` lists the terms the scaffold does not cover, which step 3 handles itself. See [how the score works](#scaffold-search).
+
+## Data files
+
+Both files are read on every tool call.
+
+### options.json
+
+```json
+{
+  "storage": ["PostgreSQL", "MySQL", "MongoDB", "SQLite"],
+  "languages": {
+    "javascript": {
+      "label": "NodeJS",
+      "aliases": ["typescript", "ts", "js", "node", "nodejs"],
+      "libraries": { "orm": ["prisma", "drizzle", "typeorm", "sequelize"], "validation": ["zod", "valibot"] }
+    }
+  },
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "javascript",
+      "side": "frontend",
+      "aliases": ["reactjs", "react.js"],
+      "libraries": { "state-management": ["zustand", "redux-toolkit", "jotai"] }
+    }
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `storage` | Database labels for step 2 |
+| `languages.<key>` | A language. The key is what tools return and accept, such as `javascript` |
+| `languages.<key>.label` | Shown in step 2, such as `NodeJS` |
+| `languages.<key>.aliases` | Other names that find this language, in lowercase |
+| `languages.<key>.libraries` | `aspect -> library names` that work with any framework in this language |
+| `frameworks.<key>.language` | The language key it belongs to |
+| `frameworks.<key>.side` | `frontend`, `backend` or `fullstack` |
+| `frameworks.<key>.libraries` | `aspect -> library names` that only fit this framework |
+| `services.<key>.kind` | One of the service kinds listed under `getServiceOptions` |
+| `services.<key>.provides` | What it offers, such as `postgresql` or `content-delivery-api` |
+| `services.<key>.libraries` | `language -> aspect -> SDKs and tools`. Service aspects are usually `sdk`, `type-generation`, `local-development`, `migrations` and `testing` |
+
+A service entry, for example:
+
+```json
+"services": {
+  "supabase": {
+    "label": "Supabase",
+    "kind": "backend-platform",
+    "aliases": ["supabase.com"],
+    "provides": ["postgresql", "auth", "storage", "realtime", "edge-functions", "auto-generated-rest-api"],
+    "libraries": {
+      "javascript": { "sdk": ["@supabase/supabase-js", "@supabase/ssr"], "type-generation": ["supabase CLI: supabase gen types"] }
+    }
+  }
+}
+```
+
+Tools that are not packages, such as a CLI command, are written as plain descriptions. Community SDKs are marked "(community)".
+
+Order matters: list the library you would recommend first. Step 3 still checks every choice with a web search, so these are candidates, not decisions.
+
+### catalog.json
+
+```json
+{
+  "aliases": { "reactjs": "react", "next.js": "nextjs", "fe": "frontend" },
+  "scaffolds": [
+    {
+      "key": "MonorepoNextJS-threeLayer",
+      "description": "One Next.js app provides both the pages and the API ...",
+      "githubPath": "public-scaffolding-repo/MonorepoNextJS-threeLayer",
+      "tags": ["react", "nextjs", "typescript", "fullstack", "monorepo", "three-layer"]
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `aliases` | Search terms mapped to a tag, in lowercase |
+| `scaffolds[].key` | Unique name, recorded in `implementation-detail.json` |
+| `scaffolds[].description` | Shown to the user when choosing; also searched |
+| `scaffolds[].githubPath` | Where step 3 reads the scaffold's tree and sample files |
+| `scaffolds[].tags` | Lowercase kebab-case terms the scaffold covers |
+
+To use a shared catalog, set the `SCAFFOLD_CATALOG` environment variable to its path.
+
+## Extend the presets
+
+**A library.** Add it under the framework when it only fits that framework, such as `pinia` under `vue`. Add it under the language when it fits every framework, such as `zod` under `javascript`.
+
+**A new aspect.** Use a new key, such as `file-upload` or `job-queue`, under a language or framework. It appears in `getAvailableAspects` at once. Use lowercase kebab-case, and reuse an existing aspect name when one fits.
+
+**A framework.** Add an entry under `frameworks` with its `language`, `side`, `label`, `aliases` and `libraries`. It then appears in `getFrameworkOptions`, and in `getFrontEndStackOptions` if its side is `frontend` or `fullstack`.
+
+**A language.** Add an entry under `languages`, and at least one framework for it. A language appears in `getBackendStackOptions` only once it has a backend or full-stack framework.
+
+**An external managed service.** Add an entry under `services` with its `kind`, `provides` and, per language, its SDKs and tools. It then appears in `getServiceOptions` and adds its aspects when a skill passes `service`.
+
+**A scaffold.** Add an entry to `catalog.json`. Reuse tags from `getAvailableScaffoldTags` where they fit, so step 2's recorded answers find it.
+
+After editing, check the JSON is valid, for example with `node -e "JSON.parse(require('fs').readFileSync('mcp/cleancode/options.json','utf8'))"`.
+
+## Test it by hand
+
+The server reads one JSON-RPC message per line on stdin and writes one per line on stdout. You can talk to it without Claude Code:
+
+```bash
+cd mcp/cleancode
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"getSpecificLibraryOptions","arguments":{"programmingLang":"javascript","aspect":"state-management","framework":"react"}}}' \
+  | node server.ts
+```
+
+Output:
+
+```json
+{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"cleancode","version":"2.0.0"}}}
+{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"[\"zustand\",\"redux-toolkit\",\"jotai\"]"}]}}
+```
+
+In Docker, pipe the same lines into `docker compose -f compose.yaml run --rm -T cleancode`. Use `"method":"tools/list"` to see every tool with its input schema.
+
+## How it works
+
+### Protocol
+- Newline-delimited JSON-RPC 2.0 over stdio. stdout carries only protocol messages.
+- Supported methods: `initialize`, `ping`, `tools/list`, `tools/call`. Notifications get no reply.
+- Protocol versions `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`. The server answers with the version the client asks for, or the newest one.
+
+### Library lookup
+`getSpecificLibraryOptions` resolves the language, framework and service through their keys, labels and aliases, and checks that the framework belongs to the language. It then merges three lists for the aspect, in this order, without duplicates: the service's tools for that language, the framework's libraries, and the language's libraries.
+
+### Scaffold search
+Every term is lowercased and mapped through the catalog's `aliases`. For each scaffold:
+
+```
+score = (terms matching a tag + 0.5 × terms found only in the key or description) / number of terms
+```
+
+Scaffolds with a score above 0 are returned, highest first. This is keyword matching. The ranking sits in one function, `searchScaffolds` in `server.ts`, so a retrieval backend can replace it without changing the tool's input or output.
+
+### TypeScript without a build
+Node.js 22.18 and later run `.ts` files by stripping the types. That only works for TypeScript syntax that can be erased, so `server.ts` uses no `enum`, `namespace` or constructor parameter properties. To type-check it:
+
+```bash
+npx -p typescript -p @types/node tsc --noEmit --strict --erasableSyntaxOnly \
+  --target es2022 --lib es2024 --module nodenext --types node server.ts
+```
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `/mcp` shows the server as failed | The image is not built, or Docker is not running | Start Docker, then run the build command above |
+| Fails only on the first start | Claude Code timed out while Compose built the image | Build the image before starting Claude Code |
+| `/mcp` shows "pending approval" | Project servers need approval once | Approve it in `/mcp`, or reset with `claude mcp reset-project-choices` |
+| `SyntaxError` on a type annotation | Node.js older than 22.18 without Docker | Use Docker, or upgrade Node.js |
+| A tool returns `Unknown programmingLang`, `framework` or `service` | The name is not a key, label or alias | Check `getAvailableProgrammingLang`, `getFrameworkOptions` or `getServiceOptions`, or add an alias |
+| Edits to `options.json` do not show | The file is invalid JSON, so every call fails | Validate the file; the tool's error message says what failed to parse |
+| The compose file is not found | `${CLAUDE_PROJECT_DIR}` was not set, so the path fell back to `.` | Start Claude Code from the project root |

@@ -1,0 +1,44 @@
+{
+  "aliases": {
+    "reactjs": "react",
+    "react.js": "react",
+    "next": "nextjs",
+    "next.js": "nextjs",
+    "ts": "typescript",
+    "js": "javascript",
+    "node": "nodejs",
+    "full-stack": "fullstack",
+    "full stack": "fullstack",
+    "frontend-only": "frontend",
+    "fe": "frontend",
+    "backend-only": "backend",
+    "be": "backend",
+    "mono-repo": "monorepo",
+    "3-layer": "three-layer",
+    "3 layer": "three-layer",
+    "layered": "three-layer",
+    "clean": "clean-architecture",
+    "clean architecture": "clean-architecture",
+    "postgres": "postgresql",
+    "mongo": "mongodb",
+    "same-language": "backend-frontend-same-language"
+  },
+  "scaffolds": [
+    {
+      "key": "MonorepoNextJS-threeLayer",
+      "description": "One Next.js app provides both the pages (SSR) and the API endpoints, while the service and repository layers stay separate and isolated behind interfaces. The repository folder has one subfolder per ORM or storage implementation, with sample files.",
+      "githubPath": "public-scaffolding-repo/MonorepoNextJS-threeLayer",
+      "tags": [
+        "react",
+        "nextjs",
+        "typescript",
+        "fullstack",
+        "monorepo",
+        "three-layer",
+        "ioc",
+        "repository-pattern",
+        "backend-frontend-same-language"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "cleancode-mcp",
+  "version": "2.1.0",
+  "private": true,
+  "description": "MCP server with preset languages, frameworks, libraries, managed services and scaffolds for the clean-code skills",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node server.ts"
+  }
+}

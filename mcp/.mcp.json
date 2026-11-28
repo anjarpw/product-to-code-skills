@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "cleancode": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        "${CLAUDE_PROJECT_DIR:-.}/mcp/cleancode/compose.yaml",
+        "run",
+        "--rm",
+        "-T",
+        "cleancode"
+      ]
+    }
+  }
+}

@@ -1,0 +1,632 @@
+{
+  "storage": [
+    "PostgreSQL",
+    "MySQL",
+    "MongoDB",
+    "SQLite"
+  ],
+  "languages": {
+    "javascript": {
+      "label": "NodeJS",
+      "aliases": [
+        "typescript",
+        "ts",
+        "js",
+        "node",
+        "nodejs"
+      ],
+      "libraries": {
+        "orm": [
+          "prisma",
+          "drizzle",
+          "typeorm",
+          "sequelize"
+        ],
+        "odm": [
+          "mongoose"
+        ],
+        "validation": [
+          "zod",
+          "valibot",
+          "yup",
+          "joi"
+        ],
+        "logging": [
+          "pino",
+          "winston"
+        ],
+        "testing": [
+          "vitest",
+          "jest",
+          "playwright"
+        ],
+        "auth": [
+          "better-auth",
+          "passport",
+          "openid-client"
+        ],
+        "date": [
+          "date-fns",
+          "dayjs",
+          "luxon"
+        ],
+        "http-client": [
+          "fetch",
+          "axios",
+          "ky"
+        ]
+      }
+    },
+    "golang": {
+      "label": "Golang",
+      "aliases": [
+        "go"
+      ],
+      "libraries": {
+        "orm": [
+          "gorm",
+          "ent",
+          "bun",
+          "sqlc"
+        ],
+        "odm": [
+          "mongo-go-driver"
+        ],
+        "validation": [
+          "go-playground/validator",
+          "ozzo-validation"
+        ],
+        "logging": [
+          "log/slog",
+          "zap",
+          "zerolog"
+        ],
+        "testing": [
+          "testing",
+          "testify"
+        ],
+        "auth": [
+          "golang-jwt/jwt",
+          "casbin",
+          "coreos/go-oidc"
+        ],
+        "date": [
+          "time"
+        ],
+        "http-client": [
+          "net/http",
+          "resty"
+        ]
+      }
+    },
+    "csharp": {
+      "label": "C#",
+      "aliases": [
+        "c#",
+        "dotnet",
+        ".net"
+      ],
+      "libraries": {
+        "orm": [
+          "entity-framework-core",
+          "dapper"
+        ],
+        "odm": [
+          "MongoDB.Driver"
+        ],
+        "validation": [
+          "FluentValidation",
+          "DataAnnotations"
+        ],
+        "logging": [
+          "Microsoft.Extensions.Logging",
+          "serilog",
+          "nlog"
+        ],
+        "testing": [
+          "xunit",
+          "nunit",
+          "mstest"
+        ],
+        "auth": [
+          "ASP.NET Core Identity",
+          "OpenIddict"
+        ],
+        "date": [
+          "DateTimeOffset",
+          "NodaTime"
+        ],
+        "http-client": [
+          "HttpClient",
+          "Refit"
+        ]
+      }
+    },
+    "php": {
+      "label": "PHP",
+      "aliases": [],
+      "libraries": {
+        "orm": [
+          "doctrine",
+          "eloquent"
+        ],
+        "odm": [
+          "mongodb/mongodb"
+        ],
+        "validation": [
+          "symfony/validator",
+          "respect/validation"
+        ],
+        "logging": [
+          "monolog"
+        ],
+        "testing": [
+          "pest",
+          "phpunit"
+        ],
+        "date": [
+          "carbon"
+        ],
+        "http-client": [
+          "guzzle",
+          "symfony/http-client"
+        ]
+      }
+    },
+    "ruby": {
+      "label": "Ruby",
+      "aliases": [
+        "rb"
+      ],
+      "libraries": {
+        "orm": [
+          "activerecord",
+          "sequel"
+        ],
+        "odm": [
+          "mongoid"
+        ],
+        "validation": [
+          "dry-validation"
+        ],
+        "logging": [
+          "semantic_logger"
+        ],
+        "testing": [
+          "rspec",
+          "minitest"
+        ],
+        "http-client": [
+          "faraday",
+          "httparty"
+        ]
+      }
+    }
+  },
+  "frameworks": {
+    "react": {
+      "label": "React",
+      "language": "javascript",
+      "side": "frontend",
+      "aliases": [
+        "reactjs",
+        "react.js",
+        "react (vite)"
+      ],
+      "libraries": {
+        "build-tool": [
+          "vite"
+        ],
+        "routing": [
+          "react-router",
+          "@tanstack/react-router"
+        ],
+        "server-state": [
+          "@tanstack/react-query",
+          "swr"
+        ],
+        "state-management": [
+          "zustand",
+          "redux-toolkit",
+          "jotai"
+        ],
+        "forms": [
+          "react-hook-form",
+          "@tanstack/react-form"
+        ],
+        "styling": [
+          "tailwindcss",
+          "css-modules",
+          "styled-components"
+        ],
+        "testing": [
+          "vitest",
+          "@testing-library/react",
+          "playwright"
+        ]
+      }
+    },
+    "vue": {
+      "label": "Vue",
+      "language": "javascript",
+      "side": "frontend",
+      "aliases": [
+        "vuejs",
+        "vue.js"
+      ],
+      "libraries": {
+        "build-tool": [
+          "vite"
+        ],
+        "routing": [
+          "vue-router"
+        ],
+        "server-state": [
+          "@tanstack/vue-query"
+        ],
+        "state-management": [
+          "pinia"
+        ],
+        "forms": [
+          "vee-validate",
+          "formkit"
+        ],
+        "styling": [
+          "tailwindcss"
+        ],
+        "testing": [
+          "vitest",
+          "@vue/test-utils",
+          "playwright"
+        ]
+      }
+    },
+    "angular": {
+      "label": "Angular",
+      "language": "javascript",
+      "side": "frontend",
+      "aliases": [],
+      "libraries": {
+        "state-management": [
+          "@ngrx/signals",
+          "@ngrx/store"
+        ],
+        "forms": [
+          "@angular/forms"
+        ],
+        "styling": [
+          "tailwindcss",
+          "@angular/material"
+        ],
+        "testing": [
+          "playwright"
+        ]
+      }
+    },
+    "nextjs": {
+      "label": "Next.js",
+      "language": "javascript",
+      "side": "fullstack",
+      "aliases": [
+        "next",
+        "next.js"
+      ],
+      "libraries": {
+        "server-state": [
+          "@tanstack/react-query",
+          "swr"
+        ],
+        "state-management": [
+          "zustand",
+          "redux-toolkit",
+          "jotai"
+        ],
+        "forms": [
+          "react-hook-form"
+        ],
+        "styling": [
+          "tailwindcss",
+          "css-modules"
+        ],
+        "auth": [
+          "better-auth",
+          "auth.js"
+        ],
+        "testing": [
+          "vitest",
+          "@testing-library/react",
+          "playwright"
+        ]
+      }
+    },
+    "nestjs": {
+      "label": "NestJS",
+      "language": "javascript",
+      "side": "backend",
+      "aliases": [
+        "nest",
+        "nest.js"
+      ],
+      "libraries": {
+        "orm": [
+          "typeorm",
+          "prisma",
+          "drizzle",
+          "mikro-orm"
+        ],
+        "validation": [
+          "class-validator",
+          "zod"
+        ],
+        "auth": [
+          "@nestjs/passport",
+          "openid-client"
+        ],
+        "logging": [
+          "nestjs-pino"
+        ],
+        "testing": [
+          "vitest",
+          "jest"
+        ]
+      }
+    },
+    "express": {
+      "label": "Express",
+      "language": "javascript",
+      "side": "backend",
+      "aliases": [
+        "expressjs"
+      ],
+      "libraries": {
+        "validation": [
+          "zod",
+          "joi"
+        ],
+        "logging": [
+          "pino-http"
+        ],
+        "auth": [
+          "passport",
+          "openid-client"
+        ]
+      }
+    },
+    "fastify": {
+      "label": "Fastify",
+      "language": "javascript",
+      "side": "backend",
+      "aliases": [],
+      "libraries": {
+        "validation": [
+          "@sinclair/typebox",
+          "zod"
+        ],
+        "logging": [
+          "pino"
+        ]
+      }
+    },
+    "gin": {
+      "label": "Gin",
+      "language": "golang",
+      "side": "backend",
+      "aliases": [],
+      "libraries": {
+        "validation": [
+          "go-playground/validator"
+        ]
+      }
+    },
+    "echo": {
+      "label": "Echo",
+      "language": "golang",
+      "side": "backend",
+      "aliases": [],
+      "libraries": {
+        "validation": [
+          "go-playground/validator"
+        ]
+      }
+    },
+    "chi": {
+      "label": "chi",
+      "language": "golang",
+      "side": "backend",
+      "aliases": [
+        "go-chi"
+      ],
+      "libraries": {}
+    },
+    "aspnet-core": {
+      "label": "ASP.NET Core",
+      "language": "csharp",
+      "side": "backend",
+      "aliases": [
+        "asp.net core",
+        "asp.net",
+        "aspnet"
+      ],
+      "libraries": {
+        "orm": [
+          "entity-framework-core",
+          "dapper"
+        ],
+        "validation": [
+          "FluentValidation",
+          "DataAnnotations"
+        ],
+        "auth": [
+          "ASP.NET Core Identity",
+          "OpenIddict"
+        ]
+      }
+    },
+    "laravel": {
+      "label": "Laravel",
+      "language": "php",
+      "side": "fullstack",
+      "aliases": [],
+      "libraries": {
+        "orm": [
+          "eloquent"
+        ],
+        "validation": [
+          "laravel validation"
+        ],
+        "auth": [
+          "laravel/sanctum",
+          "laravel/fortify",
+          "laravel/passport"
+        ],
+        "frontend-integration": [
+          "inertia",
+          "livewire",
+          "blade"
+        ],
+        "testing": [
+          "pest",
+          "phpunit"
+        ]
+      }
+    },
+    "symfony": {
+      "label": "Symfony",
+      "language": "php",
+      "side": "backend",
+      "aliases": [],
+      "libraries": {
+        "orm": [
+          "doctrine"
+        ],
+        "validation": [
+          "symfony/validator"
+        ],
+        "auth": [
+          "symfony/security-bundle"
+        ]
+      }
+    },
+    "rails": {
+      "label": "Ruby on Rails",
+      "language": "ruby",
+      "side": "fullstack",
+      "aliases": [
+        "ror",
+        "ruby on rails"
+      ],
+      "libraries": {
+        "orm": [
+          "activerecord"
+        ],
+        "auth": [
+          "devise",
+          "rodauth",
+          "rails authentication generator"
+        ],
+        "frontend-integration": [
+          "hotwire"
+        ],
+        "testing": [
+          "rspec",
+          "minitest"
+        ]
+      }
+    }
+  },
+  "services": {
+    "supabase": {
+      "label": "Supabase",
+      "kind": "backend-platform",
+      "aliases": [
+        "supabase.com"
+      ],
+      "provides": [
+        "postgresql",
+        "auth",
+        "storage",
+        "realtime",
+        "edge-functions",
+        "auto-generated-rest-api"
+      ],
+      "libraries": {
+        "javascript": {
+          "sdk": [
+            "@supabase/supabase-js",
+            "@supabase/ssr"
+          ],
+          "type-generation": [
+            "supabase CLI: supabase gen types"
+          ],
+          "local-development": [
+            "supabase CLI: supabase start (local stack in Docker)"
+          ],
+          "migrations": [
+            "supabase CLI: supabase migration"
+          ],
+          "testing": [
+            "supabase CLI: supabase test db (pgTAP)"
+          ]
+        },
+        "golang": {
+          "sdk": [
+            "supabase-community/supabase-go (community)"
+          ]
+        },
+        "csharp": {
+          "sdk": [
+            "Supabase (supabase-csharp, community)"
+          ]
+        }
+      }
+    },
+    "contentful": {
+      "label": "Contentful",
+      "kind": "cms",
+      "aliases": [
+        "contentful.com"
+      ],
+      "provides": [
+        "content-delivery-api",
+        "content-preview-api",
+        "content-management-api",
+        "webhooks",
+        "localization"
+      ],
+      "libraries": {
+        "javascript": {
+          "sdk": [
+            "contentful",
+            "contentful-management"
+          ],
+          "type-generation": [
+            "cf-content-types-generator"
+          ],
+          "local-development": [
+            "a separate Contentful environment (no local emulator)"
+          ],
+          "migrations": [
+            "contentful-migration",
+            "contentful-cli"
+          ]
+        },
+        "php": {
+          "sdk": [
+            "contentful/contentful"
+          ]
+        },
+        "ruby": {
+          "sdk": [
+            "contentful",
+            "contentful-management"
+          ]
+        },
+        "csharp": {
+          "sdk": [
+            "contentful.csharp"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Started by Claude Code through .mcp.json: docker compose run --rm -T cleancode
+# The data files are mounted read-only, so edits apply without rebuilding the image.
+services:
+  cleancode:
+    build: .
+    image: cleancode-mcp:local
+    stdin_open: true
+    volumes:
+      - ./options.json:/app/options.json:ro
+      - ./catalog.json:/app/catalog.json:ro

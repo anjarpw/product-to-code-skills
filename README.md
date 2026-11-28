@@ -1,0 +1,150 @@
+# clean-code
+
+Claude Code skills that turn a product requirement document (PRD) into a technical design grounded in Clean Code, Clean Architecture and Domain-Driven Design. Each step asks you the decisions that matter, then writes a JSON file that the next step reads.
+
+## The pipeline
+
+```
+PRD
+ └─ /extract-prd <path-to-prd>   → .aicontext/product_req_desc.json
+     └─ /architecturize          → .aicontext/architecture.json
+         └─ /refined-technical-guideline → .aicontext/implementation-detail.json
+             └─ /generate        → .aicontext/generated/  (what you choose)
+```
+
+| Step | Command | What it does |
+|---|---|---|
+| 1 | `/extract-prd <path>` | Summary, actors, entity model, requirements as Given-When-Then, definition of done, open questions. No technology yet. |
+| 2 | `/architecturize` | Asks questions written from what it found (scope, stack, storage, auth, structure, repo layout, external managed services), records each answer with tags, then designs layers, use cases, data model, API contract and security. |
+| 3 | `/refined-technical-guideline` | For each aspect the design needs (ORM, validation, state, a service's SDK, ...), offers options, lets you choose, checks the choice with a web search, then records how each managed service is integrated, picks a scaffold, and writes conventions and quality gates. |
+| 4 | `/generate [what]` | Asks which deliverables you want, then runs one generator skill per deliverable (see below). |
+
+### Step 4 deliverables
+
+`/generate` asks every question up front, then runs each generator as a forked subagent. The generators cannot ask questions, so they get their choices as arguments.
+
+| Deliverable | Skill | Output in `.aicontext/generated/` |
+|---|---|---|
+| SQL migrations, DDL and DML, up and down | `generate-migrations <dialect>` | `migrations/<dialect>/` |
+| API contract | `generate-api-contract <openapi\|swagger\|postman\|all>` | `api/openapi.yaml`, `api/swagger.yaml`, `api/*.postman_collection.json` |
+| Prototype: HTML pages, dummy data, tooltips for each server call | `generate-prototype <external\|inline>` | `prototype/index.html` and one page per screen |
+| Refined PRD | `generate-refined-prd` | `prd-refined.md` |
+| Technical requirement document | `generate-trd` | `trd.md` |
+
+Examples: `/generate` asks everything; `/generate api-contract postman` only makes the Postman collection. Generated files never change the step 1-3 files or your code.
+
+Each file records the hash of the file it was built from, so a later step can tell when an earlier one is out of date. Re-run the earlier step when it warns you.
+
+## Project layout
+
+```
+clean-code/
+├── README.md
+├── .mcp.json                          # registers the optional cleancode MCP server
+├── .claude/skills/
+│   ├── extract-prd/
+│   │   ├── SKILL.md
+│   │   ├── output.types.ts            # shape of product_req_desc.json
+│   │   └── examples/                  # sample PRD and its output
+│   ├── architecturize/
+│   │   ├── SKILL.md
+│   │   ├── output.types.ts            # shape of architecture.json
+│   │   └── examples/                  # walkthrough and sample output
+│   ├── refined-technical-guideline/
+│   │   ├── SKILL.md
+│   │   ├── output.types.ts            # shape of implementation-detail.json
+│   │   └── examples/                  # walkthrough and sample output
+│   ├── generate/SKILL.md              # step 4: asks, then runs the generators
+│   ├── generate-migrations/SKILL.md   # forked generators, one per deliverable
+│   ├── generate-api-contract/SKILL.md
+│   ├── generate-prototype/SKILL.md
+│   ├── generate-refined-prd/SKILL.md
+│   └── generate-trd/SKILL.md
+├── mcp/cleancode/
+│   ├── README.md                      # how to run, use and extend the server
+│   ├── server.ts                      # MCP server in TypeScript, no dependencies
+│   ├── package.json                   # marks the folder as an ES module
+│   ├── Dockerfile, compose.yaml       # runs the server in a container
+│   ├── options.json                   # languages, frameworks, libraries, storage
+│   └── catalog.json                   # scaffold catalog for the search
+└── docs/principles/
+    ├── clean-code.md
+    ├── clean-architecture.md
+    └── domain-driven-design.md
+```
+
+## Getting started
+
+1. Install Docker Desktop, then build the server image once:
+   ```bash
+   docker compose -f mcp/cleancode/compose.yaml build
+   ```
+2. Start Claude Code in this folder. When asked, approve the `cleancode` server, then run `/mcp` to check that it shows 10 tools.
+3. Put a PRD in the project, for example `docs/prd.md`, and run the three commands in order.
+
+The skills here are project-level, so they load only in this folder. To use them in every project, copy the three skill folders to `~/.claude/skills/`. The links to `docs/principles/` then need that folder copied too, or the skills continue without it.
+
+## The cleancode MCP server (optional)
+
+Full reference: [mcp/cleancode/README.md](mcp/cleancode/README.md). The skills work without it, falling back to their own suggestions. When it is available, they take frameworks, libraries and scaffolds from it, so the choices come from data you control and can share.
+
+| Tool | Used in | Returns |
+|---|---|---|
+| `getFrontEndStackOptions` | Step 2 | Frontend frameworks, including full-stack ones such as Next.js, Laravel and Rails |
+| `getBackendStackOptions` | Step 2 | Languages that have backend frameworks |
+| `getFrameworkOptions(lang?, side?)` | Step 2 | Frameworks as `{name, label, language, side}`, for example the backend frameworks for `javascript` |
+| `getStorageOptions` | Step 2 | Databases |
+| `getServiceOptions(kind?)` | Step 2 | External managed services, such as Supabase (`backend-platform`) or Contentful (`cms`) |
+| `getAvailableScaffoldTags` | Step 2 | Tag vocabulary for recording answers |
+| `getAvailableProgrammingLang` | Steps 2 and 3 | Languages that have presets |
+| `getAvailableAspects(lang, framework?, service?)` | Step 3 | Aspects with presets, used as a checklist |
+| `getSpecificLibraryOptions(lang, aspect, framework?, service?)` | Step 3 | A service's tools first, then the framework's libraries, then the language-wide ones. For example `javascript`, `orm`, `nestjs` returns `typeorm, prisma, drizzle, mikro-orm, sequelize` |
+| `getAvailableScaffoldingOptionsForProject(stack)` | Step 3 | Ranked scaffolds with `key`, `description`, `githubPath`, `matched`, `missing` |
+
+**Data files**
+- `options.json` has four parts: `storage`; `languages`, each with a label, aliases and libraries that work with any framework; `frameworks`, each with its language, side (`frontend`, `backend` or `fullstack`), aliases and its own libraries; and `services`, each external managed service with its kind and its SDKs and tools per language. Put a library under a framework when it only fits that framework, such as `pinia` under `vue`, and under the language when it fits all of them.
+- `catalog.json` lists scaffolds, each with `key`, `description`, `githubPath` and `tags`.
+
+Both files are mounted into the container, so edits apply without a rebuild or restart. Rebuild the image only after changing `server.ts`.
+
+**Running without Docker.** With Node.js 22.18 or later, which runs TypeScript directly, point `.mcp.json` at the file instead:
+
+```json
+{ "mcpServers": { "cleancode": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/mcp/cleancode/server.ts"] } } }
+```
+
+Set `SCAFFOLD_CATALOG` to use a shared catalog file instead of `catalog.json`.
+
+## Principles
+
+| Document | Covers | Read by |
+|---|---|---|
+| [Clean Code](docs/principles/clean-code.md) | 20 concepts: naming, functions, errors, tests, design | Step 3, for conventions |
+| [Clean Architecture](docs/principles/clean-architecture.md) | 20 rules: dependencies, layers, boundaries, components | Steps 2 and 3 |
+| [Domain-Driven Design](docs/principles/domain-driven-design.md) | 20 concepts: strategic and tactical design | Steps 1 and 2 |
+
+### How they fit together
+
+```
+DDD                  decides the boundaries and what the model means
+                     (bounded contexts, aggregates, ubiquitous language)
+Clean Architecture   decides which way dependencies point
+                     (domain inside, frameworks and databases outside)
+SOLID / Clean Code   decides how the code inside each part is shaped
+                     (small units, clear names, depend on interfaces)
+```
+
+They support each other: DDD's domain model sits in Clean Architecture's inner circle, a repository is both DDD's persistence concept and Clean Architecture's output port, and Clean Code keeps both readable.
+
+**Common over-engineering traps**
+- An interface for every class, with only one implementation and no test that needs a fake.
+- Full DDD tactical patterns on a simple CRUD screen.
+- Functions split so small that the flow is hard to follow. See John Ousterhout's *A Philosophy of Software Design* for the case for deeper modules.
+- Layers that only pass data through without adding meaning.
+
+## Known gaps
+
+- DDD's strategic concepts (bounded contexts, subdomains, aggregates) are not yet part of the step outputs.
+- `githubPath` in `catalog.json` is a placeholder until the scaffold repository exists.
+- The JSON outputs are described by TypeScript types but not validated at runtime.
+- The step 4 generators have not yet been run end to end on a real project, and do not yet use `services` or `content_model` (for example Supabase access policies in migrations, or Contentful content-model migrations).
