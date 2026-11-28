@@ -58,7 +58,7 @@ PRD
      └─ /step-2-architecturize          → .aicontext/step-2-architecture.json
          └─ /step-3-refined-technical-guideline → .aicontext/step-3-implementation-detail.json
              └─ /step-4-generate        → .aicontext/step-4-deliverables/  (what you choose)
-                 └─ /step-5-build-dev-plan → .aicontext/step-5-dev-plan.md and step-5-jira-import.csv
+                 └─ /step-5-build-dev-plan → .aicontext/step-5-dev-plan/  (one file per task, plus a Jira CSV)
 ```
 
 | Step | Command | What it does |
@@ -67,11 +67,11 @@ PRD
 | 2 | `/step-2-architecturize` | Asks questions written from what it found (scope, stack, storage, auth, structure, repo layout, external managed services), records each answer with tags, then designs layers, use cases, data model, API contract and security. |
 | 3 | `/step-3-refined-technical-guideline` | For each aspect the design needs (ORM, validation, state, a service's SDK, ...), offers options, lets you choose, checks the choice with a web search, then records how each managed service is integrated, picks a scaffold, and writes conventions and quality gates. |
 | 4 | `/step-4-generate [what]` | Asks which deliverables you want, then runs one generator skill per deliverable. |
-| 5 | `/step-5-build-dev-plan [scope]` | Breaks the design into an Epic; Stories, one per requirement, written as "As <actor>, I want to <subject> <condition> so that <goal>"; Tasks, the main idea for meeting each goal, usually one backend and one frontend; and Sub-tasks, atomic operations of one commit each, test first and inside out. Every sub-task is traced to the IDs it implements. Writes a readable plan and a CSV for Jira's importer. |
+| 5 | `/step-5-build-dev-plan [scope]` | Breaks the design into an Epic; Stories, one per requirement, each with its story from step 1; Tasks, the main idea for meeting each goal, usually one backend and one frontend; and Sub-tasks, atomic operations of one commit each, test first and inside out. Every sub-task is one small commit that compiles and passes the tests, with a What to do description you can hand to Claude ("complete SUB-4.1.3"). Writes one Markdown file per task and a CSV for Jira's importer. |
 
 Each output records the hash of the file it was built from, so a later step can tell when an earlier one is out of date. Re-run the earlier step when it warns you.
 
-**What each skill folder holds.** `SKILL.md` (the instructions), and for steps 1-3 also `output.types.ts` (the exact shape of the JSON it writes) and `examples/` (a sample output, and for steps 2-3 a walkthrough of the questions and tool calls). Step 5 writes Markdown, so its folder has `format.md` (the layout of the plan and the CSV columns) instead of a type file.
+**What each skill folder holds.** `SKILL.md` (the instructions), and for steps 1-3 also `output.types.ts` (the exact shape of the JSON it writes) and `examples/` (a sample output, and for steps 2-3 a walkthrough of the questions and tool calls). Step 5 writes Markdown, so its folder has `format.md` (the layout of the plan files and the CSV columns) instead of a type file.
 
 ### Step 4 deliverables
 
@@ -140,7 +140,7 @@ They support each other: DDD's domain model sits in Clean Architecture's inner c
 | Prototype | [`prototype/index.html`](vibe_coding/sample_outcomes/.aicontext/step-4-deliverables/prototype/index.html) | Clicked through in Chrome from `file://`: 30 checks, no console errors, no network requests |
 | Refined PRD | [`prd-refined.md`](vibe_coding/sample_outcomes/.aicontext/step-4-deliverables/prd-refined.md) | Every requirement, criterion and question appears once; no technology named |
 | TRD | [`trd.md`](vibe_coding/sample_outcomes/.aicontext/step-4-deliverables/trd.md) | Every decision, use case, endpoint and library appears; links resolve |
-| Step 5 | [`step-5-dev-plan.md`](vibe_coding/sample_outcomes/.aicontext/step-5-dev-plan.md), [`step-5-jira-import.csv`](vibe_coding/sample_outcomes/.aicontext/step-5-jira-import.csv) | 10 stories, 25 tasks, 116 sub-tasks. Every requirement, use case, endpoint, criterion, table, DTO, NFR, DoD item, decision and convention is traced; every Refs path and ID resolves; the CSV has one row per epic, story and sub-task, each parent before its children |
+| Step 5 | [`step-5-dev-plan/`](vibe_coding/sample_outcomes/.aicontext/step-5-dev-plan/index.md), with 25 task files and `jira-import.csv` | 10 stories, 25 tasks, 116 sub-tasks. Every requirement, use case, endpoint, criterion, table, DTO, NFR, DoD item, decision and convention is traced; every Refs path, ID, link and heading anchor resolves; every sub-task has a What to do and a commit message; the CSV has one row per epic, story and sub-task, each parent before its children |
 
 Building the deliverables surfaced two gaps in the sample design, which shows what step 4 is good at:
 - **Fixed:** a transfer records two movements under one `Idempotency-Key`, so the key is unique together with the movement type (ADR-007).
@@ -211,8 +211,8 @@ product-to-code-skills/
     │       ├── step-4-generate-trd/SKILL.md
     │       └── step-5-build-dev-plan/
     │           ├── SKILL.md                      # hierarchy, sub-task order, coverage checks
-    │           ├── format.md                     # layout of the plan and the Jira CSV
-    │           └── examples/                     # the inventory plan and its CSV
+    │           ├── format.md                     # layout of the plan files and the Jira CSV
+    │           └── examples/step-5-dev-plan/     # the inventory plan
     └── sample_outcomes/                          # 3. sample outcomes, laid out like a project that ran the skills
         ├── docs/prd.md                           # sample PRD: inventory management
         └── .aicontext/
@@ -225,8 +225,10 @@ product-to-code-skills/
             │   ├── prototype/                    # index.html and one page per screen
             │   ├── prd-refined.md
             │   └── trd.md
-            ├── step-5-dev-plan.md                # development plan: epic, stories, tasks, sub-tasks
-            └── step-5-jira-import.csv            # the same plan for Jira's CSV importer
+            └── step-5-dev-plan/                  # development plan
+                ├── index.md                      # overview, open issues, traceability
+                ├── STORY-01-setup/ ...           # one folder per story, one file per task
+                └── jira-import.csv               # the same plan for Jira's CSV importer
 ```
 
 ## Known gaps
