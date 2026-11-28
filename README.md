@@ -9,7 +9,11 @@ product-to-code-skills/
 ├── vibe_coding/          # where you work: start Claude Code here
 │   ├── .claude/
 │   │   ├── skills/       # 1. the skills
-│   │   └── doc/          # 2. shared knowledge the skills reference
+│   │   ├── doc/          # 2. shared knowledge the skills reference
+│   │   ├── rules/        # short always-on rules
+│   │   ├── commands/     # /complete-sub-task, /run-pipeline
+│   │   ├── agents/       # read-only reviewers
+│   │   └── settings.json # denies reading .env and key files
 │   └── sample_outcomes/  # 3. what the skills produce, for a sample PRD
 └── mcp/                  # 4. standalone MCP server
 ```
@@ -21,7 +25,7 @@ product-to-code-skills/
 | **3. Sample outcomes** | [`vibe_coding/sample_outcomes/`](vibe_coding/sample_outcomes/) | The skills' full output for a sample inventory PRD: the three step files, migrations, API contracts, a clickable prototype, a refined PRD, a technical requirement document, and a development plan with its Jira import. |
 | **4. Standalone MCP server** | [`mcp/cleancode/`](mcp/cleancode/) | `cleancode`: preset languages, frameworks, libraries, external managed services and scaffolds. The skills use it when present, and any MCP client can use it on its own. |
 
-Parts 1 and 2 together are the Claude configuration: copy `vibe_coding/.claude/` into any project to use them there.
+Parts 1 and 2 together are the Claude configuration: copy `vibe_coding/.claude/` into any project to use them there. The rules, commands, agents and settings in the same folder are described in [Rules, commands and agents](#rules-commands-and-agents).
 
 New here? Read the [sample outcomes](#3-sample-outcomes) first to see what the pipeline produces, then follow the [quick start](#quick-start).
 
@@ -87,9 +91,22 @@ Each output records the hash of the file it was built from, so a later step can 
 
 Examples: `/step-4-generate` asks everything; `/step-4-generate api-contract postman` only makes the Postman collection. Generated files never change the step 1-3 files or your code.
 
+### Rules, commands and agents
+
+Next to the skills, `vibe_coding/.claude/` holds four more kinds of files.
+
+| Folder | Files | What they do |
+|---|---|---|
+| `rules/` | `secrets`, `clean-architecture`, `clean-code`, `domain-driven-design`, `commits`, `aicontext-outputs` | Short rules Claude follows in every session. They are the one-page form of the long guides in `doc/`. `aicontext-outputs` loads only when working on files in `.aicontext/`. |
+| `commands/` | `/complete-sub-task SUB-10.2.3 [commit]`, `/run-pipeline <prd>` | The first does one sub-task from the step 5 plan: reads it, checks it is not blocked, runs the quality gates and the reviewer, and stops before committing unless you add `commit`. The second runs steps 1 to 5 in order. |
+| `agents/` | `code-review`, `plan-checker`, `deliverable-reviewer` | Read-only reviewers. They check one sub-task's changes, the step 5 plan folder, and the step 4 deliverables against their sources. |
+| `settings.json` | permission denies | Blocks reading `.env`, `.env.local`, `.env.production`, `secrets/` and `.pem` or `.key` files. The `secrets` rule explains why; this file enforces it. |
+
+The steps themselves stay as skills, because a skill is already a slash command. Generation stays in the step 4 skills; the agents only review.
+
 ### Using the skills in other projects
 
-The skills are project-level, so they load only when Claude Code starts in `vibe_coding/`. To use them in another project, copy `vibe_coding/.claude/skills/` and `vibe_coding/.claude/doc/` into that project's `.claude/`, or into `~/.claude/` to use them everywhere. Copy all ten skill folders together, because steps 2 to 5 read the type files in the other skills' folders, and steps 1-3 and 5 read the concept docs at `../../doc/` from their own folder. Without the docs, the skills continue without them.
+The skills are project-level, so they load only when Claude Code starts in `vibe_coding/`. To use them in another project, copy `vibe_coding/.claude/skills/` and `vibe_coding/.claude/doc/` into that project's `.claude/`, plus `rules/`, `commands/` and `agents/` if you want them. If the project already has a `.claude/settings.json`, merge the `deny` list from ours into it; do not overwrite it, or into `~/.claude/` to use them everywhere. Copy all ten skill folders together, because steps 2 to 5 read the type files in the other skills' folders, and steps 1-3 and 5 read the concept docs at `../../doc/` from their own folder. Without the docs, the skills continue without them.
 
 ---
 
@@ -186,6 +203,10 @@ product-to-code-skills/
 │       └── scaffolds/                            # one YAML folder tree per scaffold
 └── vibe_coding/                                  # start Claude Code here
     ├── .claude/
+    │   ├── rules/                                # short always-on rules (secrets, architecture, code, DDD, commits, .aicontext outputs)
+    │   ├── commands/                             # complete-sub-task.md, run-pipeline.md
+    │   ├── agents/                               # code-review.md, plan-checker.md, deliverable-reviewer.md
+    │   ├── settings.json                         # denies reading .env, keys and secrets/
     │   ├── doc/                                  # 2. shared knowledge the skills reference
     │   │   ├── clean-code.md
     │   │   ├── clean-architecture.md
@@ -238,3 +259,5 @@ product-to-code-skills/
 - The step 4 generator skills have not yet run end to end inside Claude Code: the sample outcome was produced by following their rules. They also do not yet use `services` or `content_model` (for example Supabase access policies in migrations, or Contentful content-model migrations).
 - The concept docs use restaurant and review examples, while the sample outcome uses inventory.
 - The step 5 skill has not yet run end to end inside Claude Code: the sample plan was produced by following its rules.
+- The commands and agents under `vibe_coding/.claude/commands/` and `agents/` have not yet run inside Claude Code, and the frontmatter fields they use (`paths` in rules, `tools` in agents) follow the documented format from memory. Run `/complete-sub-task` once on the sample plan and check `/agents` lists the three reviewers.
+- The long rules in the step skills are not yet removed in favour of `rules/`; the two overlap on purpose until the rules have run.
