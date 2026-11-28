@@ -64,7 +64,7 @@ Write conventions idiomatic to each chosen language, not Java habits applied eve
 Prefer rules a tool can enforce. For each layer rule in step-2-architecture.json, name an enforcing tool and its rule, for example dependency-cruiser (JS/TS), depguard (Go), Deptrac (PHP), ArchUnit (Java) or import-linter (Python). Mark anything that needs human review as `review`. Treat size limits as warnings, not laws.
 
 ## Finish
-Show the library list and wait for approval before writing. If the file exists, show what changes first. Do not install anything. Record the input file hash in `input.sha256`. Then verify: the JSON parses; every layer has a folder and an enforcement entry; every service has an integration entry and its keys are defined; no variable is both secret and client-visible; every referenced ID exists. Suggest `/step-4-generate` next.
+Show the library list and wait for approval before writing. If the file exists, show what changes first. Do not install anything. Record the input file hash in `input.sha256`. Then verify: the JSON parses; every layer has a folder and an enforcement entry; every service has an integration entry and its keys are defined; no variable is both secret and client-visible; every referenced ID exists. Suggest `/step-4-generate` next, or `/step-5-build-dev-plan` to plan the work straight away.
 
 ## Example
 For a worked example, see [examples/walkthrough.md](examples/walkthrough.md) (the aspect loop, the scaffold search) and [examples/step-3-implementation-detail.json](examples/step-3-implementation-detail.json) (the output). The example is illustrative: never copy its content into a real output.

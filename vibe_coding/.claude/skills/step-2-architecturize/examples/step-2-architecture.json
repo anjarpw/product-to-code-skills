@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "input": {"path": ".aicontext/step-1-product_req_desc.json", "sha256": "7445230f82f31d97eb45afe5cc8a27619f774fa44f36feac4af9b9a1d3ab8774"},
+  "input": {"path": ".aicontext/step-1-product_req_desc.json", "sha256": "d23655fb93963e6a848ab9c45ece850a6782e76e0fc18a9da7489f980b8a24b5"},
   "scope": "fullstack",
   "wizard_answers": [
     {"literalQuestion": "Staff need screens, and every movement has rules to enforce on the server (REQ-003 to REQ-006). Is this full stack?", "answer": "Full stack", "tag": ["fullstack"]},

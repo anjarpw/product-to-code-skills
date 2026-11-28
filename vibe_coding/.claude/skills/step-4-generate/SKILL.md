@@ -56,4 +56,4 @@ Invoke each chosen skill with the Skill tool, one at a time, in this order, so t
 Do not write the deliverables yourself. If a skill fails or reports a blocking gap, note it and continue with the others.
 
 ## 4. Report
-One short table: deliverable, files written, checks run, open issues. Then list anything a skill could not decide and left as a note in its output. Do not repeat the files' content.
+One short table: deliverable, files written, checks run, open issues. Then list anything a skill could not decide and left as a note in its output. Do not repeat the files' content. Suggest `/step-5-build-dev-plan` next.

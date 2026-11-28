@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "input": {"path": ".aicontext/step-2-architecture.json", "sha256": "dafc1988808b33e916d78ddf2254ebdf9faaa1fb18f358b7e1948f2bee9daa5a"},
+  "input": {"path": ".aicontext/step-2-architecture.json", "sha256": "9d276c350de4c5b4339e7326cfeffe1fa4d60a1f55702f0c899482be88246dec"},
   "scaffold": {"key": "Monorepo-ReactVite-NestJS-CleanArchitecture", "missing": ["postgresql", "relational", "row-locking", "oidc", "sso", "idempotency", "drizzle"]},
   "apps": [
     {"app": "frontend", "language": "TypeScript", "runtime_version": "Node.js 22.12 or later (build tooling)", "package_manager": "npm workspaces"},

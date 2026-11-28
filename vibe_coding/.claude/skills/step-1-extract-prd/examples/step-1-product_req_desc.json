@@ -75,6 +75,7 @@
   "requirements": [
     {
       "id": "REQ-001", "title": "Managers maintain SKUs", "priority": "must",
+      "story": "As an inventory manager, I want that the product list to be maintained with a unique code per SKU, including which SKUs can still be moved, so that stock is recorded against the right products.",
       "actors": ["ACT-002"], "entities": ["ENT-001"],
       "acceptance_criteria": [
         {"id": "AC-001", "given": "a signed-in manager", "when": "they create a SKU with a new code, a name and a unit", "then": "the SKU is active and can be received", "origin": "stated"},
@@ -84,6 +85,7 @@
     },
     {
       "id": "REQ-002", "title": "Managers maintain locations", "priority": "must",
+      "story": "As an inventory manager, I want that each location to be maintained and not to be deactivated while it still holds stock so that no stock drops out of the records.",
       "actors": ["ACT-002"], "entities": ["ENT-002"],
       "acceptance_criteria": [
         {"id": "AC-004", "given": "a signed-in manager", "when": "they create a location with a new code and name", "then": "staff can be assigned to it", "origin": "stated"},
@@ -92,6 +94,7 @@
     },
     {
       "id": "REQ-003", "title": "Record stock in", "priority": "must",
+      "story": "As a warehouse staff member, I want that a stock level to be increased when a positive quantity is received at my assigned location so that the quantity on hand matches what is physically there.",
       "actors": ["ACT-001"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
         {"id": "AC-006", "given": "40 units of A-100 on hand at WH-1", "when": "assigned staff receive 100 units with delivery note DN-7", "then": "140 are on hand and a receipt with reference DN-7 is recorded", "origin": "stated"},
@@ -101,6 +104,7 @@
     },
     {
       "id": "REQ-004", "title": "Record stock out", "priority": "must",
+      "story": "As a warehouse staff member, I avoid that a stock level to be below zero when stock is issued, even at the same moment by several people, so that stock is never promised when it is not there.",
       "actors": ["ACT-001"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
         {"id": "AC-009", "given": "140 units on hand", "when": "staff issue 30", "then": "110 are on hand and an issue is recorded", "origin": "stated"},
@@ -110,6 +114,7 @@
     },
     {
       "id": "REQ-005", "title": "Transfer between locations", "priority": "must",
+      "story": "As a warehouse staff member, I expect that a transfer not to be applied to only one location when stock moves between two different locations so that counts do not drift.",
       "actors": ["ACT-001"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
         {"id": "AC-012", "given": "50 units at WH-1 and 0 at WH-2", "when": "staff transfer 20 from WH-1 to WH-2", "then": "30 are at WH-1, 20 at WH-2, and the two movements share one transfer", "origin": "stated"},
@@ -119,6 +124,7 @@
     },
     {
       "id": "REQ-006", "title": "Adjust after a physical count", "priority": "must",
+      "story": "As an inventory manager, I want that a stock level to be corrected to the counted quantity, with a reason, after a physical count so that the records match reality and every difference is explained.",
       "actors": ["ACT-002"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
         {"id": "AC-015", "given": "100 units on hand", "when": "a manager records a count of 95 with reason \"damaged\"", "then": "95 are on hand and an adjustment of -5 with that reason is recorded", "origin": "stated"},
@@ -128,6 +134,7 @@
     },
     {
       "id": "REQ-007", "title": "See stock and history", "priority": "must",
+      "story": "As a warehouse staff member, inventory manager or auditor, I want that stock on hand and movement history to be visible per SKU and location at any time so that I know what is available and who moved it.",
       "actors": ["ACT-001", "ACT-002", "ACT-003"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
         {"id": "AC-018", "given": "stock of A-100 at three locations", "when": "a user looks up A-100", "then": "they see on hand per location and the total", "origin": "stated"},
@@ -136,6 +143,7 @@
     },
     {
       "id": "REQ-008", "title": "Movements are permanent", "priority": "must",
+      "story": "As a warehouse staff member or inventory manager, I avoid that a recorded movement to be edited or deleted when a mistake is found so that the history stays complete and traceable.",
       "actors": ["ACT-001", "ACT-002"], "entities": ["ENT-004"],
       "acceptance_criteria": [
         {"id": "AC-020", "given": "a recorded movement", "when": "anyone tries to edit or delete it", "then": "it is refused, and a correction must be recorded as a new movement", "origin": "stated"}

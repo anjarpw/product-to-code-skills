@@ -16,9 +16,9 @@ product-to-code-skills/
 
 | Part | Where | What it is |
 |---|---|---|
-| **1. Skills** | [`vibe_coding/.claude/skills/`](vibe_coding/.claude/skills/) | A four-step pipeline: PRD, then architecture, then implementation guideline, then deliverables. Each step asks the decisions that matter and writes a JSON file the next step reads. |
+| **1. Skills** | [`vibe_coding/.claude/skills/`](vibe_coding/.claude/skills/) | A five-step pipeline: PRD, then architecture, then implementation guideline, then deliverables, then a development plan. Each step asks the decisions that matter; steps 1-3 write a JSON file the next step reads. |
 | **2. Shared knowledge** | [`vibe_coding/.claude/doc/`](vibe_coding/.claude/doc/) | Clean Code, Clean Architecture and DDD: 20 points each, with do's and don'ts. Steps 1-3 reference specific sections; the docs also stand alone as a reading guide. |
-| **3. Sample outcomes** | [`vibe_coding/sample_outcomes/`](vibe_coding/sample_outcomes/) | The skills' full output for a sample inventory PRD: the three step files plus migrations, API contracts, a clickable prototype, a refined PRD and a technical requirement document. |
+| **3. Sample outcomes** | [`vibe_coding/sample_outcomes/`](vibe_coding/sample_outcomes/) | The skills' full output for a sample inventory PRD: the three step files, migrations, API contracts, a clickable prototype, a refined PRD, a technical requirement document, and a development plan with its Jira import. |
 | **4. Standalone MCP server** | [`mcp/cleancode/`](mcp/cleancode/) | `cleancode`: preset languages, frameworks, libraries, external managed services and scaffolds. The skills use it when present, and any MCP client can use it on its own. |
 
 Parts 1 and 2 together are the Claude configuration: copy `vibe_coding/.claude/` into any project to use them there.
@@ -43,6 +43,7 @@ New here? Read the [sample outcomes](#3-sample-outcomes) first to see what the p
    /step-2-architecturize
    /step-3-refined-technical-guideline
    /step-4-generate
+   /step-5-build-dev-plan
    ```
 
 Outputs go to `vibe_coding/.aicontext/`.
@@ -57,6 +58,7 @@ PRD
      └─ /step-2-architecturize          → .aicontext/step-2-architecture.json
          └─ /step-3-refined-technical-guideline → .aicontext/step-3-implementation-detail.json
              └─ /step-4-generate        → .aicontext/step-4-deliverables/  (what you choose)
+                 └─ /step-5-build-dev-plan → .aicontext/step-5-dev-plan.md and step-5-jira-import.csv
 ```
 
 | Step | Command | What it does |
@@ -65,10 +67,11 @@ PRD
 | 2 | `/step-2-architecturize` | Asks questions written from what it found (scope, stack, storage, auth, structure, repo layout, external managed services), records each answer with tags, then designs layers, use cases, data model, API contract and security. |
 | 3 | `/step-3-refined-technical-guideline` | For each aspect the design needs (ORM, validation, state, a service's SDK, ...), offers options, lets you choose, checks the choice with a web search, then records how each managed service is integrated, picks a scaffold, and writes conventions and quality gates. |
 | 4 | `/step-4-generate [what]` | Asks which deliverables you want, then runs one generator skill per deliverable. |
+| 5 | `/step-5-build-dev-plan [scope]` | Breaks the design into an Epic; Stories, one per requirement, written as "As <actor>, I want to <subject> <condition> so that <goal>"; Tasks, the main idea for meeting each goal, usually one backend and one frontend; and Sub-tasks, atomic operations of one commit each, test first and inside out. Every sub-task is traced to the IDs it implements. Writes a readable plan and a CSV for Jira's importer. |
 
 Each output records the hash of the file it was built from, so a later step can tell when an earlier one is out of date. Re-run the earlier step when it warns you.
 
-**What each skill folder holds.** `SKILL.md` (the instructions), and for steps 1-3 also `output.types.ts` (the exact shape of the JSON it writes) and `examples/` (a sample output, and for steps 2-3 a walkthrough of the questions and tool calls).
+**What each skill folder holds.** `SKILL.md` (the instructions), and for steps 1-3 also `output.types.ts` (the exact shape of the JSON it writes) and `examples/` (a sample output, and for steps 2-3 a walkthrough of the questions and tool calls). Step 5 writes Markdown, so its folder has `format.md` (the layout of the plan and the CSV columns) instead of a type file.
 
 ### Step 4 deliverables
 
@@ -86,7 +89,7 @@ Examples: `/step-4-generate` asks everything; `/step-4-generate api-contract pos
 
 ### Using the skills in other projects
 
-The skills are project-level, so they load only when Claude Code starts in `vibe_coding/`. To use them in another project, copy `vibe_coding/.claude/skills/` and `vibe_coding/.claude/doc/` into that project's `.claude/`, or into `~/.claude/` to use them everywhere. Copy all nine skill folders together, because steps 2 to 4 read the type files in the other skills' folders, and steps 1-3 read the concept docs at `../../doc/` from their own folder. Without the docs, the skills continue without them.
+The skills are project-level, so they load only when Claude Code starts in `vibe_coding/`. To use them in another project, copy `vibe_coding/.claude/skills/` and `vibe_coding/.claude/doc/` into that project's `.claude/`, or into `~/.claude/` to use them everywhere. Copy all ten skill folders together, because steps 2 to 5 read the type files in the other skills' folders, and steps 1-3 and 5 read the concept docs at `../../doc/` from their own folder. Without the docs, the skills continue without them.
 
 ---
 
@@ -96,11 +99,11 @@ These docs live in `vibe_coding/.claude/doc/`, next to the skills, so they trave
 
 | Document | Covers | Read by |
 |---|---|---|
-| [Clean Code](vibe_coding/.claude/doc/clean-code.md) | 20 concepts: naming, functions, errors, tests, design | Step 3, for conventions |
-| [Clean Architecture](vibe_coding/.claude/doc/clean-architecture.md) | 20 rules: dependencies, layers, boundaries, components | Steps 2 and 3 |
-| [Domain-Driven Design](vibe_coding/.claude/doc/domain-driven-design.md) | 20 concepts: strategic and tactical design | Steps 1 and 2 |
+| [Clean Code](vibe_coding/.claude/doc/clean-code.md) | 20 concepts: naming, functions, errors, tests, design | Step 3, for conventions; step 5, for test-first sub-tasks |
+| [Clean Architecture](vibe_coding/.claude/doc/clean-architecture.md) | 20 rules: dependencies, layers, boundaries, components | Steps 2, 3 and 5 |
+| [Domain-Driven Design](vibe_coding/.claude/doc/domain-driven-design.md) | 20 concepts: strategic and tactical design | Steps 1, 2 and 5 |
 
-Each point has a short explanation and three do's and three don'ts. Sections are numbered (1.1-1.20, 2.1-2.20, 3.1-3.20). Each of steps 1-3 has a **References** section in its `SKILL.md` listing the exact sections it reads and what for, and step 3 cites them in the conventions it writes, for example "(1.5)".
+Each point has a short explanation and three do's and three don'ts. Sections are numbered (1.1-1.20, 2.1-2.20, 3.1-3.20). Each of steps 1-3 and 5 has a **References** section in its `SKILL.md` listing the exact sections it reads and what for, and step 3 cites them in the conventions it writes, for example "(1.5)".
 
 ### How they fit together
 
@@ -137,10 +140,13 @@ They support each other: DDD's domain model sits in Clean Architecture's inner c
 | Prototype | [`prototype/index.html`](vibe_coding/sample_outcomes/.aicontext/step-4-deliverables/prototype/index.html) | Clicked through in Chrome from `file://`: 30 checks, no console errors, no network requests |
 | Refined PRD | [`prd-refined.md`](vibe_coding/sample_outcomes/.aicontext/step-4-deliverables/prd-refined.md) | Every requirement, criterion and question appears once; no technology named |
 | TRD | [`trd.md`](vibe_coding/sample_outcomes/.aicontext/step-4-deliverables/trd.md) | Every decision, use case, endpoint and library appears; links resolve |
+| Step 5 | [`step-5-dev-plan.md`](vibe_coding/sample_outcomes/.aicontext/step-5-dev-plan.md), [`step-5-jira-import.csv`](vibe_coding/sample_outcomes/.aicontext/step-5-jira-import.csv) | 10 stories, 25 tasks, 116 sub-tasks. Every requirement, use case, endpoint, criterion, table, DTO, NFR, DoD item, decision and convention is traced; every Refs path and ID resolves; the CSV has one row per epic, story and sub-task, each parent before its children |
 
 Building the deliverables surfaced two gaps in the sample design, which shows what step 4 is good at:
 - **Fixed:** a transfer records two movements under one `Idempotency-Key`, so the key is unique together with the movement type (ADR-007).
 - **Left open on purpose:** no endpoint lists SKUs or locations, although every movement screen needs them. The prototype, refined PRD and TRD all flag it.
+
+Planning found more, because a plan has to say who builds what and how it is tested. The plan lists them as open issues and marks the sub-tasks they block: nothing assigns staff to locations, step 2 has no sign-in routes, and no end-to-end test tool or deployment target was chosen.
 
 The step 1-3 files are the same as the skills' own examples. Running the skills writes to `vibe_coding/.aicontext/`, so the sample is never overwritten.
 
@@ -202,19 +208,25 @@ product-to-code-skills/
     │       ├── step-4-generate-api-contract/SKILL.md
     │       ├── step-4-generate-prototype/SKILL.md
     │       ├── step-4-generate-refined-prd/SKILL.md
-    │       └── step-4-generate-trd/SKILL.md
+    │       ├── step-4-generate-trd/SKILL.md
+    │       └── step-5-build-dev-plan/
+    │           ├── SKILL.md                      # hierarchy, sub-task order, coverage checks
+    │           ├── format.md                     # layout of the plan and the Jira CSV
+    │           └── examples/                     # the inventory plan and its CSV
     └── sample_outcomes/                          # 3. sample outcomes, laid out like a project that ran the skills
         ├── docs/prd.md                           # sample PRD: inventory management
         └── .aicontext/
             ├── step-1-product_req_desc.json
             ├── step-2-architecture.json
             ├── step-3-implementation-detail.json
-            └── step-4-deliverables/
-                ├── migrations/postgresql/        # DDL up and down, dev seed, README
-                ├── api/                          # openapi.yaml, swagger.yaml, Postman collection and environment
-                ├── prototype/                    # index.html and one page per screen
-                ├── prd-refined.md
-                └── trd.md
+            ├── step-4-deliverables/
+            │   ├── migrations/postgresql/        # DDL up and down, dev seed, README
+            │   ├── api/                          # openapi.yaml, swagger.yaml, Postman collection and environment
+            │   ├── prototype/                    # index.html and one page per screen
+            │   ├── prd-refined.md
+            │   └── trd.md
+            ├── step-5-dev-plan.md                # development plan: epic, stories, tasks, sub-tasks
+            └── step-5-jira-import.csv            # the same plan for Jira's CSV importer
 ```
 
 ## Known gaps
@@ -223,3 +235,4 @@ product-to-code-skills/
 - The JSON outputs are described by TypeScript types but not validated at runtime.
 - The step 4 generator skills have not yet run end to end inside Claude Code: the sample outcome was produced by following their rules. They also do not yet use `services` or `content_model` (for example Supabase access policies in migrations, or Contentful content-model migrations).
 - The concept docs use restaurant and review examples, while the sample outcome uses inventory.
+- The step 5 skill has not yet run end to end inside Claude Code: the sample plan was produced by following its rules.

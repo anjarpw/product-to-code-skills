@@ -71,6 +71,11 @@ export interface Relationship {
 export interface Requirement {
   id: RequirementId;
   title: string;
+  /**
+   * The requirement in plain human words, as one sentence:
+   * "As <actor>, I <want|avoid|expect> that <subject> <to be|not to be> <circumstances> <condition> so that <reason or goal>."
+   */
+  story: string;
   priority: "must" | "should" | "could";
   actors: ActorId[];
   entities: EntityId[];
