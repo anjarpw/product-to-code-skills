@@ -6,32 +6,32 @@ Claude Code skills that turn a product requirement document (PRD) into a technic
 
 ```
 PRD
- └─ /extract-prd <path-to-prd>   → .aicontext/product_req_desc.json
-     └─ /architecturize          → .aicontext/architecture.json
-         └─ /refined-technical-guideline → .aicontext/implementation-detail.json
-             └─ /generate        → .aicontext/generated/  (what you choose)
+ └─ /step-1-extract-prd <path-to-prd>   → .aicontext/step-1-product_req_desc.json
+     └─ /step-2-architecturize          → .aicontext/step-2-architecture.json
+         └─ /step-3-refined-technical-guideline → .aicontext/step-3-implementation-detail.json
+             └─ /step-4-generate        → .aicontext/step-4-deliverables/  (what you choose)
 ```
 
 | Step | Command | What it does |
 |---|---|---|
-| 1 | `/extract-prd <path>` | Summary, actors, entity model, requirements as Given-When-Then, definition of done, open questions. No technology yet. |
-| 2 | `/architecturize` | Asks questions written from what it found (scope, stack, storage, auth, structure, repo layout, external managed services), records each answer with tags, then designs layers, use cases, data model, API contract and security. |
-| 3 | `/refined-technical-guideline` | For each aspect the design needs (ORM, validation, state, a service's SDK, ...), offers options, lets you choose, checks the choice with a web search, then records how each managed service is integrated, picks a scaffold, and writes conventions and quality gates. |
-| 4 | `/generate [what]` | Asks which deliverables you want, then runs one generator skill per deliverable (see below). |
+| 1 | `/step-1-extract-prd <path>` | Summary, actors, entity model, requirements as Given-When-Then, definition of done, open questions. No technology yet. |
+| 2 | `/step-2-architecturize` | Asks questions written from what it found (scope, stack, storage, auth, structure, repo layout, external managed services), records each answer with tags, then designs layers, use cases, data model, API contract and security. |
+| 3 | `/step-3-refined-technical-guideline` | For each aspect the design needs (ORM, validation, state, a service's SDK, ...), offers options, lets you choose, checks the choice with a web search, then records how each managed service is integrated, picks a scaffold, and writes conventions and quality gates. |
+| 4 | `/step-4-generate [what]` | Asks which deliverables you want, then runs one generator skill per deliverable (see below). |
 
 ### Step 4 deliverables
 
-`/generate` asks every question up front, then runs each generator as a forked subagent. The generators cannot ask questions, so they get their choices as arguments.
+`/step-4-generate` asks every question up front, then runs each generator as a forked subagent. The generators cannot ask questions, so they get their choices as arguments.
 
-| Deliverable | Skill | Output in `.aicontext/generated/` |
+| Deliverable | Skill | Output in `.aicontext/step-4-deliverables/` |
 |---|---|---|
-| SQL migrations, DDL and DML, up and down | `generate-migrations <dialect>` | `migrations/<dialect>/` |
-| API contract | `generate-api-contract <openapi\|swagger\|postman\|all>` | `api/openapi.yaml`, `api/swagger.yaml`, `api/*.postman_collection.json` |
-| Prototype: HTML pages, dummy data, tooltips for each server call | `generate-prototype <external\|inline>` | `prototype/index.html` and one page per screen |
-| Refined PRD | `generate-refined-prd` | `prd-refined.md` |
-| Technical requirement document | `generate-trd` | `trd.md` |
+| SQL migrations, DDL and DML, up and down | `step-4-generate-migrations <dialect>` | `migrations/<dialect>/` |
+| API contract | `step-4-generate-api-contract <openapi\|swagger\|postman\|all>` | `api/openapi.yaml`, `api/swagger.yaml`, `api/*.postman_collection.json` |
+| Prototype: HTML pages, dummy data, tooltips for each server call | `step-4-generate-prototype <external\|inline>` | `prototype/index.html` and one page per screen |
+| Refined PRD | `step-4-generate-refined-prd` | `prd-refined.md` |
+| Technical requirement document | `step-4-generate-trd` | `trd.md` |
 
-Examples: `/generate` asks everything; `/generate api-contract postman` only makes the Postman collection. Generated files never change the step 1-3 files or your code.
+Examples: `/step-4-generate` asks everything; `/step-4-generate api-contract postman` only makes the Postman collection. Generated files never change the step 1-3 files or your code.
 
 Each file records the hash of the file it was built from, so a later step can tell when an earlier one is out of date. Re-run the earlier step when it warns you.
 
@@ -40,33 +40,34 @@ Each file records the hash of the file it was built from, so a later step can te
 ```
 clean-code/
 ├── README.md
-├── .mcp.json                          # registers the optional cleancode MCP server
 ├── .claude/skills/
-│   ├── extract-prd/
+│   ├── step-1-extract-prd/
 │   │   ├── SKILL.md
-│   │   ├── output.types.ts            # shape of product_req_desc.json
+│   │   ├── output.types.ts            # shape of step-1-product_req_desc.json
 │   │   └── examples/                  # sample PRD and its output
-│   ├── architecturize/
+│   ├── step-2-architecturize/
 │   │   ├── SKILL.md
-│   │   ├── output.types.ts            # shape of architecture.json
+│   │   ├── output.types.ts            # shape of step-2-architecture.json
 │   │   └── examples/                  # walkthrough and sample output
-│   ├── refined-technical-guideline/
+│   ├── step-3-refined-technical-guideline/
 │   │   ├── SKILL.md
-│   │   ├── output.types.ts            # shape of implementation-detail.json
+│   │   ├── output.types.ts            # shape of step-3-implementation-detail.json
 │   │   └── examples/                  # walkthrough and sample output
-│   ├── generate/SKILL.md              # step 4: asks, then runs the generators
-│   ├── generate-migrations/SKILL.md   # forked generators, one per deliverable
-│   ├── generate-api-contract/SKILL.md
-│   ├── generate-prototype/SKILL.md
-│   ├── generate-refined-prd/SKILL.md
-│   └── generate-trd/SKILL.md
-├── mcp/cleancode/
-│   ├── README.md                      # how to run, use and extend the server
-│   ├── server.ts                      # MCP server in TypeScript, no dependencies
-│   ├── package.json                   # marks the folder as an ES module
-│   ├── Dockerfile, compose.yaml       # runs the server in a container
-│   ├── options.json                   # languages, frameworks, libraries, storage
-│   └── catalog.json                   # scaffold catalog for the search
+│   ├── step-4-generate/SKILL.md              # step 4: asks, then runs the generators
+│   ├── step-4-generate-migrations/SKILL.md   # forked generators, one per deliverable
+│   ├── step-4-generate-api-contract/SKILL.md
+│   ├── step-4-generate-prototype/SKILL.md
+│   ├── step-4-generate-refined-prd/SKILL.md
+│   └── step-4-generate-trd/SKILL.md
+├── mcp/
+│   ├── .mcp.json                      # MCP config: claude --mcp-config mcp/.mcp.json
+│   └── cleancode/
+│       ├── README.md                      # how to run, use and extend the server
+│       ├── server.ts                      # MCP server in TypeScript, no dependencies
+│       ├── package.json                   # marks the folder as an ES module
+│       ├── Dockerfile, compose.yaml       # runs the server in a container
+│       ├── options.json                   # languages, frameworks, libraries, services, storage
+│       └── catalog.json                   # scaffold catalog for the search
 └── docs/principles/
     ├── clean-code.md
     ├── clean-architecture.md
@@ -79,10 +80,10 @@ clean-code/
    ```bash
    docker compose -f mcp/cleancode/compose.yaml build
    ```
-2. Start Claude Code in this folder. When asked, approve the `cleancode` server, then run `/mcp` to check that it shows 10 tools.
-3. Put a PRD in the project, for example `docs/prd.md`, and run the three commands in order.
+2. Start Claude Code from this folder with the MCP config: `claude --mcp-config mcp/.mcp.json`. Approve the `cleancode` server if asked, then run `/mcp` to check that it shows 10 tools. To load it without the flag, copy `mcp/.mcp.json` to the project root.
+3. Put a PRD in the project, for example `docs/prd.md`, run the three step commands in order, then `/step-4-generate` for any deliverables.
 
-The skills here are project-level, so they load only in this folder. To use them in every project, copy the three skill folders to `~/.claude/skills/`. The links to `docs/principles/` then need that folder copied too, or the skills continue without it.
+The skills here are project-level, so they load only in this folder. To use them in every project, copy all nine skill folders to `~/.claude/skills/` together, because steps 2 to 4 read the type files in the other skills' folders. The links to `docs/principles/` then need that folder copied too, or the skills continue without it.
 
 ## The cleancode MCP server (optional)
 
@@ -107,7 +108,7 @@ Full reference: [mcp/cleancode/README.md](mcp/cleancode/README.md). The skills w
 
 Both files are mounted into the container, so edits apply without a rebuild or restart. Rebuild the image only after changing `server.ts`.
 
-**Running without Docker.** With Node.js 22.18 or later, which runs TypeScript directly, point `.mcp.json` at the file instead:
+**Running without Docker.** With Node.js 22.18 or later, which runs TypeScript directly, change `mcp/.mcp.json` to run the file instead:
 
 ```json
 { "mcpServers": { "cleancode": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/mcp/cleancode/server.ts"] } } }

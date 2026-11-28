@@ -1,6 +1,6 @@
-// Shape of .aicontext/architecture.json, written by /architecturize.
+// Shape of .aicontext/step-2-architecture.json, written by /step-2-architecturize.
 // Every key is required. Use [] or null for what does not apply. No extra keys.
-// IDs from product_req_desc.json (see ../extract-prd/output.types.ts) are repeated here.
+// IDs from step-1-product_req_desc.json (see ../step-1-extract-prd/output.types.ts) are repeated here.
 
 export type RequirementId = `REQ-${string}`;
 export type NonFunctionalId = `NFR-${string}`;
@@ -16,8 +16,8 @@ export type App = "frontend" | "backend";
 export interface Architecture {
   schema_version: "1.0";
   input: {
-    path: ".aicontext/product_req_desc.json";
-    /** SHA-256 of product_req_desc.json when this file was written. */
+    path: ".aicontext/step-1-product_req_desc.json";
+    /** SHA-256 of step-1-product_req_desc.json when this file was written. */
     sha256: string;
   };
   scope: "fullstack" | "frontend" | "backend";

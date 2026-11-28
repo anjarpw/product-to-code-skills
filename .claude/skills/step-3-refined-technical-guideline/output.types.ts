@@ -1,4 +1,4 @@
-// Shape of .aicontext/implementation-detail.json, written by /refined-technical-guideline.
+// Shape of .aicontext/step-3-implementation-detail.json, written by /step-3-refined-technical-guideline.
 // Every key is required. Use [] or null for what does not apply. No extra keys.
 
 export type ConventionId = `CONV-${string}`;
@@ -7,8 +7,8 @@ export type App = "frontend" | "backend";
 export interface ImplementationDetail {
   schema_version: "1.0";
   input: {
-    path: ".aicontext/architecture.json";
-    /** SHA-256 of architecture.json when this file was written. */
+    path: ".aicontext/step-2-architecture.json";
+    /** SHA-256 of step-2-architecture.json when this file was written. */
     sha256: string;
   };
   scaffold: {
@@ -20,11 +20,11 @@ export interface ImplementationDetail {
   };
   apps: AppRuntime[];
   libraries: Library[];
-  /** How each external managed service from architecture.json is integrated. [] when there are none. */
+  /** How each external managed service from step-2-architecture.json is integrated. [] when there are none. */
   service_integrations: ServiceIntegration[];
   folder_structure: FolderEntry[];
   conventions: Convention[];
-  /** One entry per layer rule in architecture.json. */
+  /** One entry per layer rule in step-2-architecture.json. */
   boundary_enforcement: BoundaryRule[];
   quality_gates: QualityGate[];
   environment_variables: EnvironmentVariable[];
@@ -43,7 +43,7 @@ export interface Library {
   concern: string;
   name: string;
   version: string;
-  /** Layer from architecture.json that uses it. */
+  /** Layer from step-2-architecture.json that uses it. */
   layer: string;
   license: string;
   /** Why it was chosen, the source and date of the web check, and any accepted risk. */
@@ -51,12 +51,12 @@ export interface Library {
   alternatives: string[];
   /** True only if the web check ran and passed. */
   verified: boolean;
-  /** The service ID from architecture.json when the library is that service's SDK or tool, otherwise null. */
+  /** The service ID from step-2-architecture.json when the library is that service's SDK or tool, otherwise null. */
   service: string | null;
 }
 
 export interface ServiceIntegration {
-  /** Service ID from architecture.json, for example "SVC-001". */
+  /** Service ID from step-2-architecture.json, for example "SVC-001". */
   service: string;
   /** How developers run it locally, for example "Supabase CLI local stack (needs Docker)" or "a separate development environment". */
   local_development: string;

@@ -1,6 +1,6 @@
-# Example run of /architecturize
+# Example run of /step-2-architecturize
 
-Input: [../../extract-prd/examples/product_req_desc.json](../../extract-prd/examples/product_req_desc.json) (an inventory management PRD). Output: [architecture.json](architecture.json).
+Input: [../../step-1-extract-prd/examples/step-1-product_req_desc.json](../../step-1-extract-prd/examples/step-1-product_req_desc.json) (an inventory management PRD). Output: [step-2-architecture.json](step-2-architecture.json).
 Illustrative only: never copy this content into a real output.
 
 ## 1. Findings before asking

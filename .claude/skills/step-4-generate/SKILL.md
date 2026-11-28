@@ -1,9 +1,9 @@
 ---
-name: generate
+name: step-4-generate
 description: "Step 4: generate deliverables from the step 1-3 outputs: SQL migrations, an API contract (OpenAPI, Swagger or Postman), an HTML prototype, a refined PRD and a technical requirement document."
 argument-hint: "[migrations] [api-contract] [prototype] [refined-prd] [trd] [all]"
 disable-model-invocation: true
-allowed-tools: Skill(generate-migrations) Skill(generate-api-contract) Skill(generate-prototype) Skill(generate-refined-prd) Skill(generate-trd)
+allowed-tools: Skill(step-4-generate-migrations) Skill(step-4-generate-api-contract) Skill(step-4-generate-prototype) Skill(step-4-generate-refined-prd) Skill(step-4-generate-trd)
 ---
 
 # Generate deliverables
@@ -17,15 +17,15 @@ All inputs are in `.aicontext/`.
 
 | Deliverable | Skill | Needs |
 |---|---|---|
-| Migration scripts | `generate-migrations` | product_req_desc.json, architecture.json |
-| API contract | `generate-api-contract` | product_req_desc.json, architecture.json |
-| Prototype | `generate-prototype` | product_req_desc.json, architecture.json |
-| Refined PRD | `generate-refined-prd` | product_req_desc.json |
-| Technical requirement document | `generate-trd` | all three files |
+| Migration scripts | `step-4-generate-migrations` | step-1-product_req_desc.json, step-2-architecture.json |
+| API contract | `step-4-generate-api-contract` | step-1-product_req_desc.json, step-2-architecture.json |
+| Prototype | `step-4-generate-prototype` | step-1-product_req_desc.json, step-2-architecture.json |
+| Refined PRD | `step-4-generate-refined-prd` | step-1-product_req_desc.json |
+| Technical requirement document | `step-4-generate-trd` | all three files |
 
 - A deliverable whose inputs are missing cannot be generated: say which command creates them.
-- Check the hash chain: `architecture.json` `input.sha256` must match `product_req_desc.json`, and `implementation-detail.json` `input.sha256` must match `architecture.json`. If not, warn that the outputs would be built on stale inputs and ask whether to continue.
-- Migrations need a SQL database in `architecture.json` `stack.databases`. With none, say migrations do not apply and drop them.
+- Check the hash chain: `step-2-architecture.json` `input.sha256` must match `step-1-product_req_desc.json`, and `step-3-implementation-detail.json` `input.sha256` must match `step-2-architecture.json`. If not, warn that the outputs would be built on stale inputs and ask whether to continue.
+- Migrations need a SQL database in `step-2-architecture.json` `stack.databases`. With none, say migrations do not apply and drop them.
 - An API contract needs a non-empty `api`. A prototype needs at least one use case.
 
 ## 2. Choose
@@ -40,18 +40,18 @@ Then one more call with only the questions that apply:
 - SQL dialect: only when `stack.databases` has more than one SQL database
 - Prototype script: Separate prototype.js file (recommended) / Inline in each page
 
-Outputs go to `.aicontext/generated/`. If any chosen output already exists there, list it and ask once whether to replace it.
+Outputs go to `.aicontext/step-4-deliverables/`. If any chosen output already exists there, list it and ask once whether to replace it.
 
 ## 3. Run the skills
 Invoke each chosen skill with the Skill tool, one at a time, in this order, so the TRD can link to what the others produced:
 
 | Order | Skill | Arguments |
 |---|---|---|
-| 1 | `generate-migrations` | the dialect: `postgresql`, `mysql`, `sqlite` or `sqlserver` |
-| 2 | `generate-api-contract` | the format: `openapi`, `swagger`, `postman` or `all` |
-| 3 | `generate-prototype` | `external` or `inline` |
-| 4 | `generate-refined-prd` | none |
-| 5 | `generate-trd` | none |
+| 1 | `step-4-generate-migrations` | the dialect: `postgresql`, `mysql`, `sqlite` or `sqlserver` |
+| 2 | `step-4-generate-api-contract` | the format: `openapi`, `swagger`, `postman` or `all` |
+| 3 | `step-4-generate-prototype` | `external` or `inline` |
+| 4 | `step-4-generate-refined-prd` | none |
+| 5 | `step-4-generate-trd` | none |
 
 Do not write the deliverables yourself. If a skill fails or reports a blocking gap, note it and continue with the others.
 

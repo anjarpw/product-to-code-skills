@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "input": {"path": ".aicontext/architecture.json", "sha256": "5ed648dbb26302f5066ecfa56f1565bc72e5e8cf4d1a1f58e0283989b6a213eb"},
+  "input": {"path": ".aicontext/step-2-architecture.json", "sha256": "dafc1988808b33e916d78ddf2254ebdf9faaa1fb18f358b7e1948f2bee9daa5a"},
   "scaffold": {"key": null, "githubPath": null, "missing": []},
   "apps": [
     {"app": "frontend", "language": "TypeScript", "runtime_version": "Node.js 22.12 or later (build tooling)", "package_manager": "npm workspaces"},

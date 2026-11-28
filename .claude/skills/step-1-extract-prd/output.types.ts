@@ -1,4 +1,4 @@
-// Shape of .aicontext/product_req_desc.json, written by /extract-prd.
+// Shape of .aicontext/step-1-product_req_desc.json, written by /step-1-extract-prd.
 // Every key is required. Use [] or null when something is unknown. No extra keys.
 
 export type ActorId = `ACT-${string}`;

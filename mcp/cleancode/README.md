@@ -17,19 +17,22 @@ An MCP server that gives the clean-code skills their preset choices: languages, 
 ## Files
 
 ```
-mcp/cleancode/
-├── server.ts        # the server: protocol, tool table, search
-├── options.json     # languages, frameworks, libraries, services, storage
-├── catalog.json     # scaffolds for the search
-├── package.json     # "type": "module"; Node.js 22.18 or later
-├── Dockerfile       # node:24-alpine, runs server.ts as a non-root user
-├── compose.yaml     # mounts options.json and catalog.json read-only
-└── .dockerignore    # sends only the four files the image needs
+mcp/
+├── .mcp.json            # MCP config, loaded with claude --mcp-config mcp/.mcp.json
+└── cleancode/
+    ├── README.md        # this file
+    ├── server.ts        # the server: protocol, tool table, search
+    ├── options.json     # languages, frameworks, libraries, services, storage
+    ├── catalog.json     # scaffolds for the search
+    ├── package.json     # "type": "module"; Node.js 22.18 or later
+    ├── Dockerfile       # node:24-alpine, runs server.ts as a non-root user
+    ├── compose.yaml     # mounts options.json and catalog.json read-only
+    └── .dockerignore    # sends only the four files the image needs
 ```
 
 ## Run it
 
-Claude Code starts the server itself from `.mcp.json` at the project root. You only build the image, or check your Node.js version.
+Claude Code starts the server itself from `mcp/.mcp.json` when you start it from the project root with `claude --mcp-config mcp/.mcp.json`. To load it without the flag, copy that file to the project root. You only build the image, or check your Node.js version.
 
 ### With Docker (default)
 
@@ -39,7 +42,7 @@ Build the image once, and again after every change to `server.ts`:
 docker compose -f mcp/cleancode/compose.yaml build
 ```
 
-`.mcp.json` then starts a fresh container for each Claude Code session:
+`mcp/.mcp.json` then starts a fresh container for each Claude Code session:
 
 ```json
 {
@@ -58,7 +61,7 @@ docker compose -f mcp/cleancode/compose.yaml build
 
 ### Without Docker
 
-With Node.js 22.18 or later, which runs TypeScript files directly, change `.mcp.json` to:
+With Node.js 22.18 or later, which runs TypeScript files directly, change `mcp/.mcp.json` to:
 
 ```json
 { "mcpServers": { "cleancode": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/mcp/cleancode/server.ts"] } } }
@@ -66,7 +69,7 @@ With Node.js 22.18 or later, which runs TypeScript files directly, change `.mcp.
 
 ### Check it in Claude Code
 
-Restart Claude Code in the project and approve the `cleancode` server when asked. Then run `/mcp`: it should show the server as connected with 10 tools. From a shell, `claude mcp list` shows the same status.
+Start Claude Code from the project root with `claude --mcp-config mcp/.mcp.json`, and approve the `cleancode` server if asked. Then run `/mcp`: it should show the server as connected with 10 tools.
 
 ## Tools
 
@@ -207,7 +210,7 @@ Order matters: list the library you would recommend first. Step 3 still checks e
 | Field | Meaning |
 |---|---|
 | `aliases` | Search terms mapped to a tag, in lowercase |
-| `scaffolds[].key` | Unique name, recorded in `implementation-detail.json` |
+| `scaffolds[].key` | Unique name, recorded in `step-3-implementation-detail.json` |
 | `scaffolds[].description` | Shown to the user when choosing; also searched |
 | `scaffolds[].githubPath` | Where step 3 reads the scaffold's tree and sample files |
 | `scaffolds[].tags` | Lowercase kebab-case terms the scaffold covers |
@@ -284,7 +287,8 @@ npx -p typescript -p @types/node tsc --noEmit --strict --erasableSyntaxOnly \
 |---|---|---|
 | `/mcp` shows the server as failed | The image is not built, or Docker is not running | Start Docker, then run the build command above |
 | Fails only on the first start | Claude Code timed out while Compose built the image | Build the image before starting Claude Code |
-| `/mcp` shows "pending approval" | Project servers need approval once | Approve it in `/mcp`, or reset with `claude mcp reset-project-choices` |
+| `/mcp` does not list `cleancode` | Claude Code was started without the config | Start it with `claude --mcp-config mcp/.mcp.json`, or copy that file to the project root |
+| `/mcp` shows "pending approval" | The config was copied to the project root, and project servers need approval once | Approve it in `/mcp`, or reset with `claude mcp reset-project-choices` |
 | `SyntaxError` on a type annotation | Node.js older than 22.18 without Docker | Use Docker, or upgrade Node.js |
 | A tool returns `Unknown programmingLang`, `framework` or `service` | The name is not a key, label or alias | Check `getAvailableProgrammingLang`, `getFrameworkOptions` or `getServiceOptions`, or add an alias |
 | Edits to `options.json` do not show | The file is invalid JSON, so every call fails | Validate the file; the tool's error message says what failed to parse |

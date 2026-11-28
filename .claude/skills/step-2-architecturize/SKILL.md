@@ -1,16 +1,16 @@
 ---
-name: architecturize
-description: "Step 2: ask stack questions and turn .aicontext/product_req_desc.json into a Clean Architecture design in .aicontext/architecture.json."
+name: step-2-architecturize
+description: "Step 2: ask stack questions and turn .aicontext/step-1-product_req_desc.json into a Clean Architecture design in .aicontext/step-2-architecture.json."
 allowed-tools: mcp__cleancode__getFrontEndStackOptions mcp__cleancode__getBackendStackOptions mcp__cleancode__getFrameworkOptions mcp__cleancode__getStorageOptions mcp__cleancode__getAvailableScaffoldTags mcp__cleancode__getServiceOptions
 ---
 
 # Architecturize
 
-Input: `.aicontext/product_req_desc.json`, shaped as in [../extract-prd/output.types.ts](../extract-prd/output.types.ts). If missing, stop and tell the user to run `/extract-prd`.
-Output: `.aicontext/architecture.json`.
+Input: `.aicontext/step-1-product_req_desc.json`, shaped as in [../step-1-extract-prd/output.types.ts](../step-1-extract-prd/output.types.ts). If missing, stop and tell the user to run `/step-1-extract-prd`.
+Output: `.aicontext/step-2-architecture.json`.
 
 ## Scope boundary
-Decide here what is expensive to reverse: system shape, languages, frameworks, databases, protocols, cache, auth approach, data model, API contract, deployment target. Libraries that can be swapped behind an interface (ORM, state management, dates, validation) belong to `/refined-technical-guideline`.
+Decide here what is expensive to reverse: system shape, languages, frameworks, databases, protocols, cache, auth approach, data model, API contract, deployment target. Libraries that can be swapped behind an interface (ORM, state management, dates, validation) belong to `/step-3-refined-technical-guideline`.
 
 ## Before asking
 - Compare the PRD file hash with `source.sha256`. If it differs, warn and suggest re-running step 1.
@@ -76,10 +76,10 @@ Before designing, read `${CLAUDE_SKILL_DIR}/../../../docs/principles/clean-archi
   - A service that fills a stack slot is named in that slot too, for example `databases: ["PostgreSQL (Supabase)"]`.
 
 ## Finish
-Show a short decision summary and wait for approval before writing. If the file exists, show what changes first. Record the input file hash in `input.sha256`. Then verify: the JSON parses; every must requirement appears in a use case; every ID exists; every endpoint states its auth rule and security scheme; every DTO named anywhere exists; every path parameter matches the path; every service has an ADR; every content type belongs to a CMS service; every table used by a "client-direct" service has access policies. Suggest `/refined-technical-guideline`.
+Show a short decision summary and wait for approval before writing. If the file exists, show what changes first. Record the input file hash in `input.sha256`. Then verify: the JSON parses; every must requirement appears in a use case; every ID exists; every endpoint states its auth rule and security scheme; every DTO named anywhere exists; every path parameter matches the path; every service has an ADR; every content type belongs to a CMS service; every table used by a "client-direct" service has access policies. Suggest `/step-3-refined-technical-guideline`.
 
 ## Example
-For a worked example, see [examples/walkthrough.md](examples/walkthrough.md) (findings, the questions in order, what was recorded) and [examples/architecture.json](examples/architecture.json) (the output). The example is illustrative: never copy its content into a real output.
+For a worked example, see [examples/walkthrough.md](examples/walkthrough.md) (findings, the questions in order, what was recorded) and [examples/step-2-architecture.json](examples/step-2-architecture.json) (the output). The example is illustrative: never copy its content into a real output.
 
 ## Format
 Before writing the output, read [output.types.ts](output.types.ts). The JSON must match the `Architecture` type exactly: every key present, no extra keys. Use [] or null for what does not apply. Enum values are the literal strings in the type, and IDs follow its patterns, such as `REQ-001`.
