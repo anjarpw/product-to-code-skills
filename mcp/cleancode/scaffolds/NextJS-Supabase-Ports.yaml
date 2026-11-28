@@ -1,23 +1,26 @@
 # Scaffold: NextJS-Supabase-Ports
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <entity> and <use-case> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <entity> and <use-case> are placeholders to expand from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: create-next-app with TypeScript and the App Router; Supabase CLI for the local stack
 notes:
-  - Business logic lives only in server/services, the service layer. Pages, route handlers and adapters hold no business rules.
-  - Services depend only on server/domain and server/contracts, and receive implementations as arguments. They do not know that Supabase is used.
-  - Contracts are vendor-neutral. Their names, types and errors never mention Supabase or expose database rows, sessions or SDK errors.
-  - Supabase is an external managed service. Only server/adapters/supabase imports its SDK, except lib/supabase-browser.ts and middleware.ts for the auth session.
-  - Every other external service also gets a contract and its own adapter folder.
+  - Onion architecture per domain. models is the center, contracts surround it, services surround those, and infrastructure and pages are the outer ring. Dependencies point inward only.
+  - Code is grouped by business domain. A domain uses another only through its index.ts.
+  - Business logic lives only in each domain's services folder, the service layer. Pages, route handlers and infrastructure hold no business rules.
+  - Services receive implementations as arguments and do not know that Supabase is used.
+  - Each domain defines its own model types in models. Generated database types and SDK types stay in infrastructure and are mapped to them.
+  - Contracts are vendor-neutral. Their names, types and errors never mention Supabase.
+  - Only infrastructure/supabase folders import the Supabase SDK, except lib/supabase-browser.ts and middleware.ts for the auth session.
   - Only server/container.ts chooses implementations. A lint rule on imports enforces these boundaries.
-  - A Supabase outage or a later move to self-hosted PostgreSQL changes adapters only.
+  - A Supabase outage or a later move to self-hosted PostgreSQL changes infrastructure only.
   - The service-role key is server-only. The browser uses the anon key, and row-level security protects the data.
   - Row-level security policies live in migrations next to the tables they protect.
 
 tree:
   app/:
-    _: Pages and route handlers
+    _: Pages and route handlers; outer ring
     <entity>/page.tsx: Page for one entity
     api/<entity>/route.ts: Thin route handler; calls a service from server/container.ts
     auth/callback/route.ts: Passes the auth code to the auth contract
@@ -26,27 +29,44 @@ tree:
     supabase-browser.ts: Browser client with the anon key, for auth state only
   server/:
     _: Server-only code
-    domain/: Entities and rules, with no SDK imports
-    services/:
-      _: Service layer, where the business logic lives; imports only domain and contracts
-      <use-case>.service.ts: One use case per file; checks authorization and applies business rules
-    contracts/:
-      _: Interfaces only; vendor-neutral
-      <entity>.repository.ts: Repository contract
-      auth.gateway.ts: Auth contract
-      storage.gateway.ts: File storage contract
-      <service>.gateway.ts: Contract for another external service
-    adapters/:
-      _: One folder per vendor, each implementing server/contracts
-      supabase/:
-        _: Supabase implementation of the contracts
-        client.ts: Server client created per request from the session cookie
-        <entity>.repository.ts: Implements a repository contract with Supabase queries
-        auth.gateway.ts: Implements the auth contract
-        storage.gateway.ts: Implements the file storage contract
-        mappers.ts: Maps database rows to domain types (anti-corruption layer)
-      <service>/: Implements another external service contract; the only folder that imports its SDK
-      memory/: In-memory implementations of the contracts for tests
+    domains/:
+      domain_1/:
+        models/:
+          _: Center of the onion; the domain's own types and rules, with no SDK imports
+          <entity>.ts: Type or class for one entity
+        contracts/:
+          _: Interfaces only; vendor-neutral
+          <entity>.repository.ts: Repository contract
+          <service>.gateway.ts: External service contract
+          <service>.types.ts: The app's own types that this contract takes and returns
+        services/:
+          _: Service layer, where the business logic lives; imports only models and contracts
+          <use-case>.service.ts: One use case per file; checks authorization and applies business rules
+        infrastructure/:
+          _: Outer ring; implements the contracts
+          supabase/:
+            <entity>.repository.ts: Implements a repository contract with Supabase queries
+            mappers.ts: Maps database rows to models (anti-corruption layer)
+          <service>/: Implements an external service contract; the only folder here that imports its SDK
+          memory/: In-memory implementations for tests
+        index.ts: The domain's public exports
+      domain_2/:
+        models/: Same layers as domain_1
+        contracts/: Interfaces of domain_2
+        services/: Business logic of domain_2
+        infrastructure/: Implementations for domain_2
+        index.ts: The domain's public exports
+    shared/:
+      _: Used by several domains; holds no business rules of one domain
+      contracts/:
+        auth.gateway.ts: Auth contract
+        storage.gateway.ts: File storage contract
+      infrastructure/:
+        supabase/:
+          client.ts: Server client created per request from the session cookie
+          database.types.ts: Types generated from the database schema; used only by infrastructure
+          auth.gateway.ts: Implements the auth contract
+          storage.gateway.ts: Implements the file storage contract
     container.ts: Composition root
   supabase/:
     config.toml: Local stack configuration
@@ -54,5 +74,6 @@ tree:
     seed.sql: Development seed
   middleware.ts: Refreshes the session cookie
   tests/:
-    services/: Business logic tests against the in-memory adapters
-    contract/: Adapter tests against the local Supabase stack
+    domain_1/: Business logic tests with in-memory implementations
+    domain_2/: Business logic tests with in-memory implementations
+    contract/: Infrastructure tests against the local Supabase stack

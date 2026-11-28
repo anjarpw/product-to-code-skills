@@ -1,56 +1,69 @@
 # Scaffold: Fastify-ModularMonolith-DDD
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <context>, <aggregate> and <use-case> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <aggregate> and <use-case> are placeholders to expand from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: npm init with TypeScript and Fastify
 notes:
-  - One deployable, split into bounded contexts. Each context owns its tables and its model.
-  - Business logic lives in each context's domain (rules and invariants) and application (service layer). HTTP and infrastructure hold no business rules.
-  - The application layer depends on the domain and on contracts, never on a database library or a vendor SDK.
-  - Every database and external service sits behind an interface in application/contracts. Only infrastructure and platform import vendor SDKs.
-  - A context exposes only its public API (api.ts) and the events it publishes. Other contexts never import its internals.
-  - Contexts talk through the public API or through domain events on the in-process bus; never through each other's tables.
-  - Inside a context the dependency rule holds. Domain imports nothing, application imports domain, and infrastructure implements the application's contracts.
+  - One deployable, split into business domains, each a bounded context that owns its tables and its model.
+  - Onion architecture per domain. models is the center, contracts surround it, services surround those, and http and infrastructure are the outer ring. Dependencies point inward only.
+  - A domain exposes only its public API (api.ts) and the events it publishes. Other domains never import its internals.
+  - Domains talk through the public API or through domain events on the in-process bus; never through each other's tables.
+  - Business logic lives in each domain's models (rules and invariants) and services (service layer). HTTP and infrastructure hold no business rules.
+  - Each domain defines its own model classes and never shares them. ORM records and SDK types are mapped to them in infrastructure.
+  - Every database and external service sits behind an interface in contracts. Only infrastructure and platform import vendor SDKs.
 
 tree:
   src/:
-    contexts/:
-      _: One folder per bounded context
-      <context>/:
-        domain/:
-          <aggregate>.ts: Aggregate root with its invariants
-          value-objects/: Immutable types of this context
-          events.ts: Domain events this context publishes
+    domains/:
+      domain_1/:
+        models/:
+          _: Center of the onion; imports nothing outside it
+          <aggregate>.ts: Aggregate root class with its invariants
+          value-objects/: Immutable types of this domain
+          events.ts: Domain events this domain publishes
           errors.ts: Domain errors
-        application/:
-          _: Service layer, where this context's use cases live
+        contracts/:
+          _: Interfaces only; vendor-neutral
+          <aggregate>.repository.ts: Repository contract
+          <service>.gateway.ts: External service contract
+          <service>.types.ts: This domain's own types that the contract takes and returns
+        services/:
+          _: Service layer, where this domain's use cases live
           <use-case>.service.ts: One use case per file
-          contracts/:
-            _: Interfaces only; vendor-neutral
-            <aggregate>.repository.ts: Repository contract
-            <service>.gateway.ts: External service contract
-          handlers/: Handlers for other contexts' events
+          handlers/: Handlers for other domains' events
         infrastructure/:
           <aggregate>.repository.ts: Implements a repository contract
+          <aggregate>.mapper.ts: Maps database records to the aggregate
           <service>/: Implements an external service contract; the only folder here that imports its SDK
-          translators/: Anti-corruption layer for data from other contexts or outside systems
-        http/routes.ts: Fastify plugin with this context's routes; calls the application layer
-        api.ts: Public API other contexts may call
-        module.ts: Composition root of this context; binds contracts to implementations
+          translators/: Anti-corruption layer for data from other domains or outside systems
+        http/routes.ts: Fastify plugin with this domain's routes; calls the services
+        api.ts: Public API other domains may call
+        module.ts: Composition root of this domain; binds contracts to implementations
+      domain_2/:
+        models/: Same layers as domain_1
+        contracts/: Interfaces of domain_2
+        services/: Business logic of domain_2
+        infrastructure/: Implementations for domain_2
+        http/routes.ts: Routes of domain_2
+        api.ts: Public API of domain_2
+        module.ts: Composition root of domain_2
     shared-kernel/:
-      _: Small set of types every context agrees on, such as ids and money; change it rarely
+      _: Small set of types every domain agrees on, such as ids and money; change it rarely
     platform/:
-      _: Technical services shared by all contexts
+      _: Technical services shared by all domains
       event-bus.ts: In-process domain event bus
       database.ts: Database client and transactions
       outbox.ts: Stores events with the transaction and publishes them after commit
       config.ts: Validated environment configuration
-    app.ts: Registers each context's module and routes
+    app.ts: Registers each domain's module and routes
     server.ts: Starts listening
   migrations/:
-    _: One subfolder per context, so ownership of tables stays visible
-    <context>/: Migrations for one context
+    _: One subfolder per domain, so ownership of tables stays visible
+    domain_1/: Migrations of domain_1
+    domain_2/: Migrations of domain_2
   tests/:
-    architecture/: Checks that contexts import only each other's api.ts, and that domain and application import no vendor SDK
-    <context>/: Business logic tests with fakes, and integration tests for one context
+    architecture/: Checks that domains import only each other's api.ts, and that dependencies point inward
+    domain_1/: Business logic tests with fakes, and integration tests
+    domain_2/: Business logic tests with fakes, and integration tests

@@ -1,45 +1,58 @@
 # Scaffold: Laravel-DomainModules
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <Module>, <Entity>, <Action> and <Service> are placeholders: expand them from step-2-architecture.json. <Service> comes from services in step-2-architecture.json; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <Entity> and <Action> are placeholders to expand from step-2-architecture.json, and <Service> stands for <service> below. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: composer create-project laravel/laravel
 notes:
-  - Laravel's own folders stay (app/Http, app/Models, routes, database). Business code moves into app/Domain modules.
-  - Business logic lives only in each module's Entities and Actions. Actions are the service layer.
+  - Laravel's own folders stay (app/Http, app/Models, routes, database). Business code moves into app/Domain, one folder per business domain.
+  - Onion architecture per domain. Entities are the center, Contracts surround them, Actions surround those, and Infrastructure and Http are the outer ring. Dependencies point inward only.
+  - A domain uses another only through its Contracts.
+  - Business logic lives only in each domain's Entities and Actions. Actions are the service layer.
   - Controllers stay thin. They validate with a form request, call one action and return a resource.
-  - Actions depend on interfaces in Contracts. Eloquent models are used only inside the module's Infrastructure folder.
+  - Each domain defines its own model classes in Entities. Eloquent models and SDK objects are mapped to them in Infrastructure.
   - Every external service sits behind an interface in Contracts. Only Infrastructure imports its SDK or calls its facade.
-  - Each module's service provider binds its interfaces to implementations.
+  - Each domain's service provider binds its interfaces to implementations.
 
 tree:
   app/:
     Domain/:
-      _: One folder per module
-      <Module>/:
-        Entities/<Entity>.php: Plain PHP entity with its rules
-        Actions/<Action>.php: Service layer; one use case per class with its business logic
+      domain_1/:
+        Entities/<Entity>.php: Center of the onion; plain PHP class with its rules
         Contracts/:
           _: Interfaces only; vendor-neutral
           <Entity>Repository.php: Repository contract
           <Service>Gateway.php: External service contract
+        Actions/<Action>.php: Service layer; one use case per class with its business logic
         Infrastructure/:
-          _: Implementations of the contracts
+          _: Outer ring; implements the contracts
           Eloquent<Entity>Repository.php: Implements the repository contract with Eloquent
+          <Entity>Mapper.php: Maps Eloquent models to entities
           <Service>/: Implements an external service contract
-        Data/: Input and output data objects
+        Data/: Input and output data classes, including those the contracts take and return
         Exceptions/: Domain exceptions
-        ModuleServiceProvider.php: Binds this module's interfaces
+        ModuleServiceProvider.php: Binds this domain's interfaces
+      domain_2/:
+        Entities/: Same layers as domain_1
+        Contracts/: Interfaces of domain_2
+        Actions/: Business logic of domain_2
+        Infrastructure/: Implementations for domain_2
+        ModuleServiceProvider.php: Binds this domain's interfaces
     Http/:
-      Controllers/<Entity>Controller.php: Thin controller
-      Requests/: Form request validation
-      Resources/: API resources (response shapes)
-    Models/: Eloquent models, used by the Infrastructure folders
+      Controllers/:
+        domain_1/<Entity>Controller.php: Thin controller
+        domain_2/: Controllers of domain_2
+      Requests/: Form request validation, grouped by domain
+      Resources/: API resources (response shapes), grouped by domain
+    Models/: Eloquent persistence models, used only by the Infrastructure folders
   database/:
     migrations/: Migrations
     factories/: Model factories for tests
   routes/api.php: API routes
   tests/:
-    Unit/Domain/: Business logic tests with fake implementations
+    Unit/:
+      domain_1/: Business logic tests with fake implementations
+      domain_2/: Business logic tests with fake implementations
     Feature/: HTTP tests
-    Arch/: Architecture tests that keep modules apart and vendor SDKs inside Infrastructure
+    Arch/: Architecture tests that keep domains apart and dependencies pointing inward

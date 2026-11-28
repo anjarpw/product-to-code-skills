@@ -137,7 +137,7 @@ getAvailableScaffoldingOptionsForProject({ "stack": ["ReactJS", "NextJS", "Types
 
 `missing` lists the terms the scaffold does not cover, which step 3 handles itself. See [how the score works](#scaffold-search). Step 3 then reads the chosen tree with `getScaffoldStructure("MonorepoNextJS-threeLayer")`.
 
-The catalog has 12 scaffolds. Each one names the folder that holds the business logic, and keeps external vendors behind contracts (interfaces):
+The catalog has 12 scaffolds. Each one follows the onion architecture and groups code by business domain (`domain_1`, `domain_2`). Each one names the folder that holds the business logic, keeps external vendors behind contracts (interfaces), and defines the app's own model types or classes:
 
 | Key | For |
 |---|---|
@@ -248,18 +248,19 @@ A scaffold is supplementary. It adds layers, contracts and wiring on top of what
 # Scaffold: Express-API-threeLayer
 base: npm init with TypeScript and Express
 notes:
-  - Business logic lives only in src/services, the service layer.
-  - Only src/repositories imports the ORM or the database driver.
+  - Business logic lives only in each domain's services folder.
+  - Only infrastructure folders import the ORM or the database driver.
 tree:
   src/:
-    contracts/:
-      _: Interfaces only
-      <entity>.service.ts: Service contract
-    services/:
-      _: Service layer, where the business logic lives
-      <entity>.service.ts: Business rules and authorization
-    repositories/:
-      sql/<entity>.repository.ts: Database implementation
+    domains/:
+      domain_1/:
+        models/<entity>.ts: The domain's own type for one entity
+        contracts/:
+          _: Interfaces only
+          <entity>.repository.ts: Repository contract
+        services/<entity>.service.ts: Business rules and authorization
+        infrastructure/sql/<entity>.repository.ts: Database implementation
+      domain_2/: Same layers as domain_1
     container.ts: Composition root
   migrations/: Database migrations
 ```
@@ -275,6 +276,7 @@ Inside `tree`:
 - Any other key is a file, and its value is a description.
 - `_` is a folder's own description, used when the folder also lists contents.
 - A key may hold several path segments, such as `sql/<entity>.repository.ts`.
+- `domain_1` and `domain_2` stand for business domains. Step 3 renames them after the design and adds more when needed.
 - Placeholders in angle brackets, such as `<entity>` or `<feature>`, stand for names that step 3 takes from the design.
 
 YAML traps to avoid:
@@ -294,7 +296,7 @@ YAML traps to avoid:
 
 **An external managed service.** Add an entry under `services` with its `kind`, `provides` and, per language, its SDKs and tools. It then appears in `getServiceOptions` and adds its aspects when a skill passes `service`.
 
-**A scaffold.** Add an entry to `catalog.json`, and its tree as `scaffolds/<key>.yaml`, in the format above. Mark the service layer, and put every external vendor behind a contract. Reuse tags from `getAvailableScaffoldTags` where they fit, so step 2's recorded answers find it.
+**A scaffold.** Add an entry to `catalog.json`, and its tree as `scaffolds/<key>.yaml`, in the format above. Mark the service layer, put every external vendor behind a contract, and give the app its own model types, mapped at the edges. Reuse tags from `getAvailableScaffoldTags` where they fit, so step 2's recorded answers find it.
 
 After editing, check the JSON is valid, for example with `node -e "JSON.parse(require('fs').readFileSync('mcp/cleancode/options.json','utf8'))"`.
 

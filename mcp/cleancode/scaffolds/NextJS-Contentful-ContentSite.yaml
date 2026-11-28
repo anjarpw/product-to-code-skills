@@ -1,53 +1,69 @@
 # Scaffold: NextJS-Contentful-ContentSite
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <content-type> is a placeholder: expand it from content_model in step-2-architecture.json. <service> is another external service from services; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <content-type> is a placeholder to expand from content_model in step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: create-next-app with TypeScript and the App Router
 notes:
-  - Contentful is an external managed service. Only src/content/contentful imports its SDK or knows its data shapes.
-  - Dependencies point to the contract. Pages call the business layer, the business layer calls interfaces such as those in src/content/contract, and implementations such as src/content/contentful sit behind them.
-  - Business logic lives only in src/business, the service layer. Pages, route handlers, components and CMS implementations hold no business rules.
-  - The business layer does not know which CMS is used. It imports only contracts, and receives implementations as arguments.
-  - Every other external service also gets an interface in src/contracts and its own folder in src/adapters.
-  - The contract is CMS-neutral. Its names, types and errors never mention Contentful or expose entries, sys fields, rich text documents or SDK errors.
-  - Only src/container.ts chooses and imports implementations. A lint rule on imports enforces these boundaries.
+  - Onion architecture per domain. models is the center, contracts surround it, services surround those, and infrastructure and pages are the outer ring. Dependencies point inward only.
+  - Code is grouped by business domain. A domain uses another only through its index.ts.
+  - Business logic lives only in each domain's services folder, the service layer. Pages, route handlers, components and infrastructure hold no business rules.
+  - Services do not know which CMS is used. They import only models and contracts, and receive implementations as arguments.
+  - Contentful is an external managed service. Only infrastructure/contentful folders import its SDK or know its data shapes.
+  - Contracts are CMS-neutral. Their names, types and errors never mention Contentful or expose entries, sys fields, rich text documents or SDK errors.
+  - Each domain defines its own model types in models, one file per content type. Mappers turn Contentful entries into them.
+  - Only src/container.ts chooses implementations. A lint rule on imports enforces these boundaries.
   - The delivery token is server-only; the preview token is used only when draft mode is on.
   - Content type migrations are code, reviewed and run like database migrations.
 
 tree:
   src/:
     app/:
-      _: Pages, rendered statically and revalidated by webhook; they get business services from src/container.ts
+      _: Pages, rendered statically and revalidated by webhook; they get services from src/container.ts
       <content-type>/[slug]/page.tsx: Detail page for one content type
-      api/revalidate/route.ts: CMS webhook; passes the request to the content change interface and revalidates paths
+      api/revalidate/route.ts: CMS webhook; passes the request to the content change contract and revalidates paths
       api/draft/route.ts: Turns draft mode on for previews
-    components/: Presentational components, including rendering of the contract's rich text type
-    business/:
-      _: Service layer, where the business logic lives; imports only src/content/contract and src/contracts
-      <content-type>.service.ts: Use cases for one content type; takes the content repository interface as an argument
-    content/:
-      _: Content access
-      contract/:
-        _: Interfaces and types that the business layer and every CMS implementation share; imports no SDK and no implementation
-        types.ts: The site's own content types
-        rich-text.ts: The site's own rich text node types
-        content-repository.ts: ContentRepository interface, for example getBySlug and list, with a preview option
-        content-change.ts: ContentChangeSource interface; verifies a webhook request and returns which content changed
+    domains/:
+      domain_1/:
+        models/<content-type>.ts: Center of the onion; the site's own type for one content type
+        contracts/:
+          _: Interfaces only
+          content-repository.ts: Content repository contract, for example getBySlug and list, with a preview option
+          <service>.gateway.ts: Contract for an external service other than the CMS
+          <service>.types.ts: The site's own types that this contract takes and returns
+        services/:
+          _: Service layer, where the business logic lives
+          <content-type>.service.ts: Use cases for one content type; takes the contracts as arguments
+        infrastructure/:
+          _: Outer ring; implements the contracts
+          contentful/:
+            <content-type>.mapper.ts: Maps a Contentful entry to the model (anti-corruption layer)
+            content-repository.ts: Implements the content repository and turns SDK errors into content errors
+          <service>/: Implements the other service contract; the only folder here that imports its SDK
+          fixtures/: Static implementation for tests and offline development
+        components/: Presentational components of this domain
+        index.ts: The domain's public exports
+      domain_2/:
+        models/: Same layers as domain_1
+        contracts/: Interfaces of domain_2
+        services/: Business logic of domain_2
+        infrastructure/: Implementations for domain_2
+        index.ts: The domain's public exports
+    shared/:
+      models/rich-text.ts: The site's own rich text node types
+      contracts/:
+        content-change.ts: Verifies a webhook request and returns which content changed
         errors.ts: Content errors, for example content unavailable
-      contentful/:
-        _: Contentful implementation of the contract; the only folder that imports the Contentful SDK
-        client.ts: Delivery and preview clients
-        <content-type>.mapper.ts: Maps a Contentful entry to the site's type (anti-corruption layer)
-        rich-text.mapper.ts: Maps a Contentful rich text document to the site's rich text type
-        content-repository.ts: Implements ContentRepository and turns SDK errors into content errors
-        content-change.ts: Implements ContentChangeSource; checks the secret and reads the Contentful webhook payload
-      fixtures/: Static implementation of the contract for tests and offline development
-    contracts/<service>.gateway.ts: Interface for an external service other than the CMS
-    adapters/<service>/: Implements that interface; the only folder that imports its SDK
-    container.ts: Composition root; the only file that imports implementations, and passes them to the business services
+      infrastructure/:
+        contentful/:
+          client.ts: Delivery and preview clients
+          rich-text.mapper.ts: Maps a Contentful rich text document to the site's rich text type
+          content-change.ts: Checks the secret and reads the Contentful webhook payload
+      components/: Shared presentational components, including rich text rendering
+    container.ts: Composition root; the only file that imports implementations, and passes them to the services
   contentful/:
     migrations/: Content type migrations, one file per change
   tests/:
-    business/: Business tests against the fixtures implementation
-    content/: Mapper tests with recorded entries
+    domain_1/: Service tests against fixtures, and mapper tests with recorded entries
+    domain_2/: Service tests against fixtures, and mapper tests with recorded entries

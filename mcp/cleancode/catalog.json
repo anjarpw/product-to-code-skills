@@ -51,7 +51,7 @@
   "scaffolds": [
     {
       "key": "MonorepoNextJS-threeLayer",
-      "description": "One Next.js app provides both the pages and the API endpoints, while the service and repository layers stay separate and isolated behind interfaces. The repository folder has one subfolder per ORM or storage implementation, plus an in-memory one for tests. Business logic lives in the service layer, and external services sit behind contracts.",
+      "description": "One Next.js app provides both the pages and the API endpoints, while the service and repository layers stay separate and isolated behind interfaces. Each domain's infrastructure folder has one subfolder per ORM or storage implementation, plus an in-memory one for tests. Business logic lives in the service layer, and external services sit behind contracts.",
       "tags": ["react", "nextjs", "typescript", "nodejs", "fullstack", "monorepo", "single-app", "three-layer", "ioc", "repository-pattern", "backend-frontend-same-language", "prisma"]
     },
     {
@@ -61,7 +61,7 @@
     },
     {
       "key": "NextJS-Supabase-Ports",
-      "description": "Next.js app that uses Supabase for the database, auth and file storage, with the Supabase SDK kept behind contracts in one adapter folder and row-level security policies in migrations. Business logic lives in a service layer that does not know Supabase is used.",
+      "description": "Next.js app that uses Supabase for the database, auth and file storage, with the Supabase SDK kept behind contracts in infrastructure folders and row-level security policies in migrations. Business logic lives in a service layer that does not know Supabase is used.",
       "tags": ["react", "nextjs", "typescript", "nodejs", "fullstack", "single-app", "supabase", "backend-platform", "postgresql", "external-managed-service", "ports-and-adapters", "anti-corruption-layer", "row-level-security"]
     },
     {
@@ -71,12 +71,12 @@
     },
     {
       "key": "ReactVite-SPA-FeatureFolders",
-      "description": "Frontend-only React single-page app built with Vite, organized by feature, with server data in the query cache, client state in a small store and filters in the URL. Each feature has a service layer for its logic, behind contracts.",
+      "description": "Frontend-only React single-page app built with Vite, organized by business domain, with server data in the query cache, client state in a small store and filters in the URL. Each feature has a service layer for its logic, behind contracts.",
       "tags": ["react", "vite", "spa", "typescript", "frontend", "separate-repositories", "feature-folders"]
     },
     {
       "key": "Vue-Vite-SPA-FeatureFolders",
-      "description": "Frontend-only Vue single-page app built with Vite, Vue Router and Pinia, organized by feature, with data loading in composables. Each feature has a service layer for its logic, behind contracts.",
+      "description": "Frontend-only Vue single-page app built with Vite, Vue Router and Pinia, organized by business domain, with data loading in composables. Each feature has a service layer for its logic, behind contracts.",
       "tags": ["vue", "vite", "spa", "typescript", "frontend", "separate-repositories", "feature-folders", "pinia"]
     },
     {

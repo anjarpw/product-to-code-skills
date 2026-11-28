@@ -1,17 +1,20 @@
 # Scaffold: ReactVite-SPA-FeatureFolders
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <feature> and <entity> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <entity> is a placeholder to expand from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: npm create vite with the react-ts template
 notes:
   - Frontend only; the API lives in another repository.
-  - Code is grouped by feature. A feature imports shared code but never another feature's internals, only its index.ts.
-  - Client-side business logic lives only in each feature's services folder, in plain TypeScript with no React or SDK imports. Authorization and rules of record stay on the server.
-  - Services depend only on contracts. They do not know whether data comes from the API, Supabase, Contentful or another vendor.
+  - Onion architecture per domain. models.ts is the center, contracts.ts surrounds it, services surround those, and api.ts, adapters and UI are the outer ring. Dependencies point inward only.
+  - Code is grouped by business domain. A domain imports shared code but never another domain's internals, only its index.ts.
+  - Client-side business logic lives only in each domain's services folder, in plain TypeScript with no framework or SDK imports. Authorization and rules of record stay on the server.
+  - Services depend only on models and contracts. They do not know whether data comes from the API, Supabase, Contentful or another vendor.
+  - Each domain defines its own model types in models.ts. API responses and SDK types are mapped to them in api.ts or the adapter.
+  - Only a domain's api.ts and the adapter folders implement contracts. Only an adapter folder imports its vendor's SDK.
   - Components call hooks, hooks call services, and services call contracts.
-  - Only a feature's api.ts and the adapter folders implement contracts. Only an adapter folder imports its vendor's SDK.
-  - Only src/app/container.ts chooses implementations; providers pass them to the features.
+  - Only src/app/container.ts chooses implementations; providers pass them to the domains.
   - Server data lives in the query cache; client-only shared state lives in a small store; filters live in the URL.
 
 tree:
@@ -19,34 +22,41 @@ tree:
     app/:
       _: Application shell
       container.ts: Composition root; picks the implementation of each contract
-      router.tsx: Routes, lazy-loaded per feature
+      router.tsx: Routes, lazy-loaded per domain
       providers.tsx: Query client, store, theme and contract providers
       layout.tsx: Shell layout
-    features/:
-      _: One folder per feature
-      <feature>/:
-        index.ts: The feature's public exports
-        contracts.ts: Interfaces for the data and services this feature needs; vendor-neutral
+    domains/:
+      domain_1/:
+        models.ts: The domain's own model types
+        contracts.ts: Interfaces for the data and services this domain needs; vendor-neutral
         services/:
-          _: Service layer, where the feature's business logic lives
+          _: Service layer, where the domain's business logic lives
           <entity>.service.ts: Business logic that takes the contracts as arguments
-        api.ts: Implements the contracts with the API client
-        context.ts: Provides the implementations to the feature's hooks
-        pages/: Route components
-        components/: Components used only by this feature
+        api.ts: Implements the contracts with the API client and maps responses to models
+        context.ts: Provides the implementations to the hooks
         hooks/: Query and mutation hooks that call the services
-        types.ts: Types used only by this feature
+        pages/: Route components
+        components/: Components used only by this domain
+        index.ts: The domain's public exports
+      domain_2/:
+        models.ts: Model types of domain_2
+        contracts.ts: Interfaces of domain_2
+        services/: Business logic of domain_2
+        api.ts: Implements the contracts of domain_2
+        pages/: Route components
+        index.ts: The domain's public exports
     shared/:
       ui/: Design system components
       api/:
         client.ts: fetch wrapper with auth headers and typed errors
         query-keys.ts: Query key factory
-      contracts/: Interfaces for services that several features use, such as auth or analytics
+      models/: Model types that several domains use, such as the signed-in user
+      contracts/: Interfaces for services that several domains use, such as auth or analytics
       adapters/<service>/: Implements a contract with a vendor SDK; the only folder that imports it
       store/: Client-only shared state
       lib/: Small helpers with no React imports
     main.tsx: Entry point
   tests/:
-    services/: Business logic tests with fake implementations of the contracts
-    features/: Component and hook tests with fake implementations
+    domain_1/: Service, component and hook tests with fake implementations
+    domain_2/: Service, component and hook tests with fake implementations
     e2e/: Browser tests

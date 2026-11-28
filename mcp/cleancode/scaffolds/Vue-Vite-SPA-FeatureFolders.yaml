@@ -1,46 +1,57 @@
 # Scaffold: Vue-Vite-SPA-FeatureFolders
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <feature> and <entity> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <entity> is a placeholder to expand from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: npm create vue with TypeScript, Vue Router and Pinia
 notes:
   - Frontend only; the API lives in another repository.
-  - Code is grouped by feature. A feature imports shared code but never another feature's internals, only its index.ts.
-  - Client-side business logic lives only in each feature's services folder, in plain TypeScript with no Vue or SDK imports. Authorization and rules of record stay on the server.
-  - Services depend only on contracts. They do not know whether data comes from the API, Supabase, Contentful or another vendor.
+  - Onion architecture per domain. models.ts is the center, contracts.ts surrounds it, services surround those, and api.ts, adapters and UI are the outer ring. Dependencies point inward only.
+  - Code is grouped by business domain. A domain imports shared code but never another domain's internals, only its index.ts.
+  - Client-side business logic lives only in each domain's services folder, in plain TypeScript with no framework or SDK imports. Authorization and rules of record stay on the server.
+  - Services depend only on models and contracts. They do not know whether data comes from the API, Supabase, Contentful or another vendor.
+  - Each domain defines its own model types in models.ts. API responses and SDK types are mapped to them in api.ts or the adapter.
+  - Only a domain's api.ts and the adapter folders implement contracts. Only an adapter folder imports its vendor's SDK.
   - Components call composables, composables call services, and services call contracts.
-  - Only a feature's api.ts and the adapter folders implement contracts. Only an adapter folder imports its vendor's SDK.
-  - Only src/app/container.ts chooses implementations; the app provides them to the features.
+  - Only src/app/container.ts chooses implementations; the app provides them to the domains.
   - Pinia stores hold client state; server data comes through composables.
 
 tree:
   src/:
     app/:
       container.ts: Composition root; picks the implementation of each contract and provides it
-      router.ts: Routes, lazy-loaded per feature
+      router.ts: Routes, lazy-loaded per domain
       App.vue: Root component and layout
-    features/:
-      _: One folder per feature
-      <feature>/:
-        index.ts: The feature's public exports
-        contracts.ts: Interfaces and injection keys for what this feature needs; vendor-neutral
+    domains/:
+      domain_1/:
+        models.ts: The domain's own model types
+        contracts.ts: Interfaces and injection keys for what this domain needs; vendor-neutral
         services/:
-          _: Service layer, where the feature's business logic lives
+          _: Service layer, where the domain's business logic lives
           <entity>.service.ts: Business logic that takes the contracts as arguments
-        api.ts: Implements the contracts with the API client
-        views/: Route components
-        components/: Components used only by this feature
+        api.ts: Implements the contracts with the API client and maps responses to models
         composables/: Inject the contracts and call the services for data loading and actions
-        store.ts: Pinia store, only when the feature has shared client state
+        views/: Route components
+        components/: Components used only by this domain
+        store.ts: Pinia store, only when the domain has shared client state
+        index.ts: The domain's public exports
+      domain_2/:
+        models.ts: Model types of domain_2
+        contracts.ts: Interfaces of domain_2
+        services/: Business logic of domain_2
+        api.ts: Implements the contracts of domain_2
+        views/: Route components
+        index.ts: The domain's public exports
     shared/:
       ui/: Design system components
       api/client.ts: fetch wrapper with auth headers and typed errors
-      contracts/: Interfaces for services that several features use, such as auth or analytics
+      models/: Model types that several domains use, such as the signed-in user
+      contracts/: Interfaces for services that several domains use, such as auth or analytics
       adapters/<service>/: Implements a contract with a vendor SDK; the only folder that imports it
       lib/: Small helpers with no Vue imports
     main.ts: Entry point
   tests/:
-    services/: Business logic tests with fake implementations of the contracts
-    unit/: Component and composable tests with fake implementations
+    domain_1/: Service, component and composable tests with fake implementations
+    domain_2/: Service, component and composable tests with fake implementations
     e2e/: Browser tests

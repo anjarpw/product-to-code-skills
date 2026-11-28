@@ -1,45 +1,54 @@
 # Scaffold: Go-Gin-CleanArchitecture
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <entity>, <usecase> and <service> are placeholders: expand them from step-2-architecture.json. <service> comes from services in step-2-architecture.json; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <entity> and <usecase> are placeholders to expand from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: go mod init, with Gin for HTTP
 notes:
   - Backend only. Everything under internal/ is private to this module.
-  - Business logic lives in internal/domain (rules) and internal/usecase (service layer). Handlers and adapters hold no business rules.
-  - internal/domain imports only the standard library. Gin, database packages and vendor SDKs appear only in internal/adapter and internal/platform.
-  - Interfaces are declared where they are used, in internal/usecase, and implemented in internal/adapter.
-  - Every external service sits behind one of these interfaces, so the use cases do not know which vendor is used.
+  - Onion architecture per domain. model is the center, usecase surrounds it, and adapter is the outer ring. Dependencies point inward only.
+  - Code is grouped by business domain. A domain uses another only through interfaces that it declares itself.
+  - Business logic lives in each domain's model (rules) and usecase (service layer). Handlers and adapters hold no business rules.
+  - Each domain defines its own model types in model. Database records, request bodies and SDK types are declared in their adapter and mapped to them.
+  - model imports only the standard library. Gin, database packages and vendor SDKs appear only in adapter and platform.
+  - Interfaces are declared where they are used, in usecase, and implemented in adapter.
   - cmd/api/main.go is the composition root.
 
 tree:
   cmd/:
     api/main.go: Composition root; reads config, builds adapters and use cases, starts the server
   internal/:
-    domain/:
-      _: Entities, value objects and domain errors
-      <entity>.go: Entity with its invariants
-      errors.go: Domain errors
-    usecase/:
-      _: Service layer, where the business logic lives
-      <usecase>.go: One use case per file
-      ports.go: Contracts (repository and gateway interfaces) the use cases need; vendor-neutral
-    adapter/:
-      http/:
-        _: Gin handlers and middleware
-        <entity>_handler.go: Binds and validates the request, calls a use case, writes the response
-        middleware.go: Authentication, request id and recovery
-        errors.go: Maps domain errors to HTTP status codes
-        router.go: Registers routes
-      postgres/:
-        _: Database implementation of the repository interfaces
-        <entity>_repository.go: Implements a repository interface
-        queries/: SQL files, when a query generator is used
-      <service>/: Implements a gateway interface; the only package that imports this service's SDK
-      memory/: In-memory implementations for tests
+    domains/:
+      domain_1/:
+        model/:
+          _: Center of the onion; entities, value objects and domain errors
+          <entity>.go: Struct for one entity, with its invariants
+          errors.go: Domain errors
+        usecase/:
+          _: Service layer, where the business logic lives
+          <usecase>.go: One use case per file
+          ports.go: Contracts (repository and gateway interfaces) the use cases need; vendor-neutral
+        adapter/:
+          http/:
+            <entity>_handler.go: Binds and validates the request, calls a use case, writes the response
+            <entity>_dto.go: Request and response structs, mapped to and from the model
+          postgres/:
+            <entity>_repository.go: Implements a repository interface
+            <entity>_record.go: Database row struct and its mapping to the model
+            queries/: SQL files, when a query generator is used
+          <service>/: Implements a gateway interface; the only package here that imports its SDK
+          memory/: In-memory implementations for tests
+      domain_2/:
+        model/: Same layers as domain_1
+        usecase/: Business logic and contracts of domain_2
+        adapter/: HTTP, database and vendor code of domain_2
     platform/:
       config/config.go: Environment configuration
       database/database.go: Connection pool and transactions
+      httpserver/: Router, middleware and error mapping shared by all domains
   migrations/: SQL migrations
   test/:
-    integration/: Adapter tests against a real database
+    integration/:
+      domain_1/: Adapter tests against a real database
+      domain_2/: Adapter tests against a real database

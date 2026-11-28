@@ -1,16 +1,18 @@
 # Scaffold: Monorepo-ReactVite-NestJS-CleanArchitecture
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <entity>, <feature> and <use-case> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <entity> and <use-case> are placeholders to expand from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: npm workspaces; apps/web from "npm create vite" (react-ts), apps/api from "nest new"
 notes:
-  - The dependency rule points inward. domain imports nothing; application imports domain; adapters and infrastructure import application.
-  - Business logic lives in the API's domain (rules) and application (service layer). Controllers and adapters hold no business rules.
-  - NestJS decorators and modules stay in adapters and infrastructure, never in domain or application.
-  - Use cases depend on contracts (interfaces) declared in application; adapters implement them.
-  - Every database and external service sits behind a contract. Only adapters and infrastructure import its SDK.
-  - The web app has its own service layer for client-side logic, behind contracts. Authorization and rules of record stay in the API.
+  - Onion architecture per domain. models is the center, contracts surround it, services surround those, and http, infrastructure and UI are the outer ring. Dependencies point inward only.
+  - Both apps group code by business domain. A domain uses another only through its index.ts.
+  - Business logic lives in the API's models (rules) and services (service layer). Controllers and infrastructure hold no business rules.
+  - NestJS decorators and modules stay in http, infrastructure and the module files, never in models or services.
+  - Every database and external service sits behind a contract. Only infrastructure imports its SDK.
+  - Each app defines its own model types. ORM records, DTOs and SDK types are mapped to them at the edges.
+  - The web app has its own service layer for client-side logic. Authorization and rules of record stay in the API.
   - packages/shared is the only code both apps import. It holds schemas and DTOs, no logic.
 
 tree:
@@ -19,60 +21,77 @@ tree:
     api/:
       _: NestJS backend
       src/:
-        domain/:
-          _: Entities, aggregates, value objects and domain errors; plain TypeScript
-          <entity>.ts: Aggregate or entity with its invariants
-          value-objects/: Small immutable types such as quantities and codes
-          errors.ts: Domain errors
-        application/:
-          _: Service layer, where the business logic lives
-          <use-case>.service.ts: One use case per file, with its input and output types
-          contracts/:
-            _: Interfaces only; vendor-neutral
-            <entity>.repository.ts: Repository contract
-            <service>.gateway.ts: External service contract
-            transaction.ts: Transaction contract
-            clock.ts: Clock contract
-        adapters/:
-          http/:
-            _: Controllers, request parsing and error mapping
-            <entity>.controller.ts: Calls use cases; no business rules
-            error-filter.ts: Maps domain and application errors to HTTP responses
-          persistence/:
-            _: ORM schema and implementations of the repository contracts
-            schema.ts: Table definitions
-            <entity>.repository.ts: Implements a repository contract
-          <service>/: Implements an external service contract; the only folder that imports its SDK
-        infrastructure/:
-          _: Framework wiring and clients
-          database.ts: Database client and transactions
-          modules/: NestJS modules that bind contracts to adapters
-          config.ts: Validated environment configuration
+        domains/:
+          domain_1/:
+            models/:
+              _: Center of the onion; plain TypeScript
+              <entity>.ts: Class for an aggregate or entity, with its invariants
+              value-objects/: Small immutable types such as quantities and codes
+              errors.ts: Domain errors
+            contracts/:
+              _: Interfaces only; vendor-neutral
+              <entity>.repository.ts: Repository contract
+              <service>.gateway.ts: External service contract
+              <service>.types.ts: The app's own types that this contract takes and returns
+            services/:
+              _: Service layer, where the business logic lives
+              <use-case>.service.ts: One use case per file, with its input and output types
+            infrastructure/:
+              persistence/:
+                schema.ts: Table definitions
+                <entity>.repository.ts: Implements a repository contract
+                <entity>.mapper.ts: Maps database records to models
+              <service>/: Implements an external service contract; the only folder here that imports its SDK
+            http/:
+              <entity>.controller.ts: Calls services; no business rules
+              <entity>.presenter.ts: Maps models to response DTOs
+            domain_1.module.ts: NestJS module that binds contracts to implementations
+            index.ts: The domain's public exports
+          domain_2/:
+            models/: Same layers as domain_1
+            contracts/: Interfaces of domain_2
+            services/: Business logic of domain_2
+            infrastructure/: Implementations for domain_2
+            http/: Controllers of domain_2
+            domain_2.module.ts: NestJS module of domain_2
+            index.ts: The domain's public exports
+        shared/:
+          contracts/: Transaction, clock and other contracts every domain uses
+          infrastructure/: Database client, configuration and their implementations
+          http/error-filter.ts: Maps domain errors to HTTP responses
+        app.module.ts: Composition root; imports each domain module
         main.ts: Bootstrap
       migrations/: Generated SQL migrations
       test/:
-        unit/: Business logic tests with in-memory fakes
-        integration/: Adapter tests against a real database
+        domain_1/: Unit tests with in-memory fakes, and integration tests
+        domain_2/: Unit tests with in-memory fakes, and integration tests
     web/:
       _: React single-page app built with Vite
       src/:
-        features/:
-          _: One folder per feature
-          <feature>/:
-            contracts.ts: Interfaces for the data and services this feature needs; vendor-neutral
-            services/: Service layer of this feature; client-side logic in plain TypeScript that uses only contracts
-            api.ts: Implements the contracts with the API client
-            context.ts: Provides the implementations to the feature's hooks
+        domains/:
+          domain_1/:
+            models.ts: The domain's own types in the web app
+            contracts.ts: Interfaces for the data and services this domain needs
+            services/: Client-side logic in plain TypeScript that uses only models and contracts
+            api.ts: Implements the contracts with the API client and maps DTOs to models
+            context.ts: Provides the implementations to the hooks
             hooks/: Query hooks that call the services
             components/: Screens and components, with no business logic
-        adapters/<service>/: Implements a contract with a client-side vendor SDK; the only folder that imports it
-        ui/: Shared presentational components
-        api-client/: Typed API calls built on the shared DTOs
+            index.ts: The domain's public exports
+          domain_2/: Same files as domain_1
+        shared/:
+          ui/: Shared presentational components
+          api-client/: Typed API calls built on the shared DTOs
+          adapters/<service>/: Implements a contract with a client-side vendor SDK
         app/: Composition root, router, providers and layout
         main.tsx: Entry point
   packages/:
     shared/:
       _: Imported by both apps
       src/:
-        schemas/: Request validation schemas
-        dtos.ts: Response types
+        domain_1/:
+          schemas/: Request validation schemas
+          dtos.ts: Response types
+        domain_2/:
+          schemas/: Request validation schemas
+          dtos.ts: Response types

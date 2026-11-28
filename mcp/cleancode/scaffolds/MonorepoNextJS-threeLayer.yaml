@@ -1,16 +1,18 @@
 # Scaffold: MonorepoNextJS-threeLayer
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <entity> and <use-case> are placeholders: expand them from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <entity> is a placeholder to expand from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: create-next-app with TypeScript and the App Router
 notes:
   - One Next.js app serves the pages and the API; the service and repository layers stay behind interfaces.
-  - Business logic lives only in server/services, the service layer. Route handlers, pages and repositories hold no business rules.
-  - Services depend on contracts, never on an ORM or a vendor SDK, so they do not know which one is used.
+  - Onion architecture per domain. models is the center, contracts surround it, services surround those, and infrastructure and routes are the outer ring. Dependencies point inward only.
+  - Code is grouped by business domain. A domain uses another only through its index.ts.
+  - Business logic lives only in each domain's services folder, the service layer. Route handlers, pages and repositories hold no business rules.
+  - Each domain defines its own model types in models. ORM and SDK types are mapped to them, and route handlers map them to DTOs.
   - Route handlers stay thin. They parse the request with a shared schema, call one service and map the result to a response.
-  - Only server/repositories imports the ORM. Client code never imports from server/.
-  - Every external service, such as auth, email, payments or a CMS, sits behind a contract. Only its folder in server/adapters imports its SDK.
+  - Only infrastructure folders import the ORM or a vendor SDK. Client code never imports from server/.
   - server/container.ts is the only place that chooses implementations.
 
 tree:
@@ -27,35 +29,51 @@ tree:
     hooks/: Data-fetching hooks, one file per entity
   shared/:
     _: Imported by both client and server; no framework or ORM imports
-    schemas/: Request validation schemas, one file per entity
-    types.ts: Response DTOs
+    domain_1/:
+      schemas/: Request validation schemas
+      dtos.ts: Response DTOs
+    domain_2/:
+      schemas/: Request validation schemas
+      dtos.ts: Response DTOs
   server/:
     _: Server-only code
-    contracts/:
-      _: Interfaces only; vendor-neutral
-      <entity>.service.ts: Service contract
-      <entity>.repository.ts: Repository contract
-      <service>.gateway.ts: External service contract
-    services/:
-      _: Service layer, where the business logic lives
-      <entity>.service.ts: Use cases and business rules; checks authorization against the caller
-    repositories/:
-      _: One subfolder per storage implementation, each implementing server/contracts
-      prisma/:
-        client.ts: Database client singleton
-        <entity>.repository.ts: ORM implementation of the repository contract
-      memory/:
-        <entity>.repository.ts: In-memory implementation for tests and demos
-    adapters/:
-      _: Implementations of external service contracts
-      <service>/: The only folder that imports this service's SDK
-    auth/: Session reading and role guards
-    errors.ts: Application errors and their HTTP status, mapped in one place
+    domains/:
+      domain_1/:
+        models/:
+          _: Center of the onion; no ORM or SDK imports
+          <entity>.ts: Type or class for one entity, with its rules
+        contracts/:
+          _: Interfaces only; vendor-neutral
+          <entity>.service.ts: Service contract
+          <entity>.repository.ts: Repository contract
+          <service>.gateway.ts: External service contract
+          <service>.types.ts: The app's own types that this contract takes and returns
+        services/:
+          _: Service layer, where the business logic lives
+          <entity>.service.ts: Use cases and business rules; checks authorization against the caller
+        infrastructure/:
+          _: Outer ring; implements the contracts
+          prisma/:
+            <entity>.repository.ts: ORM implementation of the repository contract
+            <entity>.mapper.ts: Maps ORM records to models
+          memory/<entity>.repository.ts: In-memory implementation for tests and demos
+          <service>/: The only folder here that imports this service's SDK
+        index.ts: The domain's public exports
+      domain_2/:
+        models/: Same layers as domain_1
+        contracts/: Interfaces of domain_2
+        services/: Business logic of domain_2
+        infrastructure/: Implementations for domain_2
+        index.ts: The domain's public exports
+    shared/:
+      auth/: Session reading and role guards
+      prisma/client.ts: Database client singleton
+      errors.ts: Application errors and their HTTP status, mapped in one place
     container.ts: Composition root; picks implementations from configuration
   prisma/:
     schema.prisma: Data model
     migrations/: Generated migrations
     seed.ts: Development seed
   tests/:
-    services/: Business logic tests against the in-memory repositories
-    api/: Route handler tests
+    domain_1/: Business logic and route tests
+    domain_2/: Business logic and route tests

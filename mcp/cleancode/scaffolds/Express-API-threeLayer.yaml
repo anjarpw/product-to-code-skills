@@ -1,50 +1,66 @@
 # Scaffold: Express-API-threeLayer
 # Supplementary structure: add it on top of what the framework generates, and keep the framework's own files.
 # Keys ending in "/" are folders; other keys are files. A key may hold several path segments.
-# "_" is a folder's own description. <entity> is a placeholder: expand it from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
+# "_" is a folder's own description. domain_1 and domain_2 stand for business domains; group the design into domains, rename these after them (in the language's casing) and add one per further domain.
+# <entity> is a placeholder to expand from step-2-architecture.json. <service> is an external service from services in step-2-architecture.json; skip it when there is none.
 
 base: npm init with TypeScript and Express
 notes:
-  - Backend only. Three layers, each behind an interface (routes, services, repositories).
-  - Business logic lives only in src/services, the service layer. Routes, repositories and adapters hold no business rules.
-  - Services depend on src/contracts and application errors, never on Express, the ORM or a vendor SDK.
+  - Backend only. Three layers, each behind an interface (routes, services, repositories), arranged as an onion.
+  - Onion architecture per domain. models is the center, contracts surround it, services surround those, and http and infrastructure are the outer ring. Dependencies point inward only.
+  - Code is grouped by business domain. A domain uses another only through its index.ts.
+  - Business logic lives only in each domain's services folder, the service layer. Routes and infrastructure hold no business rules.
+  - Each domain defines its own model types in models. ORM records and SDK types are mapped to them in infrastructure.
   - Routes parse and validate, call one service and map the result.
-  - Only src/repositories imports the ORM or the database driver.
-  - Every external service, such as auth, email, payments or storage, sits behind a contract. Only its folder in src/adapters imports its SDK.
-  - src/container.ts wires everything; nothing else calls new on a service, a repository or an adapter.
+  - Only infrastructure folders import the ORM, the database driver or a vendor SDK.
+  - src/container.ts wires everything; nothing else calls new on a service or an implementation.
 
 tree:
   src/:
-    routes/:
-      _: Express routers, one per resource
-      <entity>.routes.ts: Routes for one resource
-      index.ts: Mounts all routers
-    middleware/:
-      auth.ts: Authenticates the request through the auth contract and attaches the caller
-      error-handler.ts: Maps application errors to HTTP responses
-      validate.ts: Validates the body, query and params with a schema
-    contracts/:
-      _: Interfaces only; vendor-neutral
-      <entity>.service.ts: Service contract
-      <entity>.repository.ts: Repository contract
-      <service>.gateway.ts: External service contract
-    services/:
-      _: Service layer, where the business logic lives
-      <entity>.service.ts: Business rules and authorization
-    repositories/:
-      _: One subfolder per storage implementation
-      sql/<entity>.repository.ts: Database implementation
-      memory/<entity>.repository.ts: In-memory implementation for tests
-    adapters/:
-      _: Implementations of external service contracts
-      <service>/: The only folder that imports this service's SDK
-    schemas/: Request validation schemas
-    errors.ts: Application error types
-    config.ts: Validated environment configuration
+    domains/:
+      domain_1/:
+        models/:
+          _: Center of the onion; no ORM, framework or SDK imports
+          <entity>.ts: Type or class for one entity
+        contracts/:
+          _: Interfaces only; vendor-neutral
+          <entity>.service.ts: Service contract
+          <entity>.repository.ts: Repository contract
+          <service>.gateway.ts: External service contract
+          <service>.types.ts: The app's own types that this contract takes and returns
+        services/:
+          _: Service layer, where the business logic lives
+          <entity>.service.ts: Business rules and authorization
+        infrastructure/:
+          _: Outer ring; implements the contracts
+          sql/:
+            <entity>.repository.ts: Database implementation
+            <entity>.mapper.ts: Maps database records to models
+          memory/<entity>.repository.ts: In-memory implementation for tests
+          <service>/: The only folder here that imports this service's SDK
+        http/:
+          <entity>.routes.ts: Routes for one resource
+          schemas/: Request validation schemas
+        index.ts: The domain's public exports
+      domain_2/:
+        models/: Same layers as domain_1
+        contracts/: Interfaces of domain_2
+        services/: Business logic of domain_2
+        infrastructure/: Implementations for domain_2
+        http/: Routes of domain_2
+        index.ts: The domain's public exports
+    shared/:
+      middleware/:
+        auth.ts: Authenticates the request through the auth contract and attaches the caller
+        error-handler.ts: Maps application errors to HTTP responses
+        validate.ts: Validates the body, query and params with a schema
+      contracts/auth.gateway.ts: Auth contract
+      errors.ts: Application error types
+      config.ts: Validated environment configuration
     container.ts: Composition root
-    app.ts: Builds the Express app, so tests can use it without a port
+    app.ts: Builds the Express app and mounts each domain's routes
     server.ts: Starts listening
   migrations/: Database migrations
   tests/:
-    services/: Business logic tests against in-memory repositories
-    routes/: HTTP tests against app.ts
+    domain_1/: Business logic and HTTP tests
+    domain_2/: Business logic and HTTP tests
