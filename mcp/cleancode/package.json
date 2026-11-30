@@ -6,6 +6,6 @@
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {
-    "start": "node server.ts"
+    "start": "node --experimental-strip-types server.ts --http"
   }
 }

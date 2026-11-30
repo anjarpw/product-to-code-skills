@@ -1,6 +1,6 @@
 # cleancode MCP server
 
-An MCP server that gives the clean-code skills their preset choices: languages, frameworks, libraries per language and framework, external managed services, databases and scaffolds. It has no dependencies, runs over stdio, and is written in TypeScript that Node.js runs directly.
+An MCP server that gives the clean-code skills their preset choices: languages, frameworks, libraries per language and framework, external managed services, databases and scaffolds. It has no dependencies, serves HTTP or stdio, and is written in TypeScript that Node.js runs directly.
 
 [Back to the project overview](../../README.md)
 
@@ -26,51 +26,56 @@ mcp/
     ├── catalog.json     # scaffolds for the search: key, description, tags
     ├── scaffolds/       # one YAML folder tree per scaffold: <key>.yaml
     ├── package.json     # "type": "module"; Node.js 22.18 or later
-    ├── Dockerfile       # node:24-alpine, runs server.ts as a non-root user
+    ├── Dockerfile       # optional, stdio: node:24-alpine, non-root user
     ├── compose.yaml     # mounts options.json, catalog.json and scaffolds/ read-only
     └── .dockerignore    # sends only the files the image needs
 ```
 
 ## Run it
 
-Claude Code starts the server itself from `mcp/.mcp.json`. Start Claude Code in `vibe_coding/`, where the skills are, with `claude --mcp-config ../mcp/.mcp.json`. To load it without the flag, copy that file into `vibe_coding/`; its paths still point to `../mcp/`. You only build the image, or check your Node.js version.
+### Over HTTP (default)
 
-### With Docker (default)
+Start the server yourself, in its own terminal, and leave it running. It needs Node.js 22.6 or later:
 
-Build the image once, and again after every change to `server.ts`:
+```bash
+cd mcp/cleancode
+npm start
+```
+
+It listens on `http://127.0.0.1:3333/mcp`, on this machine only. `mcp/.mcp.json` points Claude Code there:
+
+```json
+{
+  "mcpServers": {
+    "cleancode": { "type": "http", "url": "http://127.0.0.1:3333/mcp" }
+  }
+}
+```
+
+- To use another port, set `MCP_PORT` before starting and change the URL to match.
+- Edits to `options.json`, `catalog.json` and `scaffolds/` apply on the next tool call. Restart after changing `server.ts`.
+
+### Over stdio (optional)
+
+Without `--http` the server speaks stdio, and Claude Code starts it itself. Replace the `cleancode` entry with one of these:
+
+```json
+{ "command": "node", "args": ["--experimental-strip-types", "${CLAUDE_PROJECT_DIR:-.}/../mcp/cleancode/server.ts"] }
+```
+
+```json
+{ "command": "docker", "args": ["compose", "-f", "${CLAUDE_PROJECT_DIR:-.}/../mcp/cleancode/compose.yaml", "run", "--rm", "-T", "cleancode"] }
+```
+
+For Docker, build the image first, and again after every change to `server.ts`:
 
 ```bash
 docker compose -f mcp/cleancode/compose.yaml build
 ```
 
-`mcp/.mcp.json` then starts a fresh container for each Claude Code session:
-
-```json
-{
-  "mcpServers": {
-    "cleancode": {
-      "command": "docker",
-      "args": ["compose", "-f", "${CLAUDE_PROJECT_DIR:-.}/../mcp/cleancode/compose.yaml", "run", "--rm", "-T", "cleancode"]
-    }
-  }
-}
-```
-
-- `-T` keeps stdin and stdout as plain pipes, which an MCP server over stdio needs.
-- `--rm` removes the container when the session ends.
-- The data files are mounted, so edits to `options.json`, `catalog.json` and `scaffolds/` apply on the next tool call, with no rebuild or restart.
-
-### Without Docker
-
-With Node.js 22.18 or later, which runs TypeScript files directly, change `mcp/.mcp.json` to:
-
-```json
-{ "mcpServers": { "cleancode": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/../mcp/cleancode/server.ts"] } } }
-```
-
 ### Check it in Claude Code
 
-Start Claude Code in `vibe_coding/` with `claude --mcp-config ../mcp/.mcp.json`, and approve the `cleancode` server if asked. Then run `/mcp`: it should show the server as connected with 11 tools.
+With the server running, start Claude Code in `vibe_coding/` with `claude --mcp-config ../mcp/.mcp.json`, and approve the `cleancode` server if asked. Then run `/mcp`: it should show the server as connected with 11 tools.
 
 ## Tools
 
@@ -302,14 +307,14 @@ After editing, check the JSON is valid, for example with `node -e "JSON.parse(re
 
 ## Test it by hand
 
-The server reads one JSON-RPC message per line on stdin and writes one per line on stdout. You can talk to it without Claude Code:
+In stdio mode, the server reads one JSON-RPC message per line on stdin and writes one per line on stdout. You can talk to it without Claude Code:
 
 ```bash
 cd mcp/cleancode
 printf '%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"getSpecificLibraryOptions","arguments":{"programmingLang":"javascript","aspect":"state-management","framework":"react"}}}' \
-  | node server.ts
+  | node --experimental-strip-types server.ts
 ```
 
 Output:
@@ -324,7 +329,7 @@ In Docker, pipe the same lines into `docker compose -f compose.yaml run --rm -T 
 ## How it works
 
 ### Protocol
-- Newline-delimited JSON-RPC 2.0 over stdio. stdout carries only protocol messages.
+- JSON-RPC 2.0. Over HTTP (`--http`), each `POST /mcp` gets one JSON response, with no sessions or server-sent events; requests with a non-local `Host` or `Origin` are rejected. Over stdio, messages are newline-delimited and stdout carries only protocol messages.
 - Supported methods: `initialize`, `ping`, `tools/list`, `tools/call`. Notifications get no reply.
 - Protocol versions `2025-11-25`, `2025-06-18`, `2025-03-26` and `2024-11-05`. The server answers with the version the client asks for, or the newest one.
 
@@ -352,11 +357,11 @@ npx -p typescript -p @types/node tsc --noEmit --strict --erasableSyntaxOnly \
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `/mcp` shows the server as failed | The image is not built, or Docker is not running | Start Docker, then run the build command above |
-| Fails only on the first start | Claude Code timed out while Compose built the image | Build the image before starting Claude Code |
+| `/mcp` shows the server as failed | The server is not running, or the port differs from the URL | Run `npm start` in `mcp/cleancode`, then reconnect in `/mcp` |
+| `EADDRINUSE` on start | Another process uses port 3333 | Stop it, or set `MCP_PORT` and change the URL |
 | `/mcp` does not list `cleancode` | Claude Code was started without the config | From `vibe_coding/`, start it with `claude --mcp-config ../mcp/.mcp.json`, or copy that file into `vibe_coding/` |
 | `/mcp` shows "pending approval" | The config was copied into `vibe_coding/`, and project servers need approval once | Approve it in `/mcp`, or reset with `claude mcp reset-project-choices` |
-| `SyntaxError` on a type annotation | Node.js older than 22.18 without Docker | Use Docker, or upgrade Node.js |
+| `Unknown file extension ".ts"` or `SyntaxError` on a type annotation | Node.js older than 22.18, run without the flag | Add `--experimental-strip-types` (22.6 or later), or upgrade Node.js |
 | A tool returns `Unknown programmingLang`, `framework` or `service` | The name is not a key, label or alias | Check `getAvailableProgrammingLang`, `getFrameworkOptions` or `getServiceOptions`, or add an alias |
 | Edits to `options.json` do not show | The file is invalid JSON, so every call fails | Validate the file; the tool's error message says what failed to parse |
-| The compose file is not found | Claude Code was started outside `vibe_coding/`, so `../mcp/` points elsewhere | Start Claude Code in `vibe_coding/` |
+| The compose file is not found (stdio with Docker) | Claude Code was started outside `vibe_coding/`, so `../mcp/` points elsewhere | Start Claude Code in `vibe_coding/` |

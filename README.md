@@ -32,9 +32,10 @@ New here? Read the [sample outcomes](#3-sample-outcomes) first to see what the p
 
 ## Quick start
 
-1. Install Docker Desktop and build the MCP server image once. This is optional: the skills work without the server.
+1. Start the MCP server in its own terminal and leave it running (Node.js 22.6 or later). This is optional: the skills work without the server.
    ```bash
-   docker compose -f mcp/cleancode/compose.yaml build
+   cd mcp/cleancode
+   npm start
    ```
 2. Start Claude Code in `vibe_coding/`, where the skills are, with the MCP config:
    ```bash
@@ -176,7 +177,7 @@ The step 1-3 files are the same as the skills' own examples. Running the skills 
 
 ## 4. Standalone MCP server: cleancode
 
-[`mcp/cleancode/`](mcp/cleancode/) is a dependency-free MCP server in TypeScript, run in Docker or directly with Node.js 22.18 or later. It serves preset choices from data files you edit and share: `options.json` (languages, frameworks, libraries, external managed services, databases), `catalog.json` (the scaffolds to search) and `scaffolds/` (one YAML folder tree per scaffold, 12 so far). The skills call it when it is available and fall back to their own suggestions when it is not.
+[`mcp/cleancode/`](mcp/cleancode/) is a dependency-free MCP server in TypeScript, run locally over HTTP at `http://127.0.0.1:3333/mcp` (stdio and Docker still work). It serves preset choices from data files you edit and share: `options.json` (languages, frameworks, libraries, external managed services, databases), `catalog.json` (the scaffolds to search) and `scaffolds/` (one YAML folder tree per scaffold, 12 so far). The skills call it when it is available and fall back to their own suggestions when it is not.
 
 | Tools | Returns |
 |---|---|
@@ -187,7 +188,7 @@ The step 1-3 files are the same as the skills' own examples. Running the skills 
 | `getAvailableScaffoldTags`, `getAvailableScaffoldingOptionsForProject(stack)` | Tag vocabulary, and ranked scaffolds for a stack |
 | `getScaffoldStructure(key)` | A scaffold's supplementary folder tree, as YAML |
 
-Registration is in [`mcp/.mcp.json`](mcp/.mcp.json); from `vibe_coding/`, start Claude Code with `claude --mcp-config ../mcp/.mcp.json`, or copy that file into `vibe_coding/`. Running it without Docker, every tool's parameters, the data file formats, extending the presets and troubleshooting are in the [server README](mcp/cleancode/README.md).
+Registration is in [`mcp/.mcp.json`](mcp/.mcp.json); from `vibe_coding/`, start Claude Code with `claude --mcp-config ../mcp/.mcp.json`, or copy that file into `vibe_coding/`. Start the server before Claude Code. Running it over stdio or in Docker, every tool's parameters, the data file formats, extending the presets and troubleshooting are in the [server README](mcp/cleancode/README.md).
 
 ---
 
@@ -203,7 +204,7 @@ product-to-code-skills/
 │       ├── README.md                             # how to run, use and extend the server
 │       ├── server.ts                             # MCP server in TypeScript, no dependencies
 │       ├── package.json                          # marks the folder as an ES module
-│       ├── Dockerfile, compose.yaml              # runs the server in a container
+│       ├── Dockerfile, compose.yaml              # optional: runs the server over stdio in a container
 │       ├── options.json                          # languages, frameworks, libraries, services, storage
 │       ├── catalog.json                          # scaffold catalog for the search
 │       └── scaffolds/                            # one YAML folder tree per scaffold

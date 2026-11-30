@@ -1,0 +1,53 @@
+.page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form input,
+.form textarea,
+.form button {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid #888;
+  border-radius: 6px;
+}
+
+.form button {
+  cursor: pointer;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.output {
+  min-height: 96px;
+  padding: 12px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

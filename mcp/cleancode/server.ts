@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 // cleancode MCP server: presets for languages, frameworks, libraries, external managed services and scaffolds.
-// Minimal MCP server over stdio (newline-delimited JSON-RPC 2.0). No dependencies.
+// Minimal MCP server (JSON-RPC 2.0), no dependencies.
+// `--http` serves Streamable HTTP on 127.0.0.1; without it, newline-delimited stdio.
 // Runs directly with Node.js 22.18+ (type stripping), so only erasable TypeScript syntax is used:
 // no enums, namespaces or constructor parameter properties.
-// stdout carries protocol messages only; log to stderr.
+// In stdio mode stdout carries protocol messages only; log to stderr.
 import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { pathToFileURL } from "node:url";
 import { createInterface } from "node:readline";
 
@@ -316,18 +319,19 @@ const TOOLS: Record<string, Tool> = {
 
 // ---------- protocol ----------
 
-const send = (message: Record<string, unknown>): void => {
-  process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
-};
-const fail = (id: Id, code: number, message: string): void => send({ id, error: { code, message } });
+type Reply = Record<string, unknown>;
+
+const reply = (message: Reply): Reply => ({ jsonrpc: "2.0", ...message });
+const fail = (id: Id, code: number, message: string): Reply => reply({ id, error: { code, message } });
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-function handle({ id, method, params = {} }: Request): void {
-  if (id === undefined) return; // notifications need no reply
+/** The response for one message, or undefined for notifications, which need no reply. */
+function handle({ id, method, params = {} }: Request): Reply | undefined {
+  if (id === undefined) return;
 
   if (method === "initialize") {
     const wanted = params.protocolVersion;
-    send({
+    return reply({
       id,
       result: {
         protocolVersion: wanted && PROTOCOLS.includes(wanted) ? wanted : PROTOCOLS[0],
@@ -335,33 +339,80 @@ function handle({ id, method, params = {} }: Request): void {
         serverInfo: { name: "cleancode", version: "2.2.0" },
       },
     });
-    return;
   }
-  if (method === "ping") return send({ id, result: {} });
+  if (method === "ping") return reply({ id, result: {} });
   if (method === "tools/list") {
     const tools = Object.entries(TOOLS).map(([name, { description, inputSchema }]) => ({ name, description, inputSchema }));
-    return send({ id, result: { tools } });
+    return reply({ id, result: { tools } });
   }
   if (method === "tools/call") {
     const name = params.name ?? "";
     if (!Object.hasOwn(TOOLS, name)) return fail(id, -32602, `Unknown tool: ${name}`);
     try {
       const value = TOOLS[name].run(params.arguments ?? {});
-      return send({ id, result: { content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }] } });
+      return reply({ id, result: { content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }] } });
     } catch (error) {
-      return send({ id, result: { content: [{ type: "text", text: errorText(error) }], isError: true } });
+      return reply({ id, result: { content: [{ type: "text", text: errorText(error) }], isError: true } });
     }
   }
   return fail(id, -32601, `Method not found: ${method}`);
 }
 
-createInterface({ input: process.stdin }).on("line", (line: string) => {
-  if (!line.trim()) return;
+/** Parse one JSON-RPC message and answer it. */
+function respond(text: string): Reply | undefined {
   let message: unknown;
   try {
-    message = JSON.parse(line);
+    message = JSON.parse(text);
   } catch {
     return fail(null, -32700, "Parse error");
   }
-  if (message && typeof message === "object") handle(message as Request);
-});
+  if (message && typeof message === "object") return handle(message as Request);
+}
+
+// ---------- transports ----------
+
+function serveStdio(): void {
+  createInterface({ input: process.stdin }).on("line", (line: string) => {
+    if (!line.trim()) return;
+    const response = respond(line);
+    if (response) process.stdout.write(JSON.stringify(response) + "\n");
+  });
+}
+
+const MAX_BODY = 1024 * 1024;
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+/** Streamable HTTP without sessions or server-sent events: each POST gets one JSON answer. */
+async function serveRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const end = (status: number, headers: Record<string, string> = {}): void => void res.writeHead(status, headers).end();
+
+  // Reject other hosts and web origins, so a web page cannot reach the server through DNS rebinding.
+  const { host = "", origin } = req.headers;
+  if (!LOCAL_HOST.test(host) || (origin !== undefined && !LOCAL_ORIGIN.test(origin))) return end(403);
+  if (req.url !== "/mcp") return end(404);
+  if (req.method !== "POST") return end(405, { Allow: "POST" });
+
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += (chunk as Buffer).length;
+    if (size > MAX_BODY) return end(413);
+    chunks.push(chunk as Buffer);
+  }
+  const response = respond(Buffer.concat(chunks).toString("utf8"));
+  if (!response) return end(202);
+  res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(response));
+}
+
+function serveHttp(port: number): void {
+  createServer((req, res) => {
+    serveRequest(req, res).catch((error: unknown) => {
+      console.error(errorText(error));
+      res.destroy();
+    });
+  }).listen(port, "127.0.0.1", () => console.error(`cleancode MCP server: http://127.0.0.1:${port}/mcp`));
+}
+
+if (process.argv.includes("--http")) serveHttp(Number(process.env.MCP_PORT) || 3333);
+else serveStdio();
