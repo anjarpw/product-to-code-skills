@@ -2,28 +2,37 @@
 
 import { useState, type FormEvent } from "react";
 import { useAsyncProcessWithPending } from "@/hooks/use-async-process-with-pending";
-import { sendCommand } from "./actions";
+import { sendCommandPrompt } from "./actions";
 import styles from "./page.module.css";
+import { composeClaudeCommandArgs, SettingValue } from "@/lib/claude-command-prompt";
 
 export default function TextForm() {
   const [message, setMessage] = useState("");
   const [isContinue, setIsContinue] = useState(false);
-  const [output, setOutput] = useState("");
+  const [agentResponse, setAgentResponse] = useState<any>(null);
 
 
   const [process, pending, cancel] = useAsyncProcessWithPending()
 
   
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    setOutput("")
+    setAgentResponse("")
     event.preventDefault(); // Stay on the page and keep the text.
     const res = await process(async() => {
-      const continueParam = isContinue ? "--continue" : ""
-      const command = `claude -p ${continueParam} "${message}"`
-      return sendCommand(command)
+      const setting: Record<string, SettingValue> = {
+        continue: isContinue,
+        'output-format': 'json',
+        //bare: true,
+      };
+
+      const args = composeClaudeCommandArgs(setting, message)
+      return sendCommandPrompt("claude", args)
     })
-    setOutput(res ?? "Cancelled.")
-    setIsContinue(res != undefined)
+    if(!!res){
+      setIsContinue(true)
+      const  data = JSON.parse(res)
+      setAgentResponse(data)
+    }
   }
 
   return (
@@ -44,8 +53,10 @@ export default function TextForm() {
       </form>
 
       <pre className={styles.output} aria-live="polite">
-        {output}
+        {agentResponse && JSON.stringify(agentResponse, null, 5)}
       </pre>
     </>
   );
 }
+
+
