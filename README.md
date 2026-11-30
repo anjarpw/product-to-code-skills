@@ -15,7 +15,8 @@ product-to-code-skills/
 │   │   ├── agents/       # read-only reviewers
 │   │   └── settings.json # denies reading .env and key files
 │   └── sample_outcomes/  # 3. what the skills produce, for a sample PRD
-└── mcp/                  # 4. standalone MCP server
+├── mcp/                  # 4. standalone MCP server
+└── ui_wizard/            # local web page: pick a project, install .claude, see step status, read .aicontext
 ```
 
 | Part | Where | What it is |
@@ -53,6 +54,10 @@ New here? Read the [sample outcomes](#3-sample-outcomes) first to see what the p
 Outputs go to `vibe_coding/.aicontext/`.
 
 ---
+
+## Local web page (work in progress)
+
+[`ui_wizard/`](ui-wizard/) is a dependency-free Node page (`cd ui-wizard && npm start`) that installs the `.claude` folder into a project, shows which steps are up to date by comparing the recorded hashes, and renders everything in `.aicontext/`. It does not run Claude yet.
 
 ## 1. Skills
 
@@ -191,6 +196,7 @@ Registration is in [`mcp/.mcp.json`](mcp/.mcp.json); from `vibe_coding/`, start 
 ```
 product-to-code-skills/
 ├── README.md
+├── ui_wizard/                                    # local web UI (milestone 1), see its README
 ├── mcp/                                          # 4. standalone MCP server
 │   ├── .mcp.json                                 # from vibe_coding/: claude --mcp-config ../mcp/.mcp.json
 │   └── cleancode/
