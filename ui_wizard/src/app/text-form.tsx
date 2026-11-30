@@ -1,40 +1,29 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { sendMessage } from "./actions";
+import { useAsyncProcessWithPending } from "@/hooks/use-async-process-with-pending";
+import { sendCommand } from "./actions";
 import styles from "./page.module.css";
 
-
-type ProcessWrapper = <TIn extends any[], TOut>(fn: (...input: TIn) => Promise<TOut>, ...input: TIn) => Promise<TOut | undefined>
-
-const  useAsyncProcessWithPending = (): [ProcessWrapper, boolean] => {
-  const [pending, setPending] = useState(false);
-
-  
-  const wrapper: ProcessWrapper = async <TIn extends any[], TOut>(fn: (...i: TIn) => Promise<TOut>, ...input: TIn) => {
-    setPending(true);
-    let out: TOut | undefined = undefined
-    try {
-        out = await fn(...input)
-    } finally {
-      setPending(false);
-    }
-    return out
-  }
-  return [wrapper, pending]
-}
-
 export default function TextForm() {
-  const [text, setText] = useState("");
+  const [message, setMessage] = useState("");
+  const [isContinue, setIsContinue] = useState(false);
   const [output, setOutput] = useState("");
 
-  const [process, pending] = useAsyncProcessWithPending()
+
+  const [process, pending, cancel] = useAsyncProcessWithPending()
 
   
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    setOutput("")
     event.preventDefault(); // Stay on the page and keep the text.
-    const res = await process(sendMessage, text)
-    setOutput(res ?? "")
+    const res = await process(async() => {
+      const continueParam = isContinue ? "--continue" : ""
+      const command = `claude -p ${continueParam} "${message}"`
+      return sendCommand(command)
+    })
+    setOutput(res ?? "Cancelled.")
+    setIsContinue(res != undefined)
   }
 
   return (
@@ -42,11 +31,15 @@ export default function TextForm() {
       <form onSubmit={handleSubmit} className={styles.form}>
         <label className={styles.field}>
           Text
-          <input type="text" value={text} onChange={(event) => setText(event.target.value)} required />
+          <input type="text" value={message} onChange={(event) => setMessage(event.target.value)} required />
         </label>
 
         <button type="submit" disabled={pending}>
           {pending ? "Submitting..." : "Submit"}
+        </button>
+
+        <button type="button" onClick={() => setIsContinue(false)} disabled={!pending}>
+          Reset
         </button>
       </form>
 
