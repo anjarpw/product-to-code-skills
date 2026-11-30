@@ -37,10 +37,10 @@ New here? Read the [sample outcomes](#3-sample-outcomes) first to see what the p
    cd mcp/cleancode
    npm start
    ```
-2. Start Claude Code in `vibe_coding/`, where the skills are, with the MCP config:
+2. Start Claude Code in `vibe_coding/`, where the skills and the MCP config are:
    ```bash
    cd vibe_coding
-   claude --mcp-config ../mcp/.mcp.json
+   claude
    ```
    Approve the `cleancode` server if asked, then run `/mcp` to check that it shows 11 tools. If you skip this step, steps 2 and 3 still run, but they tell you that options and scaffolds come from the model's own knowledge instead of the server.
 3. Put a PRD in `vibe_coding/`, for example `docs/prd.md`, and run the step commands in order:
@@ -188,7 +188,7 @@ The step 1-3 files are the same as the skills' own examples. Running the skills 
 | `getAvailableScaffoldTags`, `getAvailableScaffoldingOptionsForProject(stack)` | Tag vocabulary, and ranked scaffolds for a stack |
 | `getScaffoldStructure(key)` | A scaffold's supplementary folder tree, as YAML |
 
-Registration is in [`mcp/.mcp.json`](mcp/.mcp.json); from `vibe_coding/`, start Claude Code with `claude --mcp-config ../mcp/.mcp.json`, or copy that file into `vibe_coding/`. Start the server before Claude Code. Running it over stdio or in Docker, every tool's parameters, the data file formats, extending the presets and troubleshooting are in the [server README](mcp/cleancode/README.md).
+Registration is in [`vibe_coding/.mcp.json`](vibe_coding/.mcp.json), which Claude Code loads when started in `vibe_coding/`. Start the server before Claude Code. Running it over stdio or in Docker, every tool's parameters, the data file formats, extending the presets and troubleshooting are in the [server README](mcp/cleancode/README.md).
 
 ---
 
@@ -199,7 +199,6 @@ product-to-code-skills/
 ├── README.md
 ├── ui_wizard/                                    # local web UI (milestone 1), see its README
 ├── mcp/                                          # 4. standalone MCP server
-│   ├── .mcp.json                                 # from vibe_coding/: claude --mcp-config ../mcp/.mcp.json
 │   └── cleancode/
 │       ├── README.md                             # how to run, use and extend the server
 │       ├── server.ts                             # MCP server in TypeScript, no dependencies
