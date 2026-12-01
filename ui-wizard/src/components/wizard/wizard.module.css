@@ -1,0 +1,116 @@
+.wizard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field legend {
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.wizard input:not([type="radio"], [type="checkbox"]),
+.wizard textarea,
+.wizard button {
+  font: inherit;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #888;
+  border-radius: 6px;
+}
+
+.wizard button {
+  cursor: pointer;
+}
+
+.wizard button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.options {
+  list-style: none;
+}
+
+.options .options {
+  padding-left: 24px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.point {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.share input {
+  width: 96px;
+}
+
+.error {
+  color: #d33;
+}
+
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.number {
+  width: 112px;
+}
+
+.wizard .remove {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 2px 8px;
+}
+
+.share {
+  flex: 1;
+}
+
+.removeSlot {
+  width: 32px;
+}
+
+.option:has(input:disabled) {
+  opacity: 0.5;
+}

@@ -1,6 +1,6 @@
 // Shape of questions and their answers. The wizard UI and GENERAL_QUESTIONER share these.
 
-export type FieldType = 'choice' | 'scale' | 'text' | 'checklist' | 'proportion';
+export type FieldType = 'choice' | 'scale' | 'text' | 'checklist' | 'proportion' | 'number' | 'range';
 
 export interface WizardDefinition {
   goal: string;
@@ -19,7 +19,7 @@ export interface WizardDefinition {
 export interface Option {
   key: string;
   label: string;
-  /** Expandable choices under this option, keyed by option key. */
+  /** Choices under this option, keyed by option key. */
   children?: Record<string, Option>;
 }
 
@@ -35,7 +35,11 @@ export type Field = FieldBase &
     | { type: 'scale'; from: number; to: number; step: number; fromLabel?: string; toLabel?: string }
     | { type: 'text'; multiline?: boolean }
     | { type: 'checklist'; options: Record<string, Option>; allowAdd?: boolean }
-    | { type: 'proportion'; items: Record<string, Option>; allowAdd?: boolean; total?: number }
+    /** `isTotalFixed` (default true): the shares must add up to `total`. When false, any sum is fine. */
+    | { type: 'proportion'; items: Record<string, Option>; allowAdd?: boolean; total?: number; isTotalFixed?: boolean }
+    | { type: 'number'; min?: number; max?: number; step?: number; unit?: string }
+    /** The answer is an interval within `min` and `max`, such as a budget. */
+    | { type: 'range'; min?: number; max?: number; step?: number; unit?: string }
   );
 
 /** A question is one form: one or several fields. */
@@ -57,6 +61,8 @@ export type Answer = {key: string} & (
   | { type: 'text'; value: string }
   | { type: 'checklist'; values: string[]; added?: string[] }
   | { type: 'proportion'; shares: Record<string, number> }
+  | { type: 'number'; value: number }
+  | { type: 'range'; low: number; high: number }
 )
 
 /** A field together with the answer given to it, or `skipped` when an optional field was left empty. */
