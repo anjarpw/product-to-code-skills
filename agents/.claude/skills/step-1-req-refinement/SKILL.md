@@ -75,3 +75,5 @@ For a worked example, see [examples/prd.md](examples/prd.md) (the input) and [ex
 
 ## Format
 Before writing the output, read [output.types.ts](output.types.ts), and [general-questioner/question.types.ts](../general-questioner/question.types.ts) for the `Question` shape. The JSON must match the `ProductRequirementDesc` type exactly: every key present, no extra keys. Use [] or null when unknown. Enum values are the literal strings in the type, and IDs follow its patterns, such as `REQ-001`.
+
+Write the JSON itself with the Write tool. The file holds only the JSON, starting with `{` (a questions file starts with `[`): no code fences and no text around it. Never write a script or program that would build it, even for a large file; none can be run. Check the file by reading it back.

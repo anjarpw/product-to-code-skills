@@ -38,6 +38,7 @@ const HEADLESS_PROTOCOL = [
   "You run headless inside ui-wizard. Nobody can answer you, so never ask the user anything.",
   "Write only the single file the request names, inside .aicontext/. Never write S*B-* files; ui-wizard owns them.",
   "Do not edit anything outside .aicontext/. Do not commit.",
+  "Write the file's JSON itself with the Write tool: only the JSON, no code fences. Never write a script or program to build it; none can be run.",
   "If the files you need are missing or unreadable, write nothing and reply with the error JSON the request names.",
   "Finish with the one line of JSON that the request asks for, and nothing else.",
 ].join(" ");

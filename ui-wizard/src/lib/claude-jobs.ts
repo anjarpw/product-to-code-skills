@@ -21,8 +21,11 @@ type JobRequest = {
   rootDirectory: string;
   label: string;
   claude: ClaudeArgs;
-  /** True when the run produced what it was started for. The agent's own reply is only a claim. */
-  verify: () => Promise<boolean>;
+  /**
+   * True when the run produced what it was started for; otherwise false, or the reason as text.
+   * The agent's own reply is only a claim.
+   */
+  verify: () => Promise<boolean | string>;
   /** The program and its leading arguments. */
   command?: string[];
 };
@@ -63,8 +66,9 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
   child.on("close", async (code) => {
     if (jobs.get(key)?.state !== "running") return; // already reported by "error"
     try {
-      if (code === 0 && (await verify())) finish("done");
-      else finish("failed", failureReason(stdout, stderr));
+      const verified = code === 0 && (await verify());
+      if (verified === true) finish("done");
+      else finish("failed", verified || failureReason(stdout, stderr));
     } catch (error) {
       console.error(error);
       finish("failed", "Could not check the result.");

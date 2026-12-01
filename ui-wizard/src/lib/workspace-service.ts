@@ -96,6 +96,16 @@ function withInputs(claude: ClaudeArgs, step: Parameters<typeof runInputs>[0], s
   };
 }
 
+async function isJson(rootDirectory: string, name: string): Promise<boolean> {
+  const text = await readFile(/*turbopackIgnore: true*/ aicontext(rootDirectory, name), "utf8");
+  try {
+    JSON.parse(text.replace(/^\uFEFF/, ""));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function begin(request: Parameters<typeof startJob>[0]) {
   if (!startJob(request)) throw new WorkspaceError("Claude is already running in this workspace.");
 }
@@ -136,7 +146,11 @@ export async function runStep(rootDirectory: string, step: StepNumber): Promise<
     rootDirectory,
     label: `Step ${step}`,
     claude: withInputs(claude, step, snapshot),
-    verify: async () => (await readWorkspace(rootDirectory)).files.some((file) => expected.includes(file.name)),
+    verify: async () => {
+      const written = namesOf((await readWorkspace(rootDirectory)).files).find((name) => expected.includes(name));
+      if (!written) return false;
+      return (await isJson(rootDirectory, written)) || `${written} was written, but it is not valid JSON.`;
+    },
   });
 }
 
