@@ -16,7 +16,7 @@ product-to-code-skills/
 │   │   └── settings.json # denies reading .env and key files
 │   └── sample-outcomes/  # 3. what the skills produce, for a sample PRD
 ├── mcp/                  # 4. standalone MCP server
-└── ui_wizard/            # local web page: pick a project, install .claude, see step status, read .aicontext
+└── ui-wizard/            # local web page: pick a project, install .claude, see step status, read .aicontext
 ```
 
 | Part | Where | What it is |
@@ -58,7 +58,7 @@ Outputs go to `agents/.aicontext/`.
 
 ## Local web page (work in progress)
 
-[`ui_wizard/`](ui-wizard/) is a dependency-free Node page (`cd ui-wizard && npm start`) that installs the `.claude` folder into a project, shows which steps are up to date by comparing the recorded hashes, and renders everything in `.aicontext/`. It does not run Claude yet.
+[`ui-wizard/`](ui-wizard/) is a dependency-free Node page (`cd ui-wizard && npm start`) that installs the `.claude` folder into a project, shows which steps are up to date by comparing the recorded hashes, and renders everything in `.aicontext/`. It does not run Claude yet.
 
 ## 1. Skills
 
@@ -197,7 +197,7 @@ Registration is in [`agents/.mcp.json`](agents/.mcp.json), which Claude Code loa
 ```
 product-to-code-skills/
 ├── README.md
-├── ui_wizard/                                    # local web UI (milestone 1), see its README
+├── ui-wizard/                                    # local web UI (milestone 1), see its README
 ├── mcp/                                          # 4. standalone MCP server
 │   └── cleancode/
 │       ├── README.md                             # how to run, use and extend the server
