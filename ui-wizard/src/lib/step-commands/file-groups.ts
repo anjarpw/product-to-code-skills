@@ -32,6 +32,11 @@ export function fileGroups(status: WorkspaceStatus): FileGroup[] {
   // A step 1 run from a terminal reads its PRD elsewhere, so a finished step 1 also settles step 0.
   const isStep0Done = hasRequirement || steps[0].state === "done";
 
+  const stepDescription: Record<number, string> = {
+    1: "Product Requirement",
+    2: "Software Architecture",
+    3: "Technical Implementation"
+  }
   const groups: FileGroup[] = [
     {
       title: "Setup",
@@ -42,21 +47,21 @@ export function fileGroups(status: WorkspaceStatus): FileGroup[] {
       ],
     },
     {
-      title: "Step 0",
+      title: "Step 0: Ideation",
       state: state(isSetUp, isStep0Done),
       files: hasRequirement ? listed(requirement) : [{ name: REQUIREMENT_FILE, isMissing: true }],
     },
     ...steps.map(({ step, state: stepState }) => ({
-      title: `Step ${step}`,
+      title: `Step ${step}:\n${stepDescription[step]}`,
       state: state(isSetUp && isStep0Done && stepState !== "blocked", stepState === "done"),
       files: listed(files.filter((file) => parseStepFileName(file.name)?.step === step)),
     })),
     {
-      title: "Step 4",
+      title: "Step 4:\nsupporting documents",
       state: state(step4.isUnlocked, step4.deliverables.every((deliverable) => deliverable.state !== "missing")),
       files: listed(step4.files, "step-4-deliverables/"),
     },
-    { title: "Step 5", state: state(step5.isUnlocked, step5.isDone), files: listed(step5.files, "step-5-dev-plan/") },
+    { title: "Step 5:\nTask Planning", state: state(step5.isUnlocked, step5.isDone), files: listed(step5.files, "step-5-dev-plan/") },
   ];
 
   const others = namesOf(files).filter((name) => name !== REQUIREMENT_FILE && !parseStepFileName(name));

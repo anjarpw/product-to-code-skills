@@ -46,7 +46,8 @@ const HEADLESS_PROTOCOL = [
 const STEP_4_PROTOCOL = [
   "You run headless inside ui-wizard. Nobody can answer you, so never ask the user anything.",
   "Settle anything left open with the recommended default of the skill, and say which defaults you used.",
-  "Read from .aicontext/. Do not commit.",
+  "Read from .aicontext/. Write only under .aicontext/. Do not commit.",
+  "No program can be run: write every file with the Write tool, and never write a script to build one. Do the skill's checks by reading, and report the checks that need a program as not run.",
   "If the files you need are missing, write nothing and reply {\"error\":\"<reason>\"}.",
   "When done, finish with one line of JSON only: {\"done\":\"<file or folder>\"}.",
 ].join(" ");
@@ -287,7 +288,8 @@ export type Step4Choice = {
 
 /**
  * Step 4 has no questions loop: the user picks the deliverable (and its options) in ui-wizard, and one call makes it.
- * The step 4 skills decide where their files go, so this call may write outside .aicontext/ (Edit is not scoped).
+ * The step 4 skills write under .aicontext/step-4-deliverables/. The path rule also allows creating new files,
+ * which a bare "Edit" did not.
  */
 export function generateStep4Command(choice: Step4Choice, files: string[], options: CommandOptions = {}): ClaudeArgs {
   const needed: [StepNumber, string][] = [
@@ -309,7 +311,7 @@ export function generateStep4Command(choice: Step4Choice, files: string[], optio
 
   const args: Record<string, SettingValue> = {
     allowedTools: [
-      "Read", "Glob", "Grep", "Edit", "Bash(sha256sum *)",
+      "Read", "Glob", "Grep", "Edit(.aicontext/**)", "Bash(sha256sum *)",
       "Skill(step-4-deliverables-migrations)", "Skill(step-4-deliverables-api-contract)", "Skill(step-4-deliverables-prototype)",
       "Skill(step-4-deliverables-refined-prd)", "Skill(step-4-deliverables-trd)",
     ].join(","),
