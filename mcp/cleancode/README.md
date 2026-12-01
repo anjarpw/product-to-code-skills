@@ -238,7 +238,7 @@ Order matters: list the library you would recommend first. Step 3 still checks e
 | Field | Meaning |
 |---|---|
 | `aliases` | Search terms mapped to a tag, in lowercase |
-| `scaffolds[].key` | Unique name, recorded in `step-3-implementation-detail.json` |
+| `scaffolds[].key` | Unique name, recorded in `S3*C-tech-guideline-implementation.json` |
 | `scaffolds[].description` | Shown to the user when choosing; also searched |
 | `scaffolds[].tags` | Lowercase kebab-case terms the scaffold covers |
 

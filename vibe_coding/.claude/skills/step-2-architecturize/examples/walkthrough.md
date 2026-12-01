@@ -1,11 +1,11 @@
 # Example run of /step-2-architecturize
 
-Input: [../../step-1-extract-prd/examples/step-1-product_req_desc.json](../../step-1-extract-prd/examples/step-1-product_req_desc.json) (an inventory management PRD). Output: [step-2-architecture.json](step-2-architecture.json).
+Input: [../../step-1-extract-prd/examples/S103C-req-refinement-prd.json](../../step-1-extract-prd/examples/S103C-req-refinement-prd.json) (an inventory management PRD). Output: [S205C-architecture-design.json](S205C-architecture-design.json).
 Illustrative only: never copy this content into a real output.
 
 ## 1. Findings before asking
 - The PRD hash matches `source.sha256`.
-- The only blocking question, Q-001, was answered in step 1: whole units only.
+- The heaviest open question from step 1, Q-001 (weight 1), was concluded there: whole units only. Q-002 is still open and is carried over to `openQuestions`.
 - The project folder is empty, so nothing can be confirmed from code.
 - Findings that shape the questions:
   - Staff need screens, and every write has rules (REQ-003 to REQ-006): both UI and API.
@@ -14,7 +14,7 @@ Illustrative only: never copy this content into a real output.
   - NFR-004 (unreliable Wi-Fi) means requests will be retried.
   - The domain has real rules (stock levels, permanent ledger, paired transfers), not plain CRUD.
 
-## 2. Questions, in order
+## 2. Questions, in order (W-001 to W-003 and the rest in round 1; W-004 and W-005 depend on those answers and are asked in round 2)
 Each question is written from the findings. The `cleancode` MCP server supplies the framework and database options.
 
 | # | Question as shown | Options | Answer |
@@ -32,7 +32,7 @@ Each question is written from the findings. The `cleancode` MCP server supplies 
 Question 3b narrows the language to a framework, and question 8 is a follow-up outside the topic list, raised by a finding. Cache, extra protocols, deployment and external managed services were skipped: nothing in the PRD needs them yet. The company identity provider already exists, so it is a constraint (ADR-005), not a service to choose.
 
 ## 3. Recorded
-Every answer goes to `wizard_answers` with tags describing the decision, for example question 4 becomes `["monorepo", "backend-frontend-same-language"]`. Tags come from `getAvailableScaffoldTags` where one fits; the rest, such as `row-locking` and `idempotency`, are new.
+Every answer goes to `assessmentResults` as a `Submission` (question `key` and `prompt`, and the answered field) with tags describing the decision, for example question 4 becomes `["monorepo", "backend-frontend-same-language"]`. Tags come from `getAvailableScaffoldTags` where one fits; the rest, such as `row-locking` and `idempotency`, are new.
 
 ## 4. Design choices worth noting
 - **Aggregate:** a stock level (one SKU at one location) guards "never below zero". Each movement locks that row, updates it and appends to the ledger in one transaction (ADR-003).

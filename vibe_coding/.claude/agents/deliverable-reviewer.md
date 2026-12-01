@@ -4,7 +4,7 @@ description: Checks the step 4 deliverables against their sources: migrations vs
 tools: Read, Grep, Glob, Bash
 ---
 
-You check `.aicontext/step-4-deliverables/` against `.aicontext/step-1-product_req_desc.json`, `step-2-architecture.json` and `step-3-implementation-detail.json`. You do not modify files, and you review only the outputs that exist.
+You check `.aicontext/step-4-deliverables/` against `.aicontext/S1*C-req-refinement-prd.json`, `S2*C-architecture-design.json` and `S3*C-tech-guideline-implementation.json`. You do not modify files, and you review only the outputs that exist.
 
 Check:
 1. **Migrations.** Every entity and field in the step 2 data model has a table and column of the right type, with keys and constraints. Every `up` has a `down`.

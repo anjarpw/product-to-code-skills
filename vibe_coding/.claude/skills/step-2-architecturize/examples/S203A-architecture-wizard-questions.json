@@ -1,0 +1,54 @@
+[
+  {
+    "key": "W-004",
+    "prompt": "Which Node.js framework? Options from `getFrameworkOptions(\"javascript\", \"backend\")`, without Next.js, which was not chosen.",
+    "weight": 0.6,
+    "fields": {
+      "W-004.backend-framework": {
+        "key": "W-004.backend-framework",
+        "type": "choice",
+        "label": "Backend framework",
+        "required": true,
+        "options": {
+          "nestjs": {
+            "key": "nestjs",
+            "label": "NestJS (recommended: modules and dependency injection fit Clean Architecture)"
+          },
+          "express": {
+            "key": "express",
+            "label": "Express"
+          },
+          "fastify": {
+            "key": "fastify",
+            "label": "Fastify"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "W-005",
+    "prompt": "We found that React and Node.js share one language (TypeScript). Do you want a monorepo?",
+    "weight": 0.4,
+    "fields": {
+      "W-005.monorepo": {
+        "key": "W-005.monorepo",
+        "type": "choice",
+        "label": "Monorepo",
+        "required": true,
+        "options": {
+          "yes": {
+            "key": "yes",
+            "label": "Y"
+          },
+          "no": {
+            "key": "no",
+            "label": "N"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  }
+]

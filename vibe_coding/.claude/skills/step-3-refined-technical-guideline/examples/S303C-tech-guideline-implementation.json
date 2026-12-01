@@ -1,6 +1,161 @@
 {
   "schema_version": "1.0",
-  "input": {"path": ".aicontext/step-2-architecture.json", "sha256": "9d276c350de4c5b4339e7326cfeffe1fa4d60a1f55702f0c899482be88246dec"},
+  "input": {"path": ".aicontext/S205C-architecture-design.json", "sha256": "9d276c350de4c5b4339e7326cfeffe1fa4d60a1f55702f0c899482be88246dec"},
+  "assessmentResults": [
+    {
+      "key": "T-001",
+      "round": 1,
+      "prompt": "ADR-003 locks stock rows during each movement. Which ORM? Sequelize is the fifth option.",
+      "answers": {
+        "T-001.orm": {
+          "key": "T-001.orm",
+          "type": "choice",
+          "label": "ORM",
+          "required": true,
+          "options": {
+            "drizzle": {
+              "key": "drizzle",
+              "label": "Drizzle (recommended: row locks in the typed query builder, SQL-like)"
+            },
+            "typeorm": {
+              "key": "typeorm",
+              "label": "TypeORM"
+            },
+            "prisma": {
+              "key": "prisma",
+              "label": "Prisma (raw SQL for locks)"
+            },
+            "mikro-orm": {
+              "key": "mikro-orm",
+              "label": "MikroORM"
+            }
+          },
+          "allowOther": true,
+          "value": "drizzle"
+        }
+      },
+      "weight": 0.8,
+      "status": "CONCLUDED"
+    },
+    {
+      "key": "T-002",
+      "round": 1,
+      "prompt": "`Monorepo-ReactVite-NestJS-CleanArchitecture` has the same apps and layers as this design. It doesn't cover the database, locking, single sign-on or idempotency, which I'll add. Use it?",
+      "answers": {
+        "T-002.scaffold": {
+          "key": "T-002.scaffold",
+          "type": "choice",
+          "label": "Scaffold",
+          "required": true,
+          "options": {
+            "monorepo-reactvite-nestjs-cleanarchitecture": {
+              "key": "monorepo-reactvite-nestjs-cleanarchitecture",
+              "label": "Monorepo-ReactVite-NestJS-CleanArchitecture (recommended)"
+            },
+            "monorepo-nextjs-threelayer": {
+              "key": "monorepo-nextjs-threelayer",
+              "label": "MonorepoNextJS-threeLayer"
+            },
+            "none": {
+              "key": "none",
+              "label": "None, derive from S205C-architecture-design.json"
+            }
+          },
+          "allowOther": true,
+          "value": "monorepo-reactvite-nestjs-cleanarchitecture"
+        }
+      },
+      "weight": 1,
+      "status": "CONCLUDED"
+    },
+    {
+      "key": "T-003",
+      "round": 1,
+      "prompt": "Sources disagree on the latest version of `openid-client`. Pin the one found, or confirm it before installing?",
+      "answers": {
+        "T-003.pin": {
+          "key": "T-003.pin",
+          "type": "choice",
+          "label": "openid-client version",
+          "required": true,
+          "options": {
+            "pin": {
+              "key": "pin",
+              "label": "Pin the version I found"
+            },
+            "confirm": {
+              "key": "confirm",
+              "label": "Confirm it before installing"
+            }
+          },
+          "allowOther": true,
+          "value": "confirm"
+        }
+      },
+      "weight": 0.4,
+      "status": "NEED_ELABORATION"
+    }
+  ],
+  "openQuestions": [
+    {
+      "key": "T-004",
+      "round": 1,
+      "prompt": "Which CI service will run the dependency-cruiser check?",
+      "answers": {
+        "T-004.service": {
+          "key": "T-004.service",
+          "type": "choice",
+          "label": "CI service",
+          "required": true,
+          "options": {
+            "github-actions": {
+              "key": "github-actions",
+              "label": "GitHub Actions"
+            },
+            "gitlab-ci": {
+              "key": "gitlab-ci",
+              "label": "GitLab CI"
+            },
+            "other-ci": {
+              "key": "other-ci",
+              "label": "Another service"
+            }
+          },
+          "allowOther": true,
+          "skipped": true
+        }
+      },
+      "weight": 0.4,
+      "status": "UNANSWERED"
+    },
+    {
+      "key": "T-003",
+      "round": 1,
+      "prompt": "Sources disagree on the latest version of `openid-client`. Pin the one found, or confirm it before installing?",
+      "answers": {
+        "T-003.pin": {
+          "key": "T-003.pin",
+          "type": "choice",
+          "label": "openid-client version",
+          "required": true,
+          "options": {
+            "pin": {
+              "key": "pin",
+              "label": "Pin the version I found"
+            },
+            "confirm": {
+              "key": "confirm",
+              "label": "Confirm it before installing"
+            }
+          },
+          "allowOther": true,
+          "value": "confirm"
+        }
+      },
+      "weight": 0.4,
+      "status": "NEED_ELABORATION"
+    }
+  ],
   "scaffold": {"key": "Monorepo-ReactVite-NestJS-CleanArchitecture", "missing": ["postgresql", "relational", "row-locking", "oidc", "sso", "idempotency", "drizzle"]},
   "apps": [
     {"app": "frontend", "language": "TypeScript", "runtime_version": "Node.js 22.12 or later (build tooling)", "package_manager": "npm workspaces"},

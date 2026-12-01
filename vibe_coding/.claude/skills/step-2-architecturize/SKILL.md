@@ -1,20 +1,26 @@
 ---
 name: step-2-architecturize
-description: "Step 2: ask stack questions and turn .aicontext/step-1-product_req_desc.json into a Clean Architecture design in .aicontext/step-2-architecture.json."
+description: "Step 2: turn .aicontext/S1*C-req-refinement-prd.json into a Clean Architecture design in .aicontext/S2*C-architecture-design.json. Runs as a loop: stack questions (A), answers (B), and when nothing more is needed, the design (C)."
 allowed-tools: mcp__cleancode__getFrontEndStackOptions mcp__cleancode__getBackendStackOptions mcp__cleancode__getFrameworkOptions mcp__cleancode__getStorageOptions mcp__cleancode__getAvailableScaffoldTags mcp__cleancode__getServiceOptions
 ---
 
 # Architecturize
 
-Input: `.aicontext/step-1-product_req_desc.json`, shaped as in [../step-1-extract-prd/output.types.ts](../step-1-extract-prd/output.types.ts). If missing, stop and tell the user to run `/step-1-extract-prd`.
-Output: `.aicontext/step-2-architecture.json`.
+Input: `.aicontext/S1*C-req-refinement-prd.json`, shaped as in [../step-1-extract-prd/output.types.ts](../step-1-extract-prd/output.types.ts). If missing, stop and tell the user to run `/step-1-extract-prd`.
+Output: `.aicontext/S2<nn>C-architecture-design.json`, where `<nn>` is the next counter after the last file.
+Questions: `.aicontext/S2<nn>A-architecture-wizard-questions.json`, a JSON array of `Question` (see [question types](../general-questioner/question.types.ts)).
+
+## Loop
+This step runs as a loop, as described in "Used by steps 1 to 3" in [general-questioner](../general-questioner/SKILL.md). Read that section first.
+- **Phase A, ask** (no files yet, or the latest file is a B file): the first time, do "Before asking". Later, read the answers first and ask only follow-ups and the topics they opened. Write the questions and stop, or, when nothing more needs asking, go on to Phase C in the same run.
+- **Phase C, complete** (nothing more to ask): design and write the output.
 
 ## Scope boundary
 Decide here what is expensive to reverse: system shape, languages, frameworks, databases, protocols, cache, auth approach, data model, API contract, deployment target. Libraries that can be swapped behind an interface (ORM, state management, dates, validation) belong to `/step-3-refined-technical-guideline`.
 
-## Before asking
+## Before asking (Phase A)
 - Compare the PRD file hash with `source.sha256`. If it differs, warn and suggest re-running step 1.
-- Resolve blocking `open_questions` with the user and record the answers in `decisions`.
+- Take the `openQuestions` of step 1. The ones that affect the architecture become questions here, with the same `key`, heaviest first. Carry the rest over to `openQuestions` here.
 - Inspect the existing codebase. Do not ask what the code already answers; confirm it instead.
 
 ## Option source
@@ -30,7 +36,9 @@ Full-stack frameworks such as Next.js, Laravel or Rails appear for both sides; w
 ## Wizard
 The topics below must be covered, but the questions are not fixed text. Write each question from what you found in the PRD, the answers so far and the existing code: say what you noticed and why it matters, then ask. For example, after the user picks React and Node.js: "We found that React and Node.js share one language (TypeScript). Do you want a monorepo?"
 
-Ask follow-up questions that the findings raise, even outside the topic list, and skip topics that do not apply. Use AskUserQuestion: 1-4 questions per call, 2-4 options each; the user can always type another answer. With more than 4 choices, show the 4 that fit best and name the rest in the question text. Mark one option recommended and give the reason, citing REQ or NFR IDs.
+Write the questions as `Question` objects, as the `general-questioner` skill describes ([question types](../general-questioner/question.types.ts)): a `key` such as `W-001`, a `prompt`, a `weight` and `fields`. Most are one `choice` field with 2-4 options and `allowOther` set, so the user can always type another answer; use `scale`, `checklist` or `proportion` where they fit better. With more than 4 choices, show the 4 that fit best and name the rest in the prompt. Mark one option recommended by ending its label with " (recommended: the reason)", citing REQ or NFR IDs. Skip topics that do not apply.
+
+A topic that depends on an earlier answer (a framework after its language, "does it also serve the backend?" after a full-stack framework, cache details after "Redis") cannot be written yet. In Phase A ask only the first question of such a chain. On a later call to Phase A, when the answers open a dependent topic or raise a follow-up, write those questions to `.aicontext/S2<nn+1>A-architecture-wizard-questions.json`, and stop; ui-wizard shows the form and calls you again.
 
 Topics:
 1. Scope: full stack, frontend only or backend only
@@ -45,13 +53,14 @@ Topics:
 10. Repository layout: single app, monorepo or separate repositories; ask it from what the stack implies, such as a shared language or one full-stack framework
 11. External managed services: ask only where a finding points to one, for example editors managing content (a CMS), a small team that wants the database and auth hosted (a backend platform), or payments and email. For a backend platform, also ask how the app reaches it: behind your own API, or directly from the client
 
-## Recording answers
-Add every answered question to `wizard_answers`, in the order asked, including answers the user typed:
-- `literalQuestion`: the question exactly as shown to the user.
-- `answer`: the chosen option or the typed text, as given.
+## Recording answers (Phase C)
+Put every Submission of every round in `assessmentResults`, ordered by round and then as asked, each keeping its `round`, including answers the user typed. Each entry is a `Submission` (see `general-questioner/question.types.ts`), plus `tag`:
+- `key`, `prompt`, `weight`: the question exactly as shown to the user.
+- `status`: `CONCLUDED` when the answer settles the decision; `NEED_ELABORATION` when it is vague or conflicting but not urgent.
+- `answers`: its fields, each with the chosen option key in `value` (or `other` with the typed text), or `values`, `shares` for other field types.
 - `tag`: 1-4 lowercase kebab-case tags describing the decision that resulted, not the question. A "No" to a monorepo question gets `separate-repositories`, not `monorepo`. Add tags for facts the question established, such as `backend-frontend-same-language`. If the `cleancode` server is available, prefer the words from `getAvailableScaffoldTags`, and add a new tag only when none fits.
 
-Step 3 uses these tags to search for a scaffold, so every decision that affects the folder layout needs a tag.
+`openQuestions` holds every Submission that is not `CONCLUDED`, every question in an A file that has no Submission (`UNANSWERED`, its fields kept, marked `skipped: true`, with the `round` of the form it was meant for), and the unsettled questions of step 1 you did not ask. Step 3 uses these tags to search for a scaffold, so every decision that affects the folder layout needs a tag.
 
 ## References
 These are shared knowledge docs in `.claude/doc/`, next to the skills. Read only the sections listed, when the step reaches them. If a file is missing, for example after copying the skills elsewhere, continue without it.
@@ -82,11 +91,11 @@ These are shared knowledge docs in `.claude/doc/`, next to the skills. Read only
   - The integration style of a backend platform is its own ADR. "behind-own-api" keeps business rules in the application layer. "client-direct" moves authorization into the service's access rules: record them in `access_policies` on each affected table and list the rules that now live in the database.
   - A service that fills a stack slot is named in that slot too, for example `databases: ["PostgreSQL (Supabase)"]`.
 
-## Finish
-Show a short decision summary and wait for approval before writing. If the file exists, show what changes first. Record the input file hash in `input.sha256`. Then verify: the JSON parses; every must requirement appears in a use case; every ID exists; every endpoint states its auth rule and security scheme; every DTO named anywhere exists; every path parameter matches the path; every service has an ADR; every content type belongs to a CMS service; every table used by a "client-direct" service has access policies. Suggest `/step-3-refined-technical-guideline`.
+## Finish (Phase C)
+Show a short decision summary. If the file exists, show what changes first; in a terminal wait for approval before writing, and in ui-wizard the user reviews the written file. Record the input file hash in `input.sha256`. Then verify: the JSON parses; every must requirement appears in a use case; every ID exists; every endpoint states its auth rule and security scheme; every DTO named anywhere exists; every path parameter matches the path; every service has an ADR; every content type belongs to a CMS service; every table used by a "client-direct" service has access policies. Suggest `/step-3-refined-technical-guideline`.
 
 ## Example
-For a worked example, see [examples/walkthrough.md](examples/walkthrough.md) (findings, the questions in order, what was recorded) and [examples/step-2-architecture.json](examples/step-2-architecture.json) (the output). The example is illustrative: never copy its content into a real output.
+For a worked example, see [examples/walkthrough.md](examples/walkthrough.md) (findings, the questions in order, what was recorded) and [examples/S205C-architecture-design.json](examples/S205C-architecture-design.json) (the output). [examples/S201A-architecture-wizard-questions.json](examples/S201A-architecture-wizard-questions.json) shows the first questions (A), [examples/S202B-architecture-wizard-submissions.json](examples/S202B-architecture-wizard-submissions.json) the answers (B), and [examples/S203A-architecture-wizard-questions.json](examples/S203A-architecture-wizard-questions.json) the follow-ups the answers opened (A again; its answers are in S204B). The example is illustrative: never copy its content into a real output.
 
 ## Format
 Before writing the output, read [output.types.ts](output.types.ts). The JSON must match the `Architecture` type exactly: every key present, no extra keys. Use [] or null for what does not apply. Enum values are the literal strings in the type, and IDs follow its patterns, such as `REQ-001`.

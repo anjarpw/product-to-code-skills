@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Run the pipeline on the PRD at: $ARGUMENTS
 
-Run these skills one at a time, in order, with the Skill tool. Each step asks its own questions, so wait for the user between them.
+Run these skills one at a time, in order, with the Skill tool. Steps 1 to 3 run as a loop: the step writes questions to a file such as `.aicontext/S101A-req-refinement-wizard-questions.json`; show them to the user, take the replies as Submissions (a B file, see the general-questioner skill), then run the step again. It either writes more questions (another A file) or finishes with the C file. Repeat until the C file exists. Wait for the user between phases and steps.
 
 1. `step-1-extract-prd` with the PRD path.
 2. `step-2-architecturize`

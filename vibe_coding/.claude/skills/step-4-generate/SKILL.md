@@ -17,15 +17,15 @@ All inputs are in `.aicontext/`.
 
 | Deliverable | Skill | Needs |
 |---|---|---|
-| Migration scripts | `step-4-generate-migrations` | step-1-product_req_desc.json, step-2-architecture.json |
-| API contract | `step-4-generate-api-contract` | step-1-product_req_desc.json, step-2-architecture.json |
-| Prototype | `step-4-generate-prototype` | step-1-product_req_desc.json, step-2-architecture.json |
-| Refined PRD | `step-4-generate-refined-prd` | step-1-product_req_desc.json |
+| Migration scripts | `step-4-generate-migrations` | S1*C-req-refinement-prd.json, S2*C-architecture-design.json |
+| API contract | `step-4-generate-api-contract` | S1*C-req-refinement-prd.json, S2*C-architecture-design.json |
+| Prototype | `step-4-generate-prototype` | S1*C-req-refinement-prd.json, S2*C-architecture-design.json |
+| Refined PRD | `step-4-generate-refined-prd` | S1*C-req-refinement-prd.json |
 | Technical requirement document | `step-4-generate-trd` | all three files |
 
 - A deliverable whose inputs are missing cannot be generated: say which command creates them.
-- Check the hash chain: `step-2-architecture.json` `input.sha256` must match `step-1-product_req_desc.json`, and `step-3-implementation-detail.json` `input.sha256` must match `step-2-architecture.json`. If not, warn that the outputs would be built on stale inputs and ask whether to continue.
-- Migrations need a SQL database in `step-2-architecture.json` `stack.databases`. With none, say migrations do not apply and drop them.
+- Check the hash chain: `S2*C-architecture-design.json` `input.sha256` must match `S1*C-req-refinement-prd.json`, and `S3*C-tech-guideline-implementation.json` `input.sha256` must match `S2*C-architecture-design.json`. If not, warn that the outputs would be built on stale inputs and ask whether to continue.
+- Migrations need a SQL database in `S2*C-architecture-design.json` `stack.databases`. With none, say migrations do not apply and drop them.
 - An API contract needs a non-empty `api`. A prototype needs at least one use case.
 
 ## 2. Choose

@@ -1,5 +1,7 @@
-// Shape of .aicontext/step-1-product_req_desc.json, written by /step-1-extract-prd.
+// Shape of .aicontext/S1*C-req-refinement-prd.json, written by /step-1-extract-prd.
 // Every key is required. Use [] or null when something is unknown. No extra keys.
+
+import type { Submissions } from "../general-questioner/question.types";
 
 export type ActorId = `ACT-${string}`;
 export type EntityId = `ENT-${string}`;
@@ -7,7 +9,6 @@ export type RequirementId = `REQ-${string}`;
 export type AcceptanceCriterionId = `AC-${string}`;
 export type NonFunctionalId = `NFR-${string}`;
 export type DoneId = `DOD-${string}`;
-export type QuestionId = `Q-${string}`;
 
 export interface ProductRequirementDesc {
   schema_version: "1.0";
@@ -33,8 +34,14 @@ export interface ProductRequirementDesc {
   definition_of_done: DoneCriterion[];
   /** Guesses made where the PRD is silent. */
   assumptions: string[];
-  /** Gaps and contradictions in the PRD. */
-  open_questions: OpenQuestion[];
+  /** Every question asked of the user while writing this file, ordered by round and then as asked. */
+  assessmentResults: Submissions;
+  /**
+   * Gaps and contradictions in the PRD that are not settled: every submission whose status is not "CONCLUDED".
+   * Some were asked in `assessmentResults` and need elaboration; the rest were never asked, so their fields carry `skipped: true`.
+   * A question that is in both has the same key, weight and status in both.
+   */
+  openQuestions: Submissions;
 }
 
 export interface Actor {
@@ -104,12 +111,4 @@ export interface DoneCriterion {
   id: DoneId;
   statement: string;
   verified_by: AcceptanceCriterionId[];
-}
-
-export interface OpenQuestion {
-  id: QuestionId;
-  question: string;
-  /** True when the answer would change the entity model or scope. */
-  blocking: boolean;
-  answer: string | null;
 }

@@ -6,7 +6,7 @@ argument-hint: "[scope: must | must-should | all] [no-csv]"
 
 # Build the development plan
 
-Input: `.aicontext/step-1-product_req_desc.json`, `.aicontext/step-2-architecture.json` and `.aicontext/step-3-implementation-detail.json` (all required), and `.aicontext/step-4-deliverables/` if present. Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-1-extract-prd/`, `../step-2-architecturize/` and `../step-3-refined-technical-guideline/`.
+Input: `.aicontext/S1*C-req-refinement-prd.json`, `.aicontext/S2*C-architecture-design.json` and `.aicontext/S3*C-tech-guideline-implementation.json` (all required), and `.aicontext/step-4-deliverables/` if present. Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-1-extract-prd/`, `../step-2-architecturize/` and `../step-3-refined-technical-guideline/`.
 Output: the folder `.aicontext/step-5-dev-plan/`:
 ```
 .aicontext/step-5-dev-plan/
@@ -59,7 +59,7 @@ Every sub-task:
 - Has a `Refs` line: the path up the hierarchy first (`EPIC-1 › STORY-5 › TASK-5.1`), then every design ID it implements or checks (`AC-`, `ENT-`, `API-`, `ADR-`, `CONV-`, `NFR-`, `DOD-`, table names, DTO names).
 - Has a `Where` line with the files or folders it touches, taken from `folder_structure` in step 3, a `Done when` line with a check someone else can run, and a `Commit` line with the commit message: `SUB-<n>.<m>.<k>: <short imperative summary>`.
 - Points to a step 4 file when one exists: the migration, the OpenAPI operation, the prototype page.
-- Says `Blocked by OI-<n>` when it waits on an open issue. Open issues are blocking open questions from step 1, unverified libraries from step 3, and gaps you find while planning, such as a screen that needs an endpoint the design does not have. Number them `OI-1`, `OI-2`, and so on.
+- Says `Blocked by OI-<n>` when it waits on an open issue. Open issues are the `openQuestions` of steps 1 to 3 with weight 0.8 or more, unverified libraries from step 3, and gaps you find while planning, such as a screen that needs an endpoint the design does not have. Number them `OI-1`, `OI-2`, and so on.
 
 ### Setup story
 Build the skeleton before any feature, from the inside out (2.1, 2.9). Each task below is one main idea; drop a task that does not apply:

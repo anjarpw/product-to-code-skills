@@ -1,0 +1,61 @@
+[
+  {
+    "key": "W-004",
+    "round": 2,
+    "prompt": "Which Node.js framework? Options from `getFrameworkOptions(\"javascript\", \"backend\")`, without Next.js, which was not chosen.",
+    "answers": {
+      "W-004.backend-framework": {
+        "key": "W-004.backend-framework",
+        "type": "choice",
+        "label": "Backend framework",
+        "required": true,
+        "options": {
+          "nestjs": {
+            "key": "nestjs",
+            "label": "NestJS (recommended: modules and dependency injection fit Clean Architecture)"
+          },
+          "express": {
+            "key": "express",
+            "label": "Express"
+          },
+          "fastify": {
+            "key": "fastify",
+            "label": "Fastify"
+          }
+        },
+        "allowOther": true,
+        "value": "nestjs"
+      }
+    },
+    "weight": 0.6,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "W-005",
+    "round": 2,
+    "prompt": "We found that React and Node.js share one language (TypeScript). Do you want a monorepo?",
+    "answers": {
+      "W-005.monorepo": {
+        "key": "W-005.monorepo",
+        "type": "choice",
+        "label": "Monorepo",
+        "required": true,
+        "options": {
+          "yes": {
+            "key": "yes",
+            "label": "Y"
+          },
+          "no": {
+            "key": "no",
+            "label": "N"
+          }
+        },
+        "allowOther": true,
+        "value": "yes",
+        "other": "Yes for now, but maybe split the API out later"
+      }
+    },
+    "weight": 0.4,
+    "status": "NEED_ELABORATION"
+  }
+]

@@ -1,0 +1,258 @@
+[
+  {
+    "key": "W-001",
+    "prompt": "Staff need screens, and every movement has rules to enforce on the server (REQ-003 to REQ-006). Is this full stack?",
+    "weight": 1,
+    "fields": {
+      "W-001.scope": {
+        "key": "W-001.scope",
+        "type": "choice",
+        "label": "Scope",
+        "required": true,
+        "options": {
+          "fullstack": {
+            "key": "fullstack",
+            "label": "Full stack (recommended)"
+          },
+          "frontend": {
+            "key": "frontend",
+            "label": "Frontend only"
+          },
+          "backend": {
+            "key": "backend",
+            "label": "Backend only"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "W-002",
+    "prompt": "The screens are internal forms and tables with no search-engine needs. Which frontend? Options from `getFrontEndStackOptions`.",
+    "weight": 0.8,
+    "fields": {
+      "W-002.frontend": {
+        "key": "W-002.frontend",
+        "type": "choice",
+        "label": "Frontend",
+        "required": true,
+        "options": {
+          "react": {
+            "key": "react",
+            "label": "React (recommended: built with Vite, no server rendering needed)"
+          },
+          "nextjs": {
+            "key": "nextjs",
+            "label": "Next.js"
+          },
+          "vue": {
+            "key": "vue",
+            "label": "Vue"
+          },
+          "angular": {
+            "key": "angular",
+            "label": "Angular"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "W-003",
+    "prompt": "Stock movements need transactions and row locks (NFR-001). Which backend language? Options from `getBackendStackOptions`.",
+    "weight": 1,
+    "fields": {
+      "W-003.backend-language": {
+        "key": "W-003.backend-language",
+        "type": "choice",
+        "label": "Backend language",
+        "required": true,
+        "options": {
+          "nodejs": {
+            "key": "nodejs",
+            "label": "NodeJS (recommended: same language as the frontend)"
+          },
+          "golang": {
+            "key": "golang",
+            "label": "Golang"
+          },
+          "csharp": {
+            "key": "csharp",
+            "label": "C#"
+          },
+          "php": {
+            "key": "php",
+            "label": "PHP"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "W-006",
+    "prompt": "Stock must never go below zero when two people issue at once (NFR-001), which needs transactions and row locks. Which database? Options from `getStorageOptions`.",
+    "weight": 1,
+    "fields": {
+      "W-006.database": {
+        "key": "W-006.database",
+        "type": "choice",
+        "label": "Database",
+        "required": true,
+        "options": {
+          "postgresql": {
+            "key": "postgresql",
+            "label": "PostgreSQL (recommended)"
+          },
+          "mysql": {
+            "key": "mysql",
+            "label": "MySQL"
+          },
+          "mongodb": {
+            "key": "mongodb",
+            "label": "MongoDB"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "W-007",
+    "prompt": "The PRD requires the company's existing single sign-on. Integrate with it through OpenID Connect?",
+    "weight": 0.8,
+    "fields": {
+      "W-007.sso": {
+        "key": "W-007.sso",
+        "type": "choice",
+        "label": "Single sign-on",
+        "required": true,
+        "options": {
+          "oidc": {
+            "key": "oidc",
+            "label": "Yes, OpenID Connect (recommended)"
+          },
+          "saml": {
+            "key": "saml",
+            "label": "SAML"
+          },
+          "separate": {
+            "key": "separate",
+            "label": "Separate accounts"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "W-008",
+    "prompt": "Stock levels, a permanent ledger and paired transfers are real domain rules, more than CRUD. Which structure?",
+    "weight": 0.8,
+    "fields": {
+      "W-008.structure": {
+        "key": "W-008.structure",
+        "type": "choice",
+        "label": "Code structure",
+        "required": true,
+        "options": {
+          "clean": {
+            "key": "clean",
+            "label": "Clean Architecture with a domain layer (recommended)"
+          },
+          "layered": {
+            "key": "layered",
+            "label": "Three layers"
+          },
+          "hexagonal": {
+            "key": "hexagonal",
+            "label": "Hexagonal"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "W-009",
+    "prompt": "Handhelds on weak Wi-Fi will retry requests (NFR-004), which could record a movement twice. Make movement requests idempotent?",
+    "weight": 0.8,
+    "fields": {
+      "W-009.idempotency": {
+        "key": "W-009.idempotency",
+        "type": "choice",
+        "label": "Idempotent requests",
+        "required": true,
+        "options": {
+          "yes": {
+            "key": "yes",
+            "label": "Yes (recommended)"
+          },
+          "no": {
+            "key": "no",
+            "label": "No"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "Q-002",
+    "prompt": "Will bin or shelf locations inside a warehouse be needed later?",
+    "weight": 0.4,
+    "fields": {
+      "Q-002.bins": {
+        "key": "Q-002.bins",
+        "type": "choice",
+        "label": "Bin or shelf locations",
+        "required": true,
+        "options": {
+          "no": {
+            "key": "no",
+            "label": "No, whole warehouses are enough"
+          },
+          "later": {
+            "key": "later",
+            "label": "Yes, later"
+          },
+          "now": {
+            "key": "now",
+            "label": "Yes, from the start"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "W-010",
+    "prompt": "Where will the app be deployed?",
+    "weight": 0.4,
+    "fields": {
+      "W-010.target": {
+        "key": "W-010.target",
+        "type": "choice",
+        "label": "Deployment target",
+        "required": true,
+        "options": {
+          "cloud-vm": {
+            "key": "cloud-vm",
+            "label": "A cloud virtual machine"
+          },
+          "containers": {
+            "key": "containers",
+            "label": "Containers on a managed service"
+          },
+          "on-prem": {
+            "key": "on-prem",
+            "label": "On our own servers"
+          }
+        },
+        "allowOther": true
+      }
+    }
+  }
+]

@@ -64,9 +64,9 @@ Outputs go to `vibe_coding/.aicontext/`.
 
 ```
 PRD
- └─ /step-1-extract-prd <path-to-prd>   → .aicontext/step-1-product_req_desc.json
-     └─ /step-2-architecturize          → .aicontext/step-2-architecture.json
-         └─ /step-3-refined-technical-guideline → .aicontext/step-3-implementation-detail.json
+ └─ /step-1-extract-prd <path-to-prd>   → .aicontext/S1*C-req-refinement-prd.json
+     └─ /step-2-architecturize          → .aicontext/S2*C-architecture-design.json
+         └─ /step-3-refined-technical-guideline → .aicontext/S3*C-tech-guideline-implementation.json
              └─ /step-4-generate        → .aicontext/step-4-deliverables/  (what you choose)
                  └─ /step-5-build-dev-plan → .aicontext/step-5-dev-plan/  (one file per task, plus a Jira CSV)
 ```
@@ -220,15 +220,15 @@ product-to-code-skills/
     │   └── skills/                               # 1. Claude Code skills
     │       ├── step-1-extract-prd/
     │       │   ├── SKILL.md                      # References: DDD sections it uses
-    │       │   ├── output.types.ts               # shape of step-1-product_req_desc.json
+    │       │   ├── output.types.ts               # shape of S1*C-req-refinement-prd.json
     │       │   └── examples/                     # sample PRD and its output
     │       ├── step-2-architecturize/
     │       │   ├── SKILL.md                      # References: Clean Architecture and DDD sections
-    │       │   ├── output.types.ts               # shape of step-2-architecture.json
+    │       │   ├── output.types.ts               # shape of S2*C-architecture-design.json
     │       │   └── examples/                     # walkthrough and sample output
     │       ├── step-3-refined-technical-guideline/
     │       │   ├── SKILL.md                      # References: Clean Code, Clean Architecture and DDD sections
-    │       │   ├── output.types.ts               # shape of step-3-implementation-detail.json
+    │       │   ├── output.types.ts               # shape of S3*C-tech-guideline-implementation.json
     │       │   └── examples/                     # walkthrough and sample output
     │       ├── step-4-generate/SKILL.md          # step 4: asks, then runs the generators
     │       ├── step-4-generate-migrations/SKILL.md   # forked generators, one per deliverable

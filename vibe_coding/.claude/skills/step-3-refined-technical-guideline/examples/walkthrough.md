@@ -1,6 +1,6 @@
 # Example run of /step-3-refined-technical-guideline
 
-Input: [../../step-2-architecturize/examples/step-2-architecture.json](../../step-2-architecturize/examples/step-2-architecture.json). Output: [step-3-implementation-detail.json](step-3-implementation-detail.json).
+Input: [../../step-2-architecturize/examples/S205C-architecture-design.json](../../step-2-architecturize/examples/S205C-architecture-design.json). Output: [S303C-tech-guideline-implementation.json](S303C-tech-guideline-implementation.json).
 Illustrative only: never copy this content into a real output. Versions were checked with a web search on 2026-11-28; a real run checks again.
 
 ## 1. Aspects derived from the PRD and architecture
@@ -27,9 +27,9 @@ Two aspects show the other outcomes:
 - **testing:** no version was checked in this run, so `verified` is false.
 
 ## 3. Folder structure
-1. `getAvailableScaffoldingOptionsForProject` with every `wizard_answers` tag plus the language and ORM: `["fullstack", "react", "vite", "spa", "nodejs", "nestjs", "monorepo", "backend-frontend-same-language", "postgresql", "relational", "row-locking", "oidc", "sso", "clean-architecture", "ddd-tactical", "idempotency", "typescript", "drizzle"]`.
+1. `getAvailableScaffoldingOptionsForProject` with every `assessmentResults` tag plus the language and ORM: `["fullstack", "react", "vite", "spa", "nodejs", "nestjs", "monorepo", "backend-frontend-same-language", "postgresql", "relational", "row-locking", "oidc", "sso", "clean-architecture", "ddd-tactical", "idempotency", "typescript", "drizzle"]`.
 2. The best result is `Monorepo-ReactVite-NestJS-CleanArchitecture`, score 0.61: it matches 11 terms and misses 7 (`postgresql`, `relational`, `row-locking`, `oidc`, `sso`, `idempotency`, `drizzle`). The next is `MonorepoNextJS-threeLayer` at 0.33, built for one Next.js app.
-3. **Ask.** "`Monorepo-ReactVite-NestJS-CleanArchitecture` has the same apps and layers as this design. It doesn't cover the database, locking, single sign-on or idempotency, which I'll add. Use it?" Options: `Monorepo-ReactVite-NestJS-CleanArchitecture` (recommended) / `MonorepoNextJS-threeLayer` / "None, derive from step-2-architecture.json". The user picks the recommended one.
+3. **Ask.** "`Monorepo-ReactVite-NestJS-CleanArchitecture` has the same apps and layers as this design. It doesn't cover the database, locking, single sign-on or idempotency, which I'll add. Use it?" Options: `Monorepo-ReactVite-NestJS-CleanArchitecture` (recommended) / `MonorepoNextJS-threeLayer` / "None, derive from S205C-architecture-design.json". The user picks the recommended one.
 4. `getScaffoldStructure("Monorepo-ReactVite-NestJS-CleanArchitecture")` returns the YAML tree. Claude keeps its folders and expands the placeholders: `<feature>` becomes skus, locations, movements and stock. It covers the missing terms itself: Drizzle's schema goes in `adapters/persistence`, its migrations in `apps/api/drizzle`, the OpenID Connect client in `infrastructure`, and the idempotency check in `adapters/http`. Every layer in `structure.layers` maps to a folder.
 
 ## 4. Conventions and enforcement

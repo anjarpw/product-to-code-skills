@@ -1,6 +1,9 @@
-// Shape of .aicontext/step-2-architecture.json, written by /step-2-architecturize.
+// Shape of .aicontext/S2*C-architecture-design.json, written by /step-2-architecturize.
 // Every key is required. Use [] or null for what does not apply. No extra keys.
-// IDs from step-1-product_req_desc.json (see ../step-1-extract-prd/output.types.ts) are repeated here.
+// Questions and answers use the Submission type of the general-questioner skill.
+// IDs from S1*C-req-refinement-prd.json (see ../step-1-extract-prd/output.types.ts) are repeated here.
+
+import type { Submission, Submissions } from "../general-questioner/question.types";
 
 export type RequirementId = `REQ-${string}`;
 export type NonFunctionalId = `NFR-${string}`;
@@ -16,13 +19,18 @@ export type App = "frontend" | "backend";
 export interface Architecture {
   schema_version: "1.0";
   input: {
-    path: ".aicontext/step-1-product_req_desc.json";
-    /** SHA-256 of step-1-product_req_desc.json when this file was written. */
+    path: string; // .aicontext/S1<nn>C-req-refinement-prd.json
+    /** SHA-256 of S1*C-req-refinement-prd.json when this file was written. */
     sha256: string;
   };
   scope: "fullstack" | "frontend" | "backend";
-  /** Every question answered in the wizard, in the order asked. */
-  wizard_answers: WizardAnswer[];
+  /** Every question answered in the wizard, ordered by round and then as asked. */
+  assessmentResults: WizardSubmission[];
+  /**
+   * Submissions whose status is not "CONCLUDED": the ones asked in `assessmentResults` that need elaboration,
+   * the ones never asked (their fields are kept with `skipped: true`), and the open questions of step 1 that are still unsettled.
+   */
+  openQuestions: Submissions;
   decisions: Decision[];
   stack: Stack;
   /** External managed services, such as a backend platform or a headless CMS. [] when none. */
@@ -53,18 +61,15 @@ export interface Architecture {
   risks: { risk: string; mitigation: string }[];
 }
 
-export interface WizardAnswer {
-  /** The question exactly as shown to the user. */
-  literalQuestion: string;
-  /** The chosen option or the typed text, as given. */
-  answer: string;
+/** An answered wizard question (a Submission), plus the tags of the decision it led to. */
+export type WizardSubmission = Submission & {
   /**
    * 1-4 lowercase kebab-case tags for the decision that resulted, not the question.
    * Step 3 uses them to search for a scaffold.
    * Example: a "No" to a monorepo question gives ["separate-repositories"].
    */
   tag: string[];
-}
+};
 
 export interface Decision {
   id: DecisionId;

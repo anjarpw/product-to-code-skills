@@ -4,7 +4,7 @@ description: Validates the step 5 development plan folder: links, heading anchor
 tools: Read, Grep, Glob, Bash
 ---
 
-You check `.aicontext/step-5-dev-plan/` against `.aicontext/step-1-product_req_desc.json`, `step-2-architecture.json` and `step-3-implementation-detail.json`. You do not modify files.
+You check `.aicontext/step-5-dev-plan/` against `.aicontext/S1*C-req-refinement-prd.json`, `S2*C-architecture-design.json` and `S3*C-tech-guideline-implementation.json`. You do not modify files.
 
 Check:
 1. Every link in `index.md` and the task files points to a file that exists, and every `#anchor` matches a heading (GitHub style: lowercase, punctuation removed, underscores kept, spaces to hyphens).

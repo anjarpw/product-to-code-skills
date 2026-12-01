@@ -1,0 +1,223 @@
+[
+  {
+    "key": "W-001",
+    "round": 1,
+    "prompt": "Staff need screens, and every movement has rules to enforce on the server (REQ-003 to REQ-006). Is this full stack?",
+    "answers": {
+      "W-001.scope": {
+        "key": "W-001.scope",
+        "type": "choice",
+        "label": "Scope",
+        "required": true,
+        "options": {
+          "fullstack": {
+            "key": "fullstack",
+            "label": "Full stack (recommended)"
+          },
+          "frontend": {
+            "key": "frontend",
+            "label": "Frontend only"
+          },
+          "backend": {
+            "key": "backend",
+            "label": "Backend only"
+          }
+        },
+        "allowOther": true,
+        "value": "fullstack"
+      }
+    },
+    "weight": 1,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "W-002",
+    "round": 1,
+    "prompt": "The screens are internal forms and tables with no search-engine needs. Which frontend? Options from `getFrontEndStackOptions`.",
+    "answers": {
+      "W-002.frontend": {
+        "key": "W-002.frontend",
+        "type": "choice",
+        "label": "Frontend",
+        "required": true,
+        "options": {
+          "react": {
+            "key": "react",
+            "label": "React (recommended: built with Vite, no server rendering needed)"
+          },
+          "nextjs": {
+            "key": "nextjs",
+            "label": "Next.js"
+          },
+          "vue": {
+            "key": "vue",
+            "label": "Vue"
+          },
+          "angular": {
+            "key": "angular",
+            "label": "Angular"
+          }
+        },
+        "allowOther": true,
+        "value": "react"
+      }
+    },
+    "weight": 0.8,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "W-003",
+    "round": 1,
+    "prompt": "Stock movements need transactions and row locks (NFR-001). Which backend language? Options from `getBackendStackOptions`.",
+    "answers": {
+      "W-003.backend-language": {
+        "key": "W-003.backend-language",
+        "type": "choice",
+        "label": "Backend language",
+        "required": true,
+        "options": {
+          "nodejs": {
+            "key": "nodejs",
+            "label": "NodeJS (recommended: same language as the frontend)"
+          },
+          "golang": {
+            "key": "golang",
+            "label": "Golang"
+          },
+          "csharp": {
+            "key": "csharp",
+            "label": "C#"
+          },
+          "php": {
+            "key": "php",
+            "label": "PHP"
+          }
+        },
+        "allowOther": true,
+        "value": "nodejs"
+      }
+    },
+    "weight": 1,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "W-006",
+    "round": 1,
+    "prompt": "Stock must never go below zero when two people issue at once (NFR-001), which needs transactions and row locks. Which database? Options from `getStorageOptions`.",
+    "answers": {
+      "W-006.database": {
+        "key": "W-006.database",
+        "type": "choice",
+        "label": "Database",
+        "required": true,
+        "options": {
+          "postgresql": {
+            "key": "postgresql",
+            "label": "PostgreSQL (recommended)"
+          },
+          "mysql": {
+            "key": "mysql",
+            "label": "MySQL"
+          },
+          "mongodb": {
+            "key": "mongodb",
+            "label": "MongoDB"
+          }
+        },
+        "allowOther": true,
+        "value": "postgresql"
+      }
+    },
+    "weight": 1,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "W-007",
+    "round": 1,
+    "prompt": "The PRD requires the company's existing single sign-on. Integrate with it through OpenID Connect?",
+    "answers": {
+      "W-007.sso": {
+        "key": "W-007.sso",
+        "type": "choice",
+        "label": "Single sign-on",
+        "required": true,
+        "options": {
+          "oidc": {
+            "key": "oidc",
+            "label": "Yes, OpenID Connect (recommended)"
+          },
+          "saml": {
+            "key": "saml",
+            "label": "SAML"
+          },
+          "separate": {
+            "key": "separate",
+            "label": "Separate accounts"
+          }
+        },
+        "allowOther": true,
+        "value": "oidc"
+      }
+    },
+    "weight": 0.8,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "W-008",
+    "round": 1,
+    "prompt": "Stock levels, a permanent ledger and paired transfers are real domain rules, more than CRUD. Which structure?",
+    "answers": {
+      "W-008.structure": {
+        "key": "W-008.structure",
+        "type": "choice",
+        "label": "Code structure",
+        "required": true,
+        "options": {
+          "clean": {
+            "key": "clean",
+            "label": "Clean Architecture with a domain layer (recommended)"
+          },
+          "layered": {
+            "key": "layered",
+            "label": "Three layers"
+          },
+          "hexagonal": {
+            "key": "hexagonal",
+            "label": "Hexagonal"
+          }
+        },
+        "allowOther": true,
+        "value": "clean"
+      }
+    },
+    "weight": 0.8,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "W-009",
+    "round": 1,
+    "prompt": "Handhelds on weak Wi-Fi will retry requests (NFR-004), which could record a movement twice. Make movement requests idempotent?",
+    "answers": {
+      "W-009.idempotency": {
+        "key": "W-009.idempotency",
+        "type": "choice",
+        "label": "Idempotent requests",
+        "required": true,
+        "options": {
+          "yes": {
+            "key": "yes",
+            "label": "Yes (recommended)"
+          },
+          "no": {
+            "key": "no",
+            "label": "No"
+          }
+        },
+        "allowOther": true,
+        "value": "yes"
+      }
+    },
+    "weight": 0.8,
+    "status": "CONCLUDED"
+  }
+]

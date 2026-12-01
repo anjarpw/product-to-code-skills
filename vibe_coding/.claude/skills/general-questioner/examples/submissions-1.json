@@ -1,0 +1,159 @@
+[
+  {
+    "key": "q1",
+    "round": 1,
+    "prompt": "Tell us about your shop's stock.",
+    "answers": {
+      "q1.size": {
+        "key": "q1.size",
+        "type": "choice",
+        "label": "How many different products do you sell?",
+        "required": true,
+        "options": {
+          "s": {
+            "key": "s",
+            "label": "Under 50"
+          },
+          "m": {
+            "key": "m",
+            "label": "50 to 500"
+          },
+          "l": {
+            "key": "l",
+            "label": "More than 500"
+          }
+        },
+        "allowOther": false,
+        "value": "m"
+      },
+      "q1.counting": {
+        "key": "q1.counting",
+        "type": "scale",
+        "label": "How often is your stock count wrong?",
+        "from": 1,
+        "to": 5,
+        "step": 1,
+        "fromLabel": "Never",
+        "toLabel": "Every week",
+        "value": 4
+      }
+    },
+    "weight": 1,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "q2",
+    "round": 1,
+    "prompt": "What should the app help with?",
+    "answers": {
+      "q2.features": {
+        "key": "q2.features",
+        "type": "checklist",
+        "label": "Pick all that apply",
+        "allowAdd": true,
+        "options": {
+          "alerts": {
+            "key": "alerts",
+            "label": "Low-stock alerts"
+          },
+          "suppliers": {
+            "key": "suppliers",
+            "label": "Supplier orders",
+            "children": {
+              "auto": {
+                "key": "auto",
+                "label": "Create orders automatically"
+              }
+            }
+          },
+          "reports": {
+            "key": "reports",
+            "label": "Sales reports"
+          }
+        },
+        "values": [
+          "alerts",
+          "auto"
+        ],
+        "added": [
+          "Barcode scanning"
+        ]
+      },
+      "q2.time": {
+        "key": "q2.time",
+        "type": "proportion",
+        "label": "Where does your time go today?",
+        "total": 100,
+        "allowAdd": true,
+        "items": {
+          "count": {
+            "key": "count",
+            "label": "Counting stock"
+          },
+          "order": {
+            "key": "order",
+            "label": "Ordering"
+          },
+          "sell": {
+            "key": "sell",
+            "label": "Selling"
+          }
+        },
+        "shares": {
+          "count": 50,
+          "order": 30,
+          "sell": 20
+        }
+      }
+    },
+    "weight": 0.8,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "q3",
+    "round": 1,
+    "prompt": "Anything else we should know?",
+    "answers": {
+      "q3.notes": {
+        "key": "q3.notes",
+        "type": "text",
+        "label": "Your own words",
+        "multiline": true,
+        "value": "We close on Sundays; counts happen Monday morning."
+      }
+    },
+    "weight": 0.2,
+    "status": "NEED_ELABORATION"
+  },
+  {
+    "key": "q4",
+    "round": 1,
+    "prompt": "How many shops will use the app?",
+    "answers": {
+      "q4.shops": {
+        "key": "q4.shops",
+        "type": "choice",
+        "label": "Number of shops",
+        "required": true,
+        "options": {
+          "one": {
+            "key": "one",
+            "label": "One"
+          },
+          "few": {
+            "key": "few",
+            "label": "2 to 5"
+          },
+          "many": {
+            "key": "many",
+            "label": "More than 5"
+          }
+        },
+        "allowOther": false,
+        "skipped": true
+      }
+    },
+    "weight": 0.6,
+    "status": "UNANSWERED"
+  }
+]

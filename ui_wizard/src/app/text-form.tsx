@@ -5,11 +5,13 @@ import { useAsyncProcessWithPending } from "@/hooks/use-async-process-with-pendi
 import { sendCommandPrompt } from "./actions";
 import styles from "./page.module.css";
 import { composeClaudeCommandArgs, SettingValue } from "@/lib/claude-command-prompt";
+import { FolderPicker, type LocalFolder } from "@/components/folder-picker";
 
 export default function TextForm() {
   const [message, setMessage] = useState("");
   const [isContinue, setIsContinue] = useState(false);
   const [agentResponse, setAgentResponse] = useState<any>(null);
+  const [folder, setFolder] = useState<LocalFolder | null>(null);
 
 
   const [process, pending, cancel] = useAsyncProcessWithPending()
@@ -37,6 +39,8 @@ export default function TextForm() {
 
   return (
     <>
+      <FolderPicker storageKey="ui-wizard-project" onChange={setFolder} />
+
       <form onSubmit={handleSubmit} className={styles.form}>
         <label className={styles.field}>
           Text

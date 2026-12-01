@@ -1,0 +1,16 @@
+{
+  "goal": "Collect requirements for an inventory app",
+  "knowledge": "Small shops; stock counts, suppliers, low-stock alerts. The user is not technical.",
+  "style": {
+    "tone": "plain and friendly",
+    "maxQuestions": 3,
+    "maxFieldsPerQuestion": 3,
+    "allowedFieldTypes": [
+      "choice",
+      "scale",
+      "text",
+      "checklist",
+      "proportion"
+    ]
+  }
+}

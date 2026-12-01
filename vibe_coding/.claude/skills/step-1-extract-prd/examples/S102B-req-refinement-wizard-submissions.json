@@ -1,0 +1,45 @@
+[
+  {
+    "key": "Q-001",
+    "round": 1,
+    "prompt": "Are quantities always whole units, or can a SKU be measured in fractions such as kilograms?",
+    "answers": {
+      "Q-001.unit": {
+        "key": "Q-001.unit",
+        "type": "choice",
+        "label": "Quantity unit",
+        "required": true,
+        "options": {
+          "whole": {
+            "key": "whole",
+            "label": "Whole units only"
+          },
+          "fractions": {
+            "key": "fractions",
+            "label": "Fractions, such as kilograms"
+          }
+        },
+        "allowOther": true,
+        "value": "whole"
+      }
+    },
+    "weight": 1,
+    "status": "CONCLUDED"
+  },
+  {
+    "key": "Q-004",
+    "round": 1,
+    "prompt": "Do large issues need a manager's approval?",
+    "answers": {
+      "Q-004.approval": {
+        "key": "Q-004.approval",
+        "type": "text",
+        "label": "Approval for large issues",
+        "multiline": false,
+        "value": "Probably, but it depends on the item"
+      }
+    },
+    "weight": 0.4,
+    "status": "NEED_ELABORATION"
+  }
+]
