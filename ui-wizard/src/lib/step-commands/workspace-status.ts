@@ -13,7 +13,8 @@ export type WorkspaceSnapshot = {
   contents: Record<string, { text: string; sha256: string }>;
   /** Files under `.aicontext/step-4-deliverables/`, relative to it, with `/` separators. */
   deliverables: string[];
-  hasDevPlan: boolean;
+  /** Files under `.aicontext/step-5-dev-plan/`, relative to it, with `/` separators. */
+  devPlan: string[];
 };
 
 export type StepState = "done" | "todo" | "stale" | "invalid" | "blocked";
@@ -37,9 +38,11 @@ export type Deliverable = {
 export type WorkspaceStatus = {
   /** What setup still has to create. Empty when the workspace is ready. */
   missingSetup: string[];
+  /** File names directly in `.aicontext/`. */
+  files: string[];
   steps: StepStatus[];
-  step4: { isUnlocked: boolean; deliverables: Deliverable[] };
-  step5: { isUnlocked: boolean; isDone: boolean };
+  step4: { isUnlocked: boolean; deliverables: Deliverable[]; files: string[] };
+  step5: { isUnlocked: boolean; isDone: boolean; files: string[] };
 };
 
 type Json = {
@@ -159,11 +162,13 @@ export function checkWorkspace(snapshot: WorkspaceSnapshot): WorkspaceStatus {
 
   return {
     missingSetup,
+    files: snapshot.files,
     steps,
-    step4: { isUnlocked: areStepsDone, deliverables },
+    step4: { isUnlocked: areStepsDone, deliverables, files: snapshot.deliverables },
     step5: {
       isUnlocked: areStepsDone && deliverables.every((deliverable) => deliverable.state !== "missing"),
-      isDone: snapshot.hasDevPlan,
+      isDone: snapshot.devPlan.includes("index.md"),
+      files: snapshot.devPlan,
     },
   };
 }

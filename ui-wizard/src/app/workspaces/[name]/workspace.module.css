@@ -1,0 +1,78 @@
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  padding: 16px;
+  border-right: 1px solid #888;
+  font-size: 13px;
+}
+
+.content {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+
+.group,
+.locked {
+  margin-bottom: 16px;
+}
+
+.locked {
+  opacity: 0.45;
+}
+
+.group h2,
+.locked h2 {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.group ul,
+.locked ul {
+  list-style: none;
+}
+
+/* One line per file; hovering shows the whole name. */
+.group li,
+.locked li {
+  padding: 2px 0 2px 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.missing {
+  font-style: italic;
+  opacity: 0.6;
+}
+
+/* Narrow screens: the files go below the content. */
+@media (max-width: 700px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    order: 1;
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-top: 1px solid #888;
+  }
+}

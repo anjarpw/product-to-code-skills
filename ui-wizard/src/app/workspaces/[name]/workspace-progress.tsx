@@ -1,45 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { stepTitle } from "@/lib/step-commands/workspace-status";
 import styles from "../../page.module.css";
-import { getWorkspaceStatus, setUpWorkspace, type StatusResult } from "./actions";
-
-const unreachable = (): StatusResult => ({ error: "Could not reach the server." });
+import { setUpWorkspace, type StatusResult } from "./actions";
+import { unreachable } from "./use-workspace-status";
 
 const MARKS = { done: "✅", todo: "▶️", stale: "⚠️", invalid: "⚠️", blocked: "🔒", missing: "⬜", "not-needed": "➖" };
 
-const POLL_MS = 5000;
-
-/** Asks the server for the status now, and again every few seconds while the page is shown. */
-function useWorkspaceStatus(rootDirectory: string) {
-  const [result, setResult] = useState<StatusResult | null>(null);
-
-  useEffect(() => {
-    let isCurrent = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    // The next request is planned after this one ends, so slow checks never pile up.
-    async function poll() {
-      const next = await getWorkspaceStatus(rootDirectory).catch(unreachable);
-      if (!isCurrent) return;
-      setResult(next);
-      timer = setTimeout(poll, POLL_MS);
-    }
-
-    poll();
-    return () => {
-      isCurrent = false;
-      clearTimeout(timer);
-    };
-  }, [rootDirectory]);
-
-  return [result, setResult] as const;
-}
+type Props = {
+  rootDirectory: string;
+  /** The latest status; null until the first answer. */
+  result: StatusResult | null;
+  onResult: (result: StatusResult) => void;
+};
 
 /** The chronological check of one workspace. */
-export default function WorkspaceProgress({ rootDirectory }: { rootDirectory: string }) {
-  const [result, setResult] = useWorkspaceStatus(rootDirectory);
+export default function WorkspaceProgress({ rootDirectory, result, onResult }: Props) {
   const [pending, setPending] = useState(false);
   const [setupError, setSetupError] = useState<string | null>(null);
 
@@ -49,7 +26,7 @@ export default function WorkspaceProgress({ rootDirectory }: { rootDirectory: st
     const next = await setUpWorkspace(rootDirectory).catch(unreachable);
     // Kept apart from `result`, or the next poll would remove the message at once.
     if ("error" in next) setSetupError(next.error);
-    else setResult(next);
+    else onResult(next);
     setPending(false);
   }
 

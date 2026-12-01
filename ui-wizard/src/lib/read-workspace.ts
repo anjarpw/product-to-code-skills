@@ -42,7 +42,6 @@ export async function readWorkspace(rootDirectory: string): Promise<WorkspaceSna
 
   const join = (...parts: string[]) => path.join(/*turbopackIgnore: true*/ rootDirectory, ...parts);
   const aicontext = join(".aicontext");
-  const deliverablesDir = join(".aicontext", "step-4-deliverables");
 
   const skills = await Promise.all(SKILLS.map((skill) => isThere(join(".claude", "skills", skill, "SKILL.md"))));
   const files = (await entriesOf(aicontext)).filter((entry) => entry.isFile()).map((entry) => entry.name);
@@ -56,16 +55,18 @@ export async function readWorkspace(rootDirectory: string): Promise<WorkspaceSna
     }),
   );
 
-  const deliverables = (await entriesOf(deliverablesDir, true))
-    .filter((entry) => entry.isFile())
-    .map((entry) => path.relative(deliverablesDir, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
+  /** All files below a folder, relative to it, with `/` separators. */
+  const filesBelow = async (dir: string) =>
+    (await entriesOf(dir, true))
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
 
   return {
     hasSkills: skills.every(Boolean),
     hasAicontext: await isThere(aicontext),
     files,
     contents: Object.fromEntries(contents),
-    deliverables,
-    hasDevPlan: await isThere(join(".aicontext", "step-5-dev-plan", "index.md")),
+    deliverables: await filesBelow(join(".aicontext", "step-4-deliverables")),
+    devPlan: await filesBelow(join(".aicontext", "step-5-dev-plan")),
   };
 }
