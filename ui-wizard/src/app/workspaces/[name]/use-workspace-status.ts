@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getWorkspaceStatus, type StatusResult } from "./actions";
+import type { StatusResult } from "@/lib/step-commands/workspace-status";
+import { getWorkspaceStatus } from "./actions";
 
 const POLL_MS = 5000;
 

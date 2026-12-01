@@ -1,32 +1,76 @@
 "use server";
 
 import path from "node:path";
+import type { Submissions } from "@/components/wizard/types";
 import { isLocallyHosted } from "@/lib/only-local";
-import { readWorkspace } from "@/lib/read-workspace";
+import { readAicontextFile } from "@/lib/read-aicontext-file";
 import { setupWorkspace } from "@/lib/setup-workspace";
-import { checkWorkspace, type WorkspaceStatus } from "@/lib/step-commands/workspace-status";
+import type { StepNumber } from "@/lib/step-commands/step-files";
+import type { DeliverableKey, StatusResult } from "@/lib/step-commands/workspace-status";
+import * as service from "@/lib/workspace-service";
 
-export type StatusResult = { status: WorkspaceStatus } | { error: string };
+type Failure = { error: string };
 
-/** Reads the workspace and checks how far it is. With `setUp`, creates what is missing first. */
-async function check(rootDirectory: string, setUp: boolean): Promise<StatusResult> {
-  // This reads and writes folders of this machine, so only accept requests addressed to it.
+/** Every action reads, writes or runs things on this machine: local requests only, full paths only. */
+async function guard<T>(rootDirectory: string, action: () => Promise<T>): Promise<T | Failure> {
   if (!(await isLocallyHosted())) return { error: "Workspaces can only be used from this machine." };
   if (!path.isAbsolute(rootDirectory)) return { error: "The root directory is not a full path." };
-
   try {
-    if (setUp) await setupWorkspace(rootDirectory);
-    return { status: checkWorkspace(await readWorkspace(rootDirectory)) };
+    return await action();
   } catch (error) {
+    if (error instanceof service.WorkspaceError) return { error: error.message };
     console.error(error);
-    return { error: setUp ? "Could not set up this folder." : "Could not read this folder. Check that it still exists." };
+    return { error: "Something went wrong with this folder. Check that it still exists." };
   }
 }
 
+/** Does the work, then reports the new status. */
+async function act(rootDirectory: string, work: () => Promise<void>): Promise<StatusResult> {
+  return guard(rootDirectory, async () => {
+    await work();
+    return service.getStatus(rootDirectory);
+  });
+}
+
 export async function getWorkspaceStatus(rootDirectory: string): Promise<StatusResult> {
-  return check(rootDirectory, false);
+  return guard(rootDirectory, () => service.getStatus(rootDirectory));
 }
 
 export async function setUpWorkspace(rootDirectory: string): Promise<StatusResult> {
-  return check(rootDirectory, true);
+  return act(rootDirectory, () => setupWorkspace(rootDirectory));
+}
+
+export async function getRequirement(rootDirectory: string): Promise<{ text: string } | Failure> {
+  return guard(rootDirectory, async () => ({ text: await service.readRequirement(rootDirectory) }));
+}
+
+export async function saveRequirement(rootDirectory: string, text: string): Promise<StatusResult> {
+  return act(rootDirectory, () => service.saveRequirement(rootDirectory, text));
+}
+
+export async function getQuestions(rootDirectory: string, step: StepNumber): Promise<{ submissions: Submissions } | Failure> {
+  return guard(rootDirectory, async () => ({ submissions: await service.readQuestions(rootDirectory, step) }));
+}
+
+export async function saveAnswers(rootDirectory: string, step: StepNumber, submissions: Submissions): Promise<StatusResult> {
+  return act(rootDirectory, () => service.saveAnswers(rootDirectory, step, submissions));
+}
+
+export async function runStep(rootDirectory: string, step: StepNumber): Promise<StatusResult> {
+  return act(rootDirectory, () => service.runStep(rootDirectory, step));
+}
+
+export async function generateDeliverable(rootDirectory: string, key: DeliverableKey): Promise<StatusResult> {
+  return act(rootDirectory, () => service.generateDeliverable(rootDirectory, key));
+}
+
+export async function generateDevPlan(rootDirectory: string): Promise<StatusResult> {
+  return act(rootDirectory, () => service.generateDevPlan(rootDirectory));
+}
+
+export async function getFile(rootDirectory: string, filePath: string): Promise<{ text: string } | Failure> {
+  return guard(rootDirectory, async () => {
+    const text = await readAicontextFile(rootDirectory, filePath);
+    return text === null ? { error: "This file cannot be shown: only .md and .json files of .aicontext up to 1 MB can be opened." } : { text };
+  });
 }

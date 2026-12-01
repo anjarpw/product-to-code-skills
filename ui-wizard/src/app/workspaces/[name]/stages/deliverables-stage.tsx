@@ -1,0 +1,35 @@
+"use client";
+
+import type { WorkspaceStatus } from "@/lib/step-commands/workspace-status";
+import { generateDeliverable } from "../actions";
+import { Stage, useAction, type StageContext } from "./stage";
+import styles from "../workspace.module.css";
+
+const MARKS = { done: "✅", missing: "⬜", "not-needed": "➖" };
+
+/** Step 4: a checklist of documents, generated one at a time in any order. */
+export default function DeliverablesStage({ step4, context }: { step4: WorkspaceStatus["step4"]; context: StageContext }) {
+  const { pending, error, run } = useAction(context.onResult);
+  const { deliverables } = step4;
+
+  return (
+    <Stage title="Step 4: deliverables" mark="⚠️">
+      <ul className={styles.deliverables}>
+        {deliverables.map(({ key, label, state }) => (
+          <li key={key}>
+            <span>
+              {MARKS[state]} {label}
+              {state === "not-needed" && " (not needed for this design)"}
+            </span>
+            {state === "missing" && (
+              <button type="button" onClick={() => run(() => generateDeliverable(context.rootDirectory, key))} disabled={pending || context.isBusy}>
+                Generate
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {error && <p role="alert">{error}</p>}
+    </Stage>
+  );
+}

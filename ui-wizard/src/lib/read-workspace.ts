@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { REQUIREMENT_FILE, parseStepFileName } from "./step-commands/step-files";
-import type { WorkspaceSnapshot } from "./step-commands/workspace-status";
+import type { AicontextFile, WorkspaceSnapshot } from "./step-commands/workspace-status";
 
 /** The skills the pipeline cannot run without. */
 const SKILLS = [
@@ -36,6 +36,21 @@ async function entriesOf(dir: string, recursive = false) {
   }
 }
 
+/** One file with its hash and times. The bytes are returned too, so that nothing is read twice. */
+async function describe(filePath: string, name: string): Promise<{ file: AicontextFile; bytes: Buffer }> {
+  const [bytes, info] = await Promise.all([
+    readFile(/*turbopackIgnore: true*/ filePath),
+    stat(/*turbopackIgnore: true*/ filePath),
+  ]);
+  const file = {
+    name,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    createdAt: info.birthtimeMs > 0 ? info.birthtime.toISOString() : undefined,
+    updatedAt: info.mtime.toISOString(),
+  };
+  return { file, bytes };
+}
+
 /** What the chronological check needs to know about a workspace. Throws when the folder cannot be read. */
 export async function readWorkspace(rootDirectory: string): Promise<WorkspaceSnapshot> {
   if (!(await stat(/*turbopackIgnore: true*/ rootDirectory)).isDirectory()) throw new Error("Not a folder.");
@@ -44,28 +59,28 @@ export async function readWorkspace(rootDirectory: string): Promise<WorkspaceSna
   const aicontext = join(".aicontext");
 
   const skills = await Promise.all(SKILLS.map((skill) => isThere(join(".claude", "skills", skill, "SKILL.md"))));
-  const files = (await entriesOf(aicontext)).filter((entry) => entry.isFile()).map((entry) => entry.name);
+  const names = (await entriesOf(aicontext)).filter((entry) => entry.isFile()).map((entry) => entry.name);
+  const found = await Promise.all(names.map((name) => describe(path.join(/*turbopackIgnore: true*/ aicontext, name), name)));
+  const texts = found
+    .filter(({ file }) => file.name === REQUIREMENT_FILE || parseStepFileName(file.name)?.subStep === "C")
+    .map(({ file, bytes }) => [file.name, bytes.toString("utf8")]);
 
-  const wanted = files.filter((name) => name === REQUIREMENT_FILE || parseStepFileName(name)?.subStep === "C");
-  const contents = await Promise.all(
-    wanted.map(async (name) => {
-      const bytes = await readFile(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ aicontext, name));
-      // Hashed as bytes, like `sha256sum`, which the skills use.
-      return [name, { text: bytes.toString("utf8"), sha256: createHash("sha256").update(bytes).digest("hex") }] as const;
-    }),
-  );
-
-  /** All files below a folder, relative to it, with `/` separators. */
+  /** All files below a folder, named relative to it, with `/` separators. */
   const filesBelow = async (dir: string) =>
-    (await entriesOf(dir, true))
-      .filter((entry) => entry.isFile())
-      .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"));
+    Promise.all(
+      (await entriesOf(dir, true))
+        .filter((entry) => entry.isFile())
+        .map(async (entry) => {
+          const filePath = path.join(entry.parentPath, entry.name);
+          return (await describe(filePath, path.relative(dir, filePath).split(path.sep).join("/"))).file;
+        }),
+    );
 
   return {
     hasSkills: skills.every(Boolean),
     hasAicontext: await isThere(aicontext),
-    files,
-    contents: Object.fromEntries(contents),
+    files: found.map(({ file }) => file),
+    texts: Object.fromEntries(texts),
     deliverables: await filesBelow(join(".aicontext", "step-4-deliverables")),
     devPlan: await filesBelow(join(".aicontext", "step-5-dev-plan")),
   };

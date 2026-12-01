@@ -326,6 +326,39 @@ export function generateStep4Command(choice: Step4Choice, files: string[], optio
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Step 5: development plan  (/step-5-dev-plan)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** One call writes the whole plan. Needs the results of steps 1 to 3. */
+export function generateStep5Command(files: string[], options: CommandOptions = {}): ClaudeArgs {
+  const inputs = ([1, 2, 3] as const).map((step) => `.aicontext/${find(step, "C", files)}`);
+  const query = [
+    `/step-5-dev-plan all`,
+    `Write the whole development plan. Use the skill's recommended default for anything still open.`,
+    `Check the hash chain between the input files first and stop with the error reply if it is broken.`,
+    `Reply with only this JSON on one line: {"done":"<folder you wrote>"}, or {"error":"<reason>"} if you wrote nothing.`,
+    ``,
+    `Inputs: ${inputs.join(", ")}`,
+  ].join("\n");
+
+  const args: Record<string, SettingValue> = {
+    allowedTools: ["Read", "Glob", "Grep", "Edit(.aicontext/**)", "Bash(sha256sum *)"].join(","),
+    "strict-mcp-config": true,
+    "mcp-config": '{"mcpServers":{}}',
+    "permission-mode": "dontAsk",
+    "max-turns": 200,
+    "append-system-prompt": STEP_4_PROTOCOL,
+    "exclude-dynamic-system-prompt-sections": true,
+    "no-session-persistence": true,
+    model: options.model,
+    effort: options.effort,
+    "max-budget-usd": options.maxBudgetUsd,
+    "output-format": "json",
+  };
+  return { args, query };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Reading the reply
 // ---------------------------------------------------------------------------------------------------------------
 

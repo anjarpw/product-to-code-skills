@@ -1,22 +1,117 @@
+/* Header on top; below it the sidebar and the main panel, each scrolling by itself. */
 .layout {
   flex: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #888;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.header a {
+  align-self: flex-start;
+}
+
+.header h1 {
+  font-size: 1.5rem;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
 }
 
 .sidebar {
-  position: sticky;
-  top: 0;
-  height: 100vh;
   overflow: auto;
   padding: 16px;
   border-right: 1px solid #888;
   font-size: 13px;
 }
 
-.content {
+.main {
+  overflow: auto;
+}
+
+/* Stays in place while the tab's content scrolls. */
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  overflow-x: auto;
+  background: var(--background);
+  border-bottom: 1px solid #888;
+}
+
+.tab,
+.activeTab {
+  display: flex;
+  flex-shrink: 0;
+  border-right: 1px solid #888;
+  border-bottom: 2px solid transparent;
+}
+
+.activeTab {
+  border-bottom-color: var(--foreground);
+  font-weight: bold;
+}
+
+.tabs button,
+.fileLink {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.tabs button {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+/* Setting `display` on .content would otherwise override the hidden attribute. */
+.content[hidden] {
+  display: none;
+}
+
+.fileView {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fileContent {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.fileLink {
   width: 100%;
-  max-width: 640px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileLink:hover,
+.fileLink[aria-current="true"] {
+  text-decoration: underline;
+}
+
+.content {
+  max-width: 720px;
   margin: 0 auto;
   padding: 24px 16px;
   display: flex;
@@ -62,17 +157,70 @@
   opacity: 0.6;
 }
 
-/* Narrow screens: the files go below the content. */
+/* Narrow screens: one column, the files below the main panel, and the page scrolls. */
 @media (max-width: 700px) {
   .layout {
+    height: auto;
+  }
+
+  .body {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .sidebar {
     order: 1;
-    position: static;
-    height: auto;
     border-right: 0;
     border-top: 1px solid #888;
   }
+}
+
+.stage,
+.stage form,
+.deliverables {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stage h2 {
+  font-size: 1rem;
+}
+
+.deliverables {
+  list-style: none;
+}
+
+.deliverables li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* The wizard brings its own styles. */
+.stage textarea[aria-label="Requirement"] {
+  width: 100%;
+  resize: vertical;
+}
+
+.stage > button,
+.stage form > button,
+.deliverables button {
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+.stage > button,
+.stage form > button,
+.deliverables button,
+.stage textarea[aria-label="Requirement"] {
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid #888;
+  border-radius: 6px;
+}
+
+.stage button:disabled {
+  cursor: default;
+  opacity: 0.5;
 }

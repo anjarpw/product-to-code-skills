@@ -8,8 +8,15 @@ const MARKS: Record<GroupState, { symbol: string; label: string }> = {
   locked: { symbol: "🔒", label: "Locked: complete the earlier steps first" },
 };
 
-/** The files of `.aicontext`, grouped by stage. */
-export default function FileSidebar({ status }: { status: WorkspaceStatus }) {
+type Props = {
+  status: WorkspaceStatus;
+  /** The path of the file shown in the main panel. */
+  active: string | null;
+  onOpen: (filePath: string) => void;
+};
+
+/** The files of `.aicontext`, grouped by stage. Clicking one opens it. */
+export default function FileSidebar({ status, active, onOpen }: Props) {
   return (
     <nav aria-label="Workspace files">
       {fileGroups(status).map(({ title, state, files }) => (
@@ -23,9 +30,15 @@ export default function FileSidebar({ status }: { status: WorkspaceStatus }) {
             )}
           </h2>
           <ul>
-            {files.map(({ name, isMissing }) => (
-              <li key={name} className={isMissing ? styles.missing : undefined} title={name}>
-                {name}
+            {files.map(({ name, path, isMissing, updatedAt }) => (
+              <li key={name} className={isMissing ? styles.missing : undefined} title={updatedAt ? `${name}\nUpdated ${new Date(updatedAt).toLocaleString()}` : name}>
+                {path ? (
+                  <button type="button" className={styles.fileLink} aria-current={active === path} onClick={() => onOpen(path)}>
+                    {name}
+                  </button>
+                ) : (
+                  name
+                )}
                 {isMissing && " (missing)"}
               </li>
             ))}

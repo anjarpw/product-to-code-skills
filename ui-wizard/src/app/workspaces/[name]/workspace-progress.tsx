@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { stepTitle } from "@/lib/step-commands/workspace-status";
-import styles from "../../page.module.css";
-import { setUpWorkspace, type StatusResult } from "./actions";
-import { unreachable } from "./use-workspace-status";
-
-const MARKS = { done: "✅", todo: "▶️", stale: "⚠️", invalid: "⚠️", blocked: "🔒", missing: "⬜", "not-needed": "➖" };
+import { fileGroups } from "@/lib/step-commands/file-groups";
+import { REQUIREMENT_FILE } from "@/lib/step-commands/step-files";
+import type { StatusResult, WorkspaceStatus } from "@/lib/step-commands/workspace-status";
+import AgentStepStage from "./stages/agent-step-stage";
+import DeliverablesStage from "./stages/deliverables-stage";
+import DevPlanStage from "./stages/dev-plan-stage";
+import RequirementStage from "./stages/requirement-stage";
+import SetupStage from "./stages/setup-stage";
+import type { StageContext } from "./stages/stage";
 
 type Props = {
   rootDirectory: string;
@@ -15,78 +17,38 @@ type Props = {
   onResult: (result: StatusResult) => void;
 };
 
-/** The chronological check of one workspace. */
-export default function WorkspaceProgress({ rootDirectory, result, onResult }: Props) {
-  const [pending, setPending] = useState(false);
-  const [setupError, setSetupError] = useState<string | null>(null);
+/** The one stage to work on: the first that is not complete, or the last when all are. */
+function CurrentStage({ status, context }: { status: WorkspaceStatus; context: StageContext }) {
+  // The same stages and states as the sidebar.
+  const current = fileGroups(status).find((group) => group.state && group.state !== "complete")?.title;
 
-  async function setUp() {
-    setPending(true);
-    setSetupError(null);
-    const next = await setUpWorkspace(rootDirectory).catch(unreachable);
-    // Kept apart from `result`, or the next poll would remove the message at once.
-    if ("error" in next) setSetupError(next.error);
-    else onResult(next);
-    setPending(false);
+  if (current === "Setup") return <SetupStage missing={status.missingSetup} context={context} />;
+  if (current === "Step 0") {
+    return <RequirementStage hasFile={status.files.some((file) => file.name === REQUIREMENT_FILE)} context={context} />;
   }
+  const step = status.steps.find((candidate) => current === `Step ${candidate.step}`);
+  if (step) return <AgentStepStage key={step.step} status={step} context={context} />;
+  if (current === "Step 4") return <DeliverablesStage step4={status.step4} context={context} />;
+  return <DevPlanStage step5={status.step5} context={context} />;
+}
 
+export default function WorkspaceProgress({ rootDirectory, result, onResult }: Props) {
   if (!result) return <p>Checking...</p>;
   if ("error" in result) return <p role="alert">{result.error}</p>;
 
-  const { missingSetup, steps, step4, step5 } = result.status;
-
-  // Nothing else can be judged before the folders exist.
-  if (missingSetup.length > 0) {
-    return (
-      <section className={styles.checklist}>
-        <h2>Setup</h2>
-        <p>Missing: {missingSetup.join(", ")}</p>
-        <button type="button" onClick={setUp} disabled={pending}>
-          {pending ? "Creating..." : "Create them"}
-        </button>
-        {setupError && <p role="alert">{setupError}</p>}
-      </section>
-    );
-  }
+  const { status, job } = result;
+  const context: StageContext = { rootDirectory, onResult, isBusy: job?.state === "running" };
 
   return (
-    <section className={styles.checklist}>
-      <p>{MARKS.done} Setup: .claude and .aicontext are there.</p>
+    <>
+      {job?.state === "running" && <p role="status">⏳ Claude is working on: {job.label}. This can take several minutes.</p>}
+      {job?.state === "failed" && (
+        <p role="alert">
+          {job.label} failed: {job.message}
+        </p>
+      )}
 
-      <ol>
-        {steps.map(({ step, state, detail, action }) => (
-          <li key={step}>
-            {MARKS[state]} <strong>{stepTitle(step)}</strong>
-            <p>{detail}</p>
-            {action && <p>Next: {action}</p>}
-          </li>
-        ))}
-      </ol>
-
-      <h2>
-        {step4.isUnlocked ? "" : `${MARKS.blocked} `}Step 4: deliverables
-      </h2>
-      {!step4.isUnlocked && <p>Complete steps 1 to 3 first.</p>}
-      <ul>
-        {step4.deliverables.map(({ key, label, state }) => (
-          <li key={key}>
-            {MARKS[state]} {label}
-            {state === "not-needed" && " (not needed for this design)"}
-            {state === "done" && !step4.isUnlocked && " (file exists, may be out of date)"}
-          </li>
-        ))}
-      </ul>
-
-      <h2>
-        {step5.isUnlocked ? (step5.isDone ? `${MARKS.done} ` : `${MARKS.todo} `) : `${MARKS.blocked} `}Step 5: development plan
-      </h2>
-      <p>
-        {!step5.isUnlocked
-          ? "Complete steps 1 to 3 and every needed deliverable first."
-          : step5.isDone
-            ? "The plan has been generated."
-            : "Next: generate the development plan."}
-      </p>
-    </section>
+      <CurrentStage status={status} context={context} />
+    </>
   );
 }

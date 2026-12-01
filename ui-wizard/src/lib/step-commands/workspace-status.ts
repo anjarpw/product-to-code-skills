@@ -4,17 +4,30 @@
  */
 import { REQUIREMENT_FILE, STEPS, filesOfStep, type StepNumber } from "./step-files";
 
+/** A file as the server found it. */
+export type AicontextFile = {
+  /** Relative to the folder it is listed for, with `/` separators. */
+  name: string;
+  /** Of the file's bytes, as `sha256sum` gives it. */
+  sha256: string;
+  /** ISO date and time. Absent where the file system does not keep it. */
+  createdAt?: string;
+  updatedAt: string;
+};
+
+export const namesOf = (files: AicontextFile[]) => files.map((file) => file.name);
+
 export type WorkspaceSnapshot = {
   hasSkills: boolean;
   hasAicontext: boolean;
-  /** File names directly in `.aicontext/`. */
-  files: string[];
-  /** Content and SHA-256 of the requirement and of every C file, by file name. */
-  contents: Record<string, { text: string; sha256: string }>;
-  /** Files under `.aicontext/step-4-deliverables/`, relative to it, with `/` separators. */
-  deliverables: string[];
-  /** Files under `.aicontext/step-5-dev-plan/`, relative to it, with `/` separators. */
-  devPlan: string[];
+  /** Files directly in `.aicontext/`. */
+  files: AicontextFile[];
+  /** Content of the requirement and of every C file, by file name. */
+  texts: Record<string, string>;
+  /** Files under `.aicontext/step-4-deliverables/`. */
+  deliverables: AicontextFile[];
+  /** Files under `.aicontext/step-5-dev-plan/`. */
+  devPlan: AicontextFile[];
 };
 
 export type StepState = "done" | "todo" | "stale" | "invalid" | "blocked";
@@ -23,8 +36,11 @@ export type StepStatus = {
   step: StepNumber;
   state: StepState;
   detail: string;
-  /** What to do now. Only the first unfinished step has one. */
+  /** What to do now, in words. Only the first unfinished step has one. */
   action?: string;
+  /** What that action is: run the agent, or answer the questions in `file`. */
+  next?: "run" | "answer";
+  file?: string;
 };
 
 export type DeliverableKey = "refined-prd" | "trd" | "api-contract" | "migrations" | "prototype";
@@ -38,12 +54,18 @@ export type Deliverable = {
 export type WorkspaceStatus = {
   /** What setup still has to create. Empty when the workspace is ready. */
   missingSetup: string[];
-  /** File names directly in `.aicontext/`. */
-  files: string[];
+  /** Files directly in `.aicontext/`. */
+  files: AicontextFile[];
   steps: StepStatus[];
-  step4: { isUnlocked: boolean; deliverables: Deliverable[]; files: string[] };
-  step5: { isUnlocked: boolean; isDone: boolean; files: string[] };
+  step4: { isUnlocked: boolean; deliverables: Deliverable[]; files: AicontextFile[] };
+  step5: { isUnlocked: boolean; isDone: boolean; files: AicontextFile[] };
 };
+
+/** A Claude run started from ui-wizard. */
+export type Job = { label: string; state: "running" | "done" | "failed"; message?: string };
+
+/** What the server tells the browser about a workspace. */
+export type StatusResult = { status: WorkspaceStatus; job: Job | null } | { error: string };
 
 type Json = {
   source?: { path?: unknown; sha256?: unknown };
@@ -62,47 +84,63 @@ function parseJson(text: string | undefined): Json | null {
   }
 }
 
-const latestResult = (step: StepNumber, files: string[]) =>
-  filesOfStep(step, files).findLast((file) => file.subStep === "C")?.name;
+const latestResult = (step: StepNumber, files: AicontextFile[]) =>
+  filesOfStep(step, namesOf(files)).findLast((file) => file.subStep === "C")?.name;
+
+const hashOf = (name: string, files: AicontextFile[]) => files.find((file) => file.name === name)?.sha256;
+
+/** The SHA-256 a result recorded, or null when it has none (the agent may be unable to compute it). */
+const recordedHash = (value: unknown) =>
+  typeof value === "string" && /^[0-9a-f]{64}$/i.test(value) ? value.toLowerCase() : null;
+
+/** Nothing to compare with: the step counts as done, and says what cannot be told. */
+const unverified = (name: string) =>
+  ({ state: "done", detail: `${name} (no hash recorded, so a changed input cannot be detected)` }) as const;
 
 /** Checks a step whose newest file is its result (C): readable, and built from the current input. */
-function checkResult(step: StepNumber, name: string, snapshot: WorkspaceSnapshot): Pick<StepStatus, "state" | "detail" | "action"> {
-  const result = parseJson(snapshot.contents[name]?.text);
-  const redo = `Run step ${step} again`;
-  if (!result) return { state: "invalid", detail: `${name} is not valid JSON.`, action: redo };
+function checkResult(step: StepNumber, name: string, snapshot: WorkspaceSnapshot): Pick<StepStatus, "state" | "detail" | "action" | "next"> {
+  const result = parseJson(snapshot.texts[name]);
+  const redo = { action: `Run step ${step} again`, next: "run" as const };
+  if (!result) return { state: "invalid", detail: `${name} is not valid JSON.`, ...redo };
 
   if (step === 1) {
     // A PRD given to the skill in a terminal may live elsewhere: only the one ui-wizard saves is compared.
-    const requirement = snapshot.contents[REQUIREMENT_FILE];
     const isOurs = String(result.source?.path ?? "").endsWith(REQUIREMENT_FILE);
-    if (isOurs && requirement?.sha256 !== result.source?.sha256) {
-      return { state: "stale", detail: `The requirement changed after ${name} was written.`, action: redo };
+    const recorded = recordedHash(result.source?.sha256);
+    if (isOurs && !recorded) return unverified(name);
+    if (isOurs && hashOf(REQUIREMENT_FILE, snapshot.files) !== recorded) {
+      return { state: "stale", detail: `The requirement changed after ${name} was written.`, ...redo };
     }
     return { state: "done", detail: name };
   }
 
   const inputName = latestResult((step - 1) as StepNumber, snapshot.files)!;
-  if (result.input?.sha256 !== snapshot.contents[inputName]?.sha256) {
-    return { state: "stale", detail: `${name} was not built from the current ${inputName}.`, action: redo };
+  const recorded = recordedHash(result.input?.sha256);
+  if (!recorded) return unverified(name);
+  if (hashOf(inputName, snapshot.files) !== recorded) {
+    return { state: "stale", detail: `${name} was not built from the current ${inputName}.`, ...redo };
   }
   return { state: "done", detail: name };
 }
 
 function checkStep(step: StepNumber, snapshot: WorkspaceSnapshot): StepStatus {
-  const latest = filesOfStep(step, snapshot.files).at(-1);
+  const latest = filesOfStep(step, namesOf(snapshot.files)).at(-1);
 
   if (!latest) {
-    const needsRequirement = step === 1 && !snapshot.files.includes(REQUIREMENT_FILE);
+    const needsRequirement = step === 1 && !namesOf(snapshot.files).includes(REQUIREMENT_FILE);
     return {
       step,
       state: "todo",
       detail: "Not started.",
       action: needsRequirement ? `Add the requirement (${REQUIREMENT_FILE})` : "Run the agent to write the first questions",
+      next: needsRequirement ? undefined : "run",
     };
   }
-  if (latest.subStep === "A") return { step, state: "todo", detail: `Questions waiting: ${latest.name}`, action: "Answer the questions" };
+  if (latest.subStep === "A") {
+    return { step, state: "todo", detail: `Questions waiting: ${latest.name}`, action: "Answer the questions", next: "answer", file: latest.name };
+  }
   if (latest.subStep === "B") {
-    return { step, state: "todo", detail: `Answers saved: ${latest.name}`, action: "Run the agent to conclude or ask more" };
+    return { step, state: "todo", detail: `Answers saved: ${latest.name}`, action: "Run the agent to conclude or ask more", next: "run" };
   }
   return { step, ...checkResult(step, latest.name, snapshot) };
 }
@@ -111,7 +149,7 @@ function checkSteps(snapshot: WorkspaceSnapshot): StepStatus[] {
   let isPreviousDone = true;
   return ([1, 2, 3] as const).map((step) => {
     if (!isPreviousDone) {
-      const hasFiles = filesOfStep(step, snapshot.files).length > 0;
+      const hasFiles = filesOfStep(step, namesOf(snapshot.files)).length > 0;
       const detail = hasFiles ? "Has files, but an earlier step is not complete." : "Waiting for the earlier step.";
       return { step, state: "blocked", detail };
     }
@@ -126,10 +164,10 @@ const nonEmpty = (value: unknown) => Array.isArray(value) && value.length > 0;
 
 function checkDeliverables(snapshot: WorkspaceSnapshot): Deliverable[] {
   const designName = latestResult(2, snapshot.files);
-  const design = designName ? parseJson(snapshot.contents[designName]?.text) : null;
+  const design = designName ? parseJson(snapshot.texts[designName]) : null;
   const databases = design?.stack?.databases;
 
-  const has = (pattern: RegExp) => snapshot.deliverables.some((file) => pattern.test(file));
+  const has = (pattern: RegExp) => snapshot.deliverables.some((file) => pattern.test(file.name));
   // Until a design exists, nothing can be ruled out.
   const state = (isNeeded: boolean, pattern: RegExp): Deliverable["state"] =>
     has(pattern) ? "done" : design && !isNeeded ? "not-needed" : "missing";
@@ -167,7 +205,7 @@ export function checkWorkspace(snapshot: WorkspaceSnapshot): WorkspaceStatus {
     step4: { isUnlocked: areStepsDone, deliverables, files: snapshot.deliverables },
     step5: {
       isUnlocked: areStepsDone && deliverables.every((deliverable) => deliverable.state !== "missing"),
-      isDone: snapshot.devPlan.includes("index.md"),
+      isDone: namesOf(snapshot.devPlan).includes("index.md"),
       files: snapshot.devPlan,
     },
   };

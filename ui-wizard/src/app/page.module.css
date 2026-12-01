@@ -80,29 +80,3 @@
   background: var(--foreground);
   color: var(--background);
 }
-
-.checklist {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.checklist ol,
-.checklist ul {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.checklist h2 {
-  font-size: 1rem;
-}
-
-.checklist button {
-  font: inherit;
-  padding: 8px 12px;
-  border: 1px solid #888;
-  border-radius: 6px;
-  cursor: pointer;
-}
