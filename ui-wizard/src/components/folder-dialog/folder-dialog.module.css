@@ -1,0 +1,83 @@
+.dialog {
+  /* The global reset removes the browser's centring margin. */
+  margin: auto;
+  width: min(560px, 92vw);
+  padding: 16px;
+  border: 1px solid #888;
+  border-radius: 8px;
+  color: var(--foreground);
+  background: var(--background);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.dialog input,
+.dialog button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid #888;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.dialog button {
+  cursor: pointer;
+}
+
+.pathRow {
+  display: flex;
+  gap: 8px;
+}
+
+.pathRow input {
+  flex: 1;
+  min-width: 0;
+}
+
+.tree {
+  list-style: none;
+  height: 50vh;
+  overflow: auto;
+  margin-top: 12px;
+}
+
+.children {
+  list-style: none;
+  padding-left: 20px;
+}
+
+.node {
+  display: flex;
+  align-items: center;
+}
+
+.dialog .arrow {
+  width: 28px;
+  flex-shrink: 0;
+  border: 0;
+  padding: 2px;
+}
+
+.dialog .name {
+  border-color: transparent;
+  padding: 2px 6px;
+}
+
+.dialog .name[aria-pressed="true"] {
+  color: var(--background);
+  background: var(--foreground);
+}
+
+.selected {
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
