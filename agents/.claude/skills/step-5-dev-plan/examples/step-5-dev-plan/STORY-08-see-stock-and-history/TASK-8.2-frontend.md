@@ -5,7 +5,7 @@
 > As a warehouse staff member, inventory manager or auditor, I want that stock on hand and movement history to be visible per SKU and location at any time so that I know what is available and who moved it.
 
 - Requirement: REQ-007 See stock and history
-- Use case: UC-007 · Endpoints: API-008, API-009
+- Use case: USC-007 · Endpoints: API-008, API-009
 - Previous: [TASK-8.1](../STORY-08-see-stock-and-history/TASK-8.1-backend.md) · Next: [TASK-9.1](../STORY-09-movements-are-permanent/TASK-9.1-backend.md)
 
 ## Sub-tasks
@@ -25,7 +25,7 @@ Add the listStockLevels and listMovements calls, with infinite query hooks. Put 
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-- **Refs:** EPIC-1 › STORY-8 › TASK-8.2 · UC-007, API-008, API-009
+- **Refs:** EPIC-1 › STORY-8 › TASK-8.2 · USC-007, API-008, API-009
 - **Where:** `apps/web/src/api-client/`, `apps/web/src/features/stock/`
 - **Done when:** Hook tests with a mocked API pass, and the build, lint and tests still pass
 - **Commit:** `SUB-8.2.1: Add the listStockLevels and listMovements calls`
@@ -40,7 +40,7 @@ Build the stock screen: on hand per location and the total for a SKU, in `apps/w
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-- **Refs:** EPIC-1 › STORY-8 › TASK-8.2 · UC-007, CONV-005
+- **Refs:** EPIC-1 › STORY-8 › TASK-8.2 · USC-007, CONV-005
 - **Where:** `apps/web/src/features/stock/`, prototype `step-4-deliverables/prototype/index.html`
 - **Done when:** Component tests pass, and the screen matches the prototype page, and the build, lint and tests still pass
 - **Commit:** `SUB-8.2.2: Build the stock screen`
@@ -55,7 +55,7 @@ Build the history screen: filter by SKU, location and dates, in `apps/web/src/fe
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-- **Refs:** EPIC-1 › STORY-8 › TASK-8.2 · UC-007, CONV-005
+- **Refs:** EPIC-1 › STORY-8 › TASK-8.2 · USC-007, CONV-005
 - **Where:** `apps/web/src/features/stock/`, prototype `step-4-deliverables/prototype/history.html`
 - **Done when:** Component tests pass, and the screen matches the prototype page, and the build, lint and tests still pass
 - **Commit:** `SUB-8.2.3: Build the history screen`
@@ -66,11 +66,11 @@ Write component tests with the hooks mocked: the empty form, a success, and each
 
 **What to do**
 
-Write the scenario in `e2e/stock.spec.ts` against the running apps with the development seed: a user looks up A-100 across three locations, then filters its history. Cover AC-018, AC-019 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Write the scenario in `e2e/stock.spec.ts` against the running apps with the development seed: a user looks up A-100 across three locations, then filters its history. Cover ACC-018, ACC-019 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-- **Refs:** EPIC-1 › STORY-8 › TASK-8.2 · UC-007, AC-018, AC-019
+- **Refs:** EPIC-1 › STORY-8 › TASK-8.2 · USC-007, ACC-018, ACC-019
 - **Where:** `e2e/stock.spec.ts`
 - **Done when:** The test passes against the running apps, and the build, lint and tests still pass
 - **Blocked by:** OI-5 (see [open issues](../index.md#open-issues))

@@ -289,9 +289,11 @@ export type Step4Choice = {
  * The step 4 skills decide where their files go, so this call may write outside .aicontext/ (Edit is not scoped).
  */
 export function generateStep4Command(choice: Step4Choice, files: string[], options: CommandOptions = {}): ClaudeArgs {
-  const needed: [StepNumber, string][] = [[1, "PRD output"]];
-  if (choice.deliverable !== "refined-prd") needed.push([2, "architecture design"]);
-  if (choice.deliverable === "trd") needed.push([3, "technical guideline"]);
+  const needed: [StepNumber, string][] = [
+    [1, "PRD output"],
+    [2, "architecture design"],
+    [3, "technical guideline"],
+  ];
   const inputLines = needed.map(([step, label]) => `${label}: .aicontext/${find(step, "C", files)}`);
 
   const skillArguments = [choice.deliverable, choice.dialect, choice.apiFormat].filter(Boolean).join(" ");

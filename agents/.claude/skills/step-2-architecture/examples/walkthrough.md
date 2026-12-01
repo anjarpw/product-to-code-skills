@@ -5,7 +5,7 @@ Illustrative only: never copy this content into a real output.
 
 ## 1. Findings before asking
 - The PRD hash matches `source.sha256`.
-- The heaviest open question from step 1, Q-001 (weight 1), was concluded there: whole units only. Q-002 is still open and is carried over to `openQuestions`.
+- The heaviest open question from step 1, QRQ-001 (weight 1), was concluded there: whole units only. QRQ-002 is still open and is carried over to `openQuestions`.
 - The project folder is empty, so nothing can be confirmed from code.
 - Findings that shape the questions:
   - Staff need screens, and every write has rules (REQ-003 to REQ-006): both UI and API.
@@ -14,7 +14,7 @@ Illustrative only: never copy this content into a real output.
   - NFR-004 (unreliable Wi-Fi) means requests will be retried.
   - The domain has real rules (stock levels, permanent ledger, paired transfers), not plain CRUD.
 
-## 2. Questions, in order (W-001 to W-003 and the rest in round 1; W-004 and W-005 depend on those answers and are asked in round 2)
+## 2. Questions, in order (QAR-001 to QAR-003 and the rest in round 1; QAR-004 and QAR-005 depend on those answers and are asked in round 2)
 Each question is written from the findings. The `cleancode` MCP server supplies the framework and database options.
 
 | # | Question as shown | Options | Answer |

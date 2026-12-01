@@ -18,11 +18,11 @@
 
 **What to do**
 
-Write an end-to-end scenario: staff record a receipt with the wrong quantity, and a manager corrects it with an adjustment. Then the history shows both movements, the original unchanged and the correction with its reason (AC-020). Run it against the apps started with the development seed.
+Write an end-to-end scenario: staff record a receipt with the wrong quantity, and a manager corrects it with an adjustment. Then the history shows both movements, the original unchanged and the correction with its reason (ACC-020). Run it against the apps started with the development seed.
 
 This sub-task is blocked until an end-to-end tool is chosen (OI-5).
 
-- **Refs:** EPIC-1 › STORY-9 › TASK-9.2 · REQ-008, AC-020, UC-006, UC-007
+- **Refs:** EPIC-1 › STORY-9 › TASK-9.2 · REQ-008, ACC-020, USC-006, USC-007
 - **Where:** `e2e/ledger.spec.ts`
 - **Done when:** The history shows the receipt and the correcting adjustment, and the build, lint and tests still pass
 - **Blocked by:** OI-5 (see [open issues](../index.md#open-issues))

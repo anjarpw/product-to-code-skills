@@ -36,6 +36,19 @@ Keep the fixed words ("As", "I", "that", "to be", "so that") exactly, even when 
 
 For example: "As a warehouse staff member, I avoid that a stock level to be below zero when stock is issued so that stock is never promised when it is not there."
 
+## ID notation
+Every ID and question key is a prefix of at least three capital letters, a hyphen and a three-digit number, such as `REQ-001`. Use only the prefixes below. Number each kind on its own, from `001`, and never reuse a number.
+
+| Prefix | Identifies |
+|---|---|
+| `QRQ-` | a question of this step (`Question.key`) |
+| `ACT-` | an actor |
+| `ENT-` | an entity |
+| `REQ-` | a requirement |
+| `ACC-` | an acceptance criterion |
+| `NFR-` | a non-functional requirement |
+| `DOD-` | a definition of done item |
+
 ## References
 These are shared knowledge docs in `.claude/doc/`, next to the skills. Read only the sections listed, when the step reaches them. If a file is missing, for example after copying the skills elsewhere, continue without it.
 
@@ -49,7 +62,7 @@ These are shared knowledge docs in `.claude/doc/`, next to the skills. Read only
 ### Phase A: ask
 A1. Read the PRD, and every earlier A and B file. Check the PRD hash against `source.sha256` of an existing output, if any.
 A2. Extract, in your head, the summary, actors, entities and relationships, business rules, requirements, acceptance criteria and non-functional needs. Cover failure and edge cases, not only the happy path. Note every gap and contradiction.
-A3. Turn the gaps into questions (`Question[]`): a `key` such as `Q-001`, a `prompt` that says what you noticed and why it matters, a `weight` (0 to 1: 1 when the answer would change the entity model or scope, 0.2 for a detail) and `fields` that say how to answer. Prefer a `choice` with `allowOther`. Heaviest first; ask nothing the PRD already answers. From the second time on, read the answers first as the general-questioner skill describes and ask only what is still open: an `INVALID` answer, a question of weight 0.8 or more that is `NEED_ELABORATION` or `UNANSWERED`, or a gap the answers opened. Write the array to `.aicontext/S1<nn>A-req-refinement-wizard-questions.json` and stop. Write no other file. When nothing more needs asking, go on to Phase C instead.
+A3. Turn the gaps into questions (`Question[]`): a `key` such as `QRQ-001`, a `prompt` that says what you noticed and why it matters, a `weight` (0 to 1: 1 when the answer would change the entity model or scope, 0.2 for a detail) and `fields` that say how to answer. Prefer a `choice` with `allowOther`. Heaviest first; ask nothing the PRD already answers. From the second time on, read the answers first as the general-questioner skill describes and ask only what is still open: an `INVALID` answer, a question of weight 0.8 or more that is `NEED_ELABORATION` or `UNANSWERED`, or a gap the answers opened. Write the array to `.aicontext/S1<nn>A-req-refinement-wizard-questions.json` and stop. Write no other file. When nothing more needs asking, go on to Phase C instead.
 
 ### Phase C: complete
 C1. Extract the content as in step A2, and apply the answers: write what the user concluded into the matching requirement, constraint or assumption. Mark any criterion you added as `"origin": "inferred"`.

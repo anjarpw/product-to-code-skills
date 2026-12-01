@@ -1,11 +1,11 @@
 [
   {
-    "key": "W-004",
+    "key": "QAR-004",
     "round": 2,
     "prompt": "Which Node.js framework? Options from `getFrameworkOptions(\"javascript\", \"backend\")`, without Next.js, which was not chosen.",
     "answers": {
-      "W-004.backend-framework": {
-        "key": "W-004.backend-framework",
+      "QAR-004.backend-framework": {
+        "key": "QAR-004.backend-framework",
         "type": "choice",
         "label": "Backend framework",
         "required": true,
@@ -31,12 +31,12 @@
     "status": "CONCLUDED"
   },
   {
-    "key": "W-005",
+    "key": "QAR-005",
     "round": 2,
     "prompt": "We found that React and Node.js share one language (TypeScript). Do you want a monorepo?",
     "answers": {
-      "W-005.monorepo": {
-        "key": "W-005.monorepo",
+      "QAR-005.monorepo": {
+        "key": "QAR-005.monorepo",
         "type": "choice",
         "label": "Monorepo",
         "required": true,

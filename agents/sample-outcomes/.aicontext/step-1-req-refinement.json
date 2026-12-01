@@ -77,68 +77,68 @@
       "id": "REQ-001", "title": "Managers maintain SKUs", "priority": "must",
       "actors": ["ACT-002"], "entities": ["ENT-001"],
       "acceptance_criteria": [
-        {"id": "AC-001", "given": "a signed-in manager", "when": "they create a SKU with a new code, a name and a unit", "then": "the SKU is active and can be received", "origin": "stated"},
-        {"id": "AC-002", "given": "a SKU with code A-100", "when": "a manager creates another SKU with code A-100", "then": "it is refused and no SKU is created", "origin": "inferred"},
-        {"id": "AC-003", "given": "an inactive SKU", "when": "staff try to receive, issue or transfer it", "then": "the movement is refused", "origin": "stated"}
+        {"id": "ACC-001", "given": "a signed-in manager", "when": "they create a SKU with a new code, a name and a unit", "then": "the SKU is active and can be received", "origin": "stated"},
+        {"id": "ACC-002", "given": "a SKU with code A-100", "when": "a manager creates another SKU with code A-100", "then": "it is refused and no SKU is created", "origin": "inferred"},
+        {"id": "ACC-003", "given": "an inactive SKU", "when": "staff try to receive, issue or transfer it", "then": "the movement is refused", "origin": "stated"}
       ]
     },
     {
       "id": "REQ-002", "title": "Managers maintain locations", "priority": "must",
       "actors": ["ACT-002"], "entities": ["ENT-002"],
       "acceptance_criteria": [
-        {"id": "AC-004", "given": "a signed-in manager", "when": "they create a location with a new code and name", "then": "staff can be assigned to it", "origin": "stated"},
-        {"id": "AC-005", "given": "a location that still holds stock", "when": "a manager deactivates it", "then": "it is refused with the SKUs still on hand", "origin": "inferred"}
+        {"id": "ACC-004", "given": "a signed-in manager", "when": "they create a location with a new code and name", "then": "staff can be assigned to it", "origin": "stated"},
+        {"id": "ACC-005", "given": "a location that still holds stock", "when": "a manager deactivates it", "then": "it is refused with the SKUs still on hand", "origin": "inferred"}
       ]
     },
     {
       "id": "REQ-003", "title": "Record stock in", "priority": "must",
       "actors": ["ACT-001"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
-        {"id": "AC-006", "given": "40 units of A-100 on hand at WH-1", "when": "assigned staff receive 100 units with delivery note DN-7", "then": "140 are on hand and a receipt with reference DN-7 is recorded", "origin": "stated"},
-        {"id": "AC-007", "given": "assigned staff", "when": "they submit a quantity of 0 or less", "then": "it is refused", "origin": "inferred"},
-        {"id": "AC-008", "given": "staff not assigned to WH-2", "when": "they try to record a receipt at WH-2", "then": "it is refused", "origin": "stated"}
+        {"id": "ACC-006", "given": "40 units of A-100 on hand at WH-1", "when": "assigned staff receive 100 units with delivery note DN-7", "then": "140 are on hand and a receipt with reference DN-7 is recorded", "origin": "stated"},
+        {"id": "ACC-007", "given": "assigned staff", "when": "they submit a quantity of 0 or less", "then": "it is refused", "origin": "inferred"},
+        {"id": "ACC-008", "given": "staff not assigned to WH-2", "when": "they try to record a receipt at WH-2", "then": "it is refused", "origin": "stated"}
       ]
     },
     {
       "id": "REQ-004", "title": "Record stock out", "priority": "must",
       "actors": ["ACT-001"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
-        {"id": "AC-009", "given": "140 units on hand", "when": "staff issue 30", "then": "110 are on hand and an issue is recorded", "origin": "stated"},
-        {"id": "AC-010", "given": "10 units on hand", "when": "staff issue 11", "then": "it is refused, saying 10 are available, and nothing changes", "origin": "stated"},
-        {"id": "AC-011", "given": "10 units on hand", "when": "two staff each issue 10 at the same moment", "then": "exactly one succeeds and on hand is 0, never negative", "origin": "inferred"}
+        {"id": "ACC-009", "given": "140 units on hand", "when": "staff issue 30", "then": "110 are on hand and an issue is recorded", "origin": "stated"},
+        {"id": "ACC-010", "given": "10 units on hand", "when": "staff issue 11", "then": "it is refused, saying 10 are available, and nothing changes", "origin": "stated"},
+        {"id": "ACC-011", "given": "10 units on hand", "when": "two staff each issue 10 at the same moment", "then": "exactly one succeeds and on hand is 0, never negative", "origin": "inferred"}
       ]
     },
     {
       "id": "REQ-005", "title": "Transfer between locations", "priority": "must",
       "actors": ["ACT-001"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
-        {"id": "AC-012", "given": "50 units at WH-1 and 0 at WH-2", "when": "staff transfer 20 from WH-1 to WH-2", "then": "30 are at WH-1, 20 at WH-2, and the two movements share one transfer", "origin": "stated"},
-        {"id": "AC-013", "given": "5 units at WH-1", "when": "staff transfer 20 from WH-1 to WH-2", "then": "it is refused and neither location changes", "origin": "stated"},
-        {"id": "AC-014", "given": "any stock at WH-1", "when": "staff transfer from WH-1 to WH-1", "then": "it is refused", "origin": "inferred"}
+        {"id": "ACC-012", "given": "50 units at WH-1 and 0 at WH-2", "when": "staff transfer 20 from WH-1 to WH-2", "then": "30 are at WH-1, 20 at WH-2, and the two movements share one transfer", "origin": "stated"},
+        {"id": "ACC-013", "given": "5 units at WH-1", "when": "staff transfer 20 from WH-1 to WH-2", "then": "it is refused and neither location changes", "origin": "stated"},
+        {"id": "ACC-014", "given": "any stock at WH-1", "when": "staff transfer from WH-1 to WH-1", "then": "it is refused", "origin": "inferred"}
       ]
     },
     {
       "id": "REQ-006", "title": "Adjust after a physical count", "priority": "must",
       "actors": ["ACT-002"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
-        {"id": "AC-015", "given": "100 units on hand", "when": "a manager records a count of 95 with reason \"damaged\"", "then": "95 are on hand and an adjustment of -5 with that reason is recorded", "origin": "stated"},
-        {"id": "AC-016", "given": "a manager on the adjustment form", "when": "they submit without a reason", "then": "it is refused", "origin": "stated"},
-        {"id": "AC-017", "given": "warehouse staff", "when": "they try to record an adjustment", "then": "it is refused", "origin": "stated"}
+        {"id": "ACC-015", "given": "100 units on hand", "when": "a manager records a count of 95 with reason \"damaged\"", "then": "95 are on hand and an adjustment of -5 with that reason is recorded", "origin": "stated"},
+        {"id": "ACC-016", "given": "a manager on the adjustment form", "when": "they submit without a reason", "then": "it is refused", "origin": "stated"},
+        {"id": "ACC-017", "given": "warehouse staff", "when": "they try to record an adjustment", "then": "it is refused", "origin": "stated"}
       ]
     },
     {
       "id": "REQ-007", "title": "See stock and history", "priority": "must",
       "actors": ["ACT-001", "ACT-002", "ACT-003"], "entities": ["ENT-003", "ENT-004"],
       "acceptance_criteria": [
-        {"id": "AC-018", "given": "stock of A-100 at three locations", "when": "a user looks up A-100", "then": "they see on hand per location and the total", "origin": "stated"},
-        {"id": "AC-019", "given": "movements over several months", "when": "a user filters history by SKU, location and dates", "then": "they see matching movements, each with type, quantity, who and when", "origin": "stated"}
+        {"id": "ACC-018", "given": "stock of A-100 at three locations", "when": "a user looks up A-100", "then": "they see on hand per location and the total", "origin": "stated"},
+        {"id": "ACC-019", "given": "movements over several months", "when": "a user filters history by SKU, location and dates", "then": "they see matching movements, each with type, quantity, who and when", "origin": "stated"}
       ]
     },
     {
       "id": "REQ-008", "title": "Movements are permanent", "priority": "must",
       "actors": ["ACT-001", "ACT-002"], "entities": ["ENT-004"],
       "acceptance_criteria": [
-        {"id": "AC-020", "given": "a recorded movement", "when": "anyone tries to edit or delete it", "then": "it is refused, and a correction must be recorded as a new movement", "origin": "stated"}
+        {"id": "ACC-020", "given": "a recorded movement", "when": "anyone tries to edit or delete it", "then": "it is refused, and a correction must be recorded as a new movement", "origin": "stated"}
       ]
     }
   ],
@@ -151,17 +151,17 @@
   ],
   "constraints": ["Users sign in with the company's existing single sign-on"],
   "definition_of_done": [
-    {"id": "DOD-001", "statement": "SKUs and locations can be maintained with their rules", "verified_by": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-005"]},
-    {"id": "DOD-002", "statement": "Receipts and issues keep stock correct and never negative, also under concurrency", "verified_by": ["AC-006", "AC-007", "AC-008", "AC-009", "AC-010", "AC-011"]},
-    {"id": "DOD-003", "statement": "Transfers are all-or-nothing", "verified_by": ["AC-012", "AC-013", "AC-014"]},
-    {"id": "DOD-004", "statement": "Adjustments are manager-only and always explained", "verified_by": ["AC-015", "AC-016", "AC-017"]},
-    {"id": "DOD-005", "statement": "Stock and a permanent, attributed history are visible", "verified_by": ["AC-018", "AC-019", "AC-020"]}
+    {"id": "DOD-001", "statement": "SKUs and locations can be maintained with their rules", "verified_by": ["ACC-001", "ACC-002", "ACC-003", "ACC-004", "ACC-005"]},
+    {"id": "DOD-002", "statement": "Receipts and issues keep stock correct and never negative, also under concurrency", "verified_by": ["ACC-006", "ACC-007", "ACC-008", "ACC-009", "ACC-010", "ACC-011"]},
+    {"id": "DOD-003", "statement": "Transfers are all-or-nothing", "verified_by": ["ACC-012", "ACC-013", "ACC-014"]},
+    {"id": "DOD-004", "statement": "Adjustments are manager-only and always explained", "verified_by": ["ACC-015", "ACC-016", "ACC-017"]},
+    {"id": "DOD-005", "statement": "Stock and a permanent, attributed history are visible", "verified_by": ["ACC-018", "ACC-019", "ACC-020"]}
   ],
   "assumptions": ["Each SKU has one unit of measure, with no conversions", "Locations are whole warehouses; there are no bins or shelves", "A retried request from a handheld device must not record the same movement twice"],
   "open_questions": [
-    {"id": "Q-001", "question": "Are quantities always whole units, or can a SKU be measured in fractions such as kilograms?", "blocking": true, "answer": "Whole units only for now"},
-    {"id": "Q-002", "question": "Will bin or shelf locations inside a warehouse be needed later?", "blocking": false, "answer": null},
-    {"id": "Q-003", "question": "What does \"quick\" mean for a stock lookup, for example a response time?", "blocking": false, "answer": null},
-    {"id": "Q-004", "question": "Do large issues need a manager's approval?", "blocking": false, "answer": null}
+    {"id": "QRQ-001", "question": "Are quantities always whole units, or can a SKU be measured in fractions such as kilograms?", "blocking": true, "answer": "Whole units only for now"},
+    {"id": "QRQ-002", "question": "Will bin or shelf locations inside a warehouse be needed later?", "blocking": false, "answer": null},
+    {"id": "QRQ-003", "question": "What does \"quick\" mean for a stock lookup, for example a response time?", "blocking": false, "answer": null},
+    {"id": "QRQ-004", "question": "Do large issues need a manager's approval?", "blocking": false, "answer": null}
   ]
 }

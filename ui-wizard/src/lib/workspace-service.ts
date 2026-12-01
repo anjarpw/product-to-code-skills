@@ -7,6 +7,7 @@ import { jobOf, startJob } from "./claude-jobs";
 import { readWorkspace } from "./read-workspace";
 import * as commands from "./step-commands/commands";
 import type { ClaudeArgs } from "./step-commands/commands";
+import { runInputs } from "./step-commands/inputs";
 import { toSubmissions } from "./step-commands/questions";
 import { REQUIREMENT_FILE, countAnswers, filesOfStep, stepFileName, type StepNumber } from "./step-commands/step-files";
 import { checkWorkspace, namesOf, type DeliverableKey, type StatusResult, type WorkspaceSnapshot } from "./step-commands/workspace-status";
@@ -71,20 +72,28 @@ export async function saveAnswers(rootDirectory: string, step: StepNumber, submi
 }
 
 /**
- * Hands the agent the input hashes. Left to compute them itself, it may be refused the tool and record null.
+ * Limits a run to its inputs: names them, blocks reading the other step files, and hands over the hashes.
+ * Left to compute those itself, the agent may be refused the tool and record null.
  */
-function withHashes(claude: ClaudeArgs, snapshot: WorkspaceSnapshot): ClaudeArgs {
-  // The requirement and the results are what steps record and check; `texts` holds exactly those.
+function withInputs(claude: ClaudeArgs, step: Parameters<typeof runInputs>[0], snapshot: WorkspaceSnapshot): ClaudeArgs {
+  const { inputs, excluded } = runInputs(step, namesOf(snapshot.files));
   const hashes = snapshot.files
-    .filter((file) => Object.hasOwn(snapshot.texts, file.name))
+    .filter((file) => inputs.includes(file.name))
     .map((file) => `.aicontext/${file.name} ${file.sha256}`);
-  if (hashes.length === 0) return claude;
+
   const note = [
     "",
-    "SHA-256 of the input files, computed by ui-wizard. Wherever you record or check the hash of one of these files, use this value and do not compute it yourself:",
+    "Your only inputs from outside this step are the files below. Do not read any other step file or requirement in .aicontext/, even if the skill mentions it. ui-wizard has already checked the hash chain.",
+    "The SHA-256 of each, computed by ui-wizard. Record or check hashes with these values and do not compute them yourself:",
     ...hashes,
   ];
-  return { ...claude, query: [claude.query, ...note].join("\n") };
+  const deny = excluded.map((name) => `Read(.aicontext/${name})`).join(",");
+
+  return {
+    // The list goes first: a flag that takes several values must not be the last one before the prompt.
+    args: deny ? { disallowedTools: deny, ...claude.args } : claude.args,
+    query: [claude.query, ...note].join("\n"),
+  };
 }
 
 function begin(request: Parameters<typeof startJob>[0]) {
@@ -126,7 +135,7 @@ export async function runStep(rootDirectory: string, step: StepNumber): Promise<
   begin({
     rootDirectory,
     label: `Step ${step}`,
-    claude: withHashes(claude, snapshot),
+    claude: withInputs(claude, step, snapshot),
     verify: async () => (await readWorkspace(rootDirectory)).files.some((file) => expected.includes(file.name)),
   });
 }
@@ -143,7 +152,7 @@ export async function generateDeliverable(rootDirectory: string, key: Deliverabl
   begin({
     rootDirectory,
     label: status.step4.deliverables.find((item) => item.key === key)!.label,
-    claude: withHashes(claude, snapshot),
+    claude: withInputs(claude, 4, snapshot),
     verify: async () =>
       (await read(rootDirectory)).status.step4.deliverables.some((item) => item.key === key && item.state === "done"),
   });
@@ -156,7 +165,7 @@ export async function generateDevPlan(rootDirectory: string): Promise<void> {
   begin({
     rootDirectory,
     label: "Development plan",
-    claude: withHashes(commands.generateStep5Command(namesOf(snapshot.files)), snapshot),
+    claude: withInputs(commands.generateStep5Command(namesOf(snapshot.files)), 5, snapshot),
     verify: async () => (await read(rootDirectory)).status.step5.isDone,
   });
 }

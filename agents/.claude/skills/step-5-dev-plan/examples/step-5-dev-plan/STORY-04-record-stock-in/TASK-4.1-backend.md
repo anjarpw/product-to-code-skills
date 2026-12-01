@@ -5,12 +5,12 @@
 > As a warehouse staff member, I want that a stock level to be increased when a positive quantity is received at my assigned location so that the quantity on hand matches what is physically there.
 
 - Requirement: REQ-003 Record stock in
-- Use case: UC-003 · Endpoints: API-004
+- Use case: USC-003 · Endpoints: API-004
 - Previous: [TASK-3.2](../STORY-03-maintain-locations/TASK-3.2-frontend.md) · Next: [TASK-4.2](../STORY-04-record-stock-in/TASK-4.2-frontend.md)
 
 ## Sub-tasks
 
-- [ ] [SUB-4.1.1](#sub-411-write-failing-unit-tests-for-receive-stock-uc-003-from-its-acceptance-criteria-mocking-stocklevelrepository-movementrepository-skurepository-locationrepository-and-clock) Write failing unit tests for Receive stock (UC-003) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository, LocationRepository and Clock
+- [ ] [SUB-4.1.1](#sub-411-write-failing-unit-tests-for-receive-stock-usc-003-from-its-acceptance-criteria-mocking-stocklevelrepository-movementrepository-skurepository-locationrepository-and-clock) Write failing unit tests for Receive stock (USC-003) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository, LocationRepository and Clock
 - [ ] [SUB-4.1.2](#sub-412-create-the-in-memory-fakes-inmemorystocklevelrepository-inmemorymovementrepository-and-fixedclock-each-implementing-its-port) Create the in-memory fakes InMemoryStockLevelRepository, InMemoryMovementRepository and FixedClock, each implementing its port
 - [ ] [SUB-4.1.3](#sub-413-implement-stocklevelreceive-adds-the-quantity-and-returns-the-receipt-movement-with-its-reference) Implement StockLevel.receive: adds the quantity and returns the receipt movement with its reference
 - [ ] [SUB-4.1.4](#sub-414-implement-recordreceipt-staff-assigned-to-the-location-only-refuse-an-inactive-sku-or-location-one-transaction-that-locks-the-stock-row) Implement RecordReceipt: staff assigned to the location only; refuse an inactive SKU or location; one transaction that locks the stock row
@@ -19,20 +19,20 @@
 
 ---
 
-## SUB-4.1.1 Write failing unit tests for Receive stock (UC-003) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository, LocationRepository and Clock
+## SUB-4.1.1 Write failing unit tests for Receive stock (USC-003) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository, LocationRepository and Clock
 
 **What to do**
 
 Create the unit tests for Receive stock in `apps/api/test/unit/movements/`, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
 
-- **AC-003:** given an inactive SKU, when staff try to receive, issue or transfer it, then the movement is refused.
-- **AC-006:** given 40 units of A-100 on hand at WH-1, when assigned staff receive 100 units with delivery note DN-7, then 140 are on hand and a receipt with reference DN-7 is recorded.
-- **AC-007:** given assigned staff, when they submit a quantity of 0 or less, then it is refused.
-- **AC-008:** given staff not assigned to WH-2, when they try to record a receipt at WH-2, then it is refused.
+- **ACC-003:** given an inactive SKU, when staff try to receive, issue or transfer it, then the movement is refused.
+- **ACC-006:** given 40 units of A-100 on hand at WH-1, when assigned staff receive 100 units with delivery note DN-7, then 140 are on hand and a receipt with reference DN-7 is recorded.
+- **ACC-007:** given assigned staff, when they submit a quantity of 0 or less, then it is refused.
+- **ACC-008:** given staff not assigned to WH-2, when they try to record a receipt at WH-2, then it is refused.
 
 Construct the use case with mocks of StockLevelRepository, MovementRepository, SkuRepository, LocationRepository and Clock, and assert both the result and the calls to the ports, for example that nothing is saved when a criterion says the request is refused. Commit them as expected failures with vitest's `test.fails`, so they fail only because the use case still throws NotImplementedError while the suite stays green. The use case sub-task turns them into normal tests. Do not implement anything in this commit.
 
-- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · UC-003, AC-003, AC-006, AC-007, AC-008
+- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · USC-003, ACC-003, ACC-006, ACC-007, ACC-008
 - **Where:** `apps/api/test/unit/movements/`
 - **Done when:** The new tests are committed as expected failures (`test.fails`) and fail only because the behaviour is missing, and the build, lint and tests still pass
 - **Commit:** `SUB-4.1.1: Add expected-failure unit tests for Receive stock`
@@ -47,7 +47,7 @@ Write InMemoryStockLevelRepository, InMemoryMovementRepository and FixedClock in
 
 Add a contract test per port that runs against any implementation. The fake passes it now, and the Drizzle implementation must pass the same test in the repository sub-task of this task.
 
-- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · UC-003
+- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · USC-003
 - **Where:** `apps/api/test/unit/fakes/`
 - **Done when:** The fakes pass the shared contract tests for their ports, and the build, lint and tests still pass
 - **Commit:** `SUB-4.1.2: Add in-memory fakes for Receive stock`
@@ -62,7 +62,7 @@ In `apps/api/src/domain/`, replace the NotImplementedError in StockLevel.receive
 
 The rules to hold, from step 1: the quantity on hand changes only through a stock movement. Add domain unit tests for every rule you implement, including the refusals. No NestJS, Drizzle or other framework imports.
 
-- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · UC-003, ENT-003, ENT-004, CONV-002
+- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · USC-003, ENT-003, ENT-004, CONV-002
 - **Where:** `apps/api/src/domain/`
 - **Done when:** The domain unit tests pass, and the build, lint and tests still pass
 - **Commit:** `SUB-4.1.3: Implement StockLevel.receive`
@@ -77,7 +77,7 @@ In `apps/api/src/application/`, replace the NotImplementedError in RecordReceipt
 
 Turn the expected failures from SUB-4.1.1 into normal tests (`test.fails` to `test`) and make them pass without changing what they assert. If a test turns out to be wrong, fix it in a separate commit with a reason, not silently in this one.
 
-- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · UC-003, AC-008, ENT-005
+- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · USC-003, ACC-008, ENT-005
 - **Where:** `apps/api/src/application/`
 - **Done when:** Every unit test from SUB-4.1.1 passes, and the build, lint and tests still pass
 - **Commit:** `SUB-4.1.4: Implement RecordReceipt`
@@ -92,7 +92,7 @@ In `apps/api/src/adapters/http/`, fill in the controller method for `POST /api/r
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 `unauthenticated`; 403 `not_assigned`; 409 `sku_inactive`; 409 `location_inactive`; 422 `validation_failed`. Compare request and response with the `recordReceipt` operation in `step-4-deliverables/api/openapi.yaml`.
 
-- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · API-004, UC-003, ReceiptRequest, MovementResult
+- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · API-004, USC-003, ReceiptRequest, MovementResult
 - **Where:** `apps/api/src/adapters/http/`, `step-4-deliverables/api/openapi.yaml` (`recordReceipt`)
 - **Done when:** HTTP tests cover 201 and every listed error, and the build, lint and tests still pass
 - **Commit:** `SUB-4.1.5: Add the endpoint POST /api/receipts (API-004)`
@@ -107,7 +107,7 @@ Implement the repository layer: DrizzleStockLevelRepository and DrizzleMovementR
 
 Run the port contract tests from this task against the Drizzle implementation as well as the fake. Keep SQL details here: no Drizzle types leak into application or domain (2.6). If a test needs two connections at the same time, use the harness's opt-out from the per-test rollback.
 
-- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · UC-003, stock_levels, stock_movements, ADR-003, CONV-003
+- **Refs:** EPIC-1 › STORY-4 › TASK-4.1 · USC-003, stock_levels, stock_movements, ADR-003, CONV-003
 - **Where:** `apps/api/src/adapters/persistence/`, `apps/api/test/integration/`
 - **Done when:** The integration tests pass on PostgreSQL, and the build, lint and tests still pass
 - **Commit:** `SUB-4.1.6: Implement the stock level and movement repositories`

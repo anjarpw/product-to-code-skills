@@ -20,9 +20,9 @@
 
 **What to do**
 
-Add a type-level test that fails to compile if `MovementRepository` ever gains an update or delete method, for example by asserting that its keys are exactly the allowed ones. This keeps the append-only rule (ADR-004, AC-020) visible in code review, not only in the database.
+Add a type-level test that fails to compile if `MovementRepository` ever gains an update or delete method, for example by asserting that its keys are exactly the allowed ones. This keeps the append-only rule (ADR-004, ACC-020) visible in code review, not only in the database.
 
-- **Refs:** EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ADR-004, AC-020
+- **Refs:** EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ADR-004, ACC-020
 - **Where:** `apps/api/src/application/ports/`, `apps/api/test/unit/`
 - **Done when:** A type test fails to compile if an update or delete method is added, and the build, lint and tests still pass
 - **Commit:** `SUB-9.1.1: Write a contract test`
@@ -33,9 +33,9 @@ Add a type-level test that fails to compile if `MovementRepository` ever gains a
 
 **What to do**
 
-Add an HTTP test that PATCH and DELETE on `/api/movements/{id}` answer 404, and that no controller declares such a route, for example by listing the registered routes. There is nothing to implement: the test protects against someone adding one later (AC-020). A correction is always a new movement, such as an adjustment.
+Add an HTTP test that PATCH and DELETE on `/api/movements/{id}` answer 404, and that no controller declares such a route, for example by listing the registered routes. There is nothing to implement: the test protects against someone adding one later (ACC-020). A correction is always a new movement, such as an adjustment.
 
-- **Refs:** EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, AC-020
+- **Refs:** EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ACC-020
 - **Where:** `apps/api/src/adapters/http/`
 - **Done when:** PATCH and DELETE on /api/movements/{id} answer 404, and no controller defines them, and the build, lint and tests still pass
 - **Commit:** `SUB-9.1.2: Write an HTTP test`
@@ -48,7 +48,7 @@ Add an HTTP test that PATCH and DELETE on `/api/movements/{id}` answer 404, and 
 
 Add an integration test that connects as the application role and checks that both an UPDATE and a DELETE on stock_movements fail with permission denied (ADR-004). Also check that recorded_by and recorded_at are set on every movement, which NFR-002 needs. If SUB-1.4.3 already added the first check, extend that test instead of duplicating it.
 
-- **Refs:** EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ADR-004, stock_movements, NFR-002, AC-020
+- **Refs:** EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ADR-004, stock_movements, NFR-002, ACC-020
 - **Where:** `apps/api/test/integration/`
 - **Done when:** Both statements fail with permission denied, and the build, lint and tests still pass
 - **Commit:** `SUB-9.1.3: Write an integration test`

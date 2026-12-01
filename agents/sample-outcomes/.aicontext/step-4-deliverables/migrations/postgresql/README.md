@@ -26,12 +26,12 @@ Roll back with `0001-create-schema.down.sql`. Each file runs in one transaction,
 | Stock never below zero (NFR-001, ADR-003) | `stock_levels.on_hand CHECK (on_hand >= 0)`, the backstop behind the row locks in the application |
 | The ledger is permanent (REQ-008, ADR-004) | `inventory_app` has no UPDATE, DELETE or TRUNCATE on `stock_movements` |
 | A retry never records twice (ADR-007) | `UNIQUE (idempotency_key, type)`; the two movements of a transfer share a key |
-| Adjustments have a reason (AC-016) | `stock_movements_reason_chk` |
+| Adjustments have a reason (ACC-016) | `stock_movements_reason_chk` |
 | Movement direction matches its type | `stock_movements_direction_chk` |
 | Transfers come in linked pairs (ADR-008) | `stock_movements_transfer_chk` and the `transfer_id` index |
 | Movements and stock never orphaned | Foreign keys with `ON DELETE RESTRICT` |
 
-Left to the application, because they need a lookup across tables: inactive SKUs and locations cannot be moved (AC-003), a location holding stock cannot be deactivated (AC-005), and staff move stock only at assigned locations (AC-008).
+Left to the application, because they need a lookup across tables: inactive SKUs and locations cannot be moved (ACC-003), a location holding stock cannot be deactivated (ACC-005), and staff move stock only at assigned locations (ACC-008).
 
 ## With the project's ORM
 

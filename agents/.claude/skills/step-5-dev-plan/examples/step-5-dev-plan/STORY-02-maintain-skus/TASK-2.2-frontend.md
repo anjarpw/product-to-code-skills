@@ -5,7 +5,7 @@
 > As an inventory manager, I want that the product list to be maintained with a unique code per SKU, including which SKUs can still be moved, so that stock is recorded against the right products.
 
 - Requirement: REQ-001 Managers maintain SKUs
-- Use case: UC-001 · Endpoints: API-001, API-002
+- Use case: USC-001 · Endpoints: API-001, API-002
 - Previous: [TASK-2.1](../STORY-02-maintain-skus/TASK-2.1-backend.md) · Next: [TASK-3.1](../STORY-03-maintain-locations/TASK-3.1-backend.md)
 
 ## Sub-tasks
@@ -24,7 +24,7 @@ Add the createSku and updateSku calls, with useCreateSku and useUpdateSku hooks.
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-- **Refs:** EPIC-1 › STORY-2 › TASK-2.2 · UC-001, API-001, API-002
+- **Refs:** EPIC-1 › STORY-2 › TASK-2.2 · USC-001, API-001, API-002
 - **Where:** `apps/web/src/api-client/`, `apps/web/src/features/skus/`
 - **Done when:** Hook tests with a mocked API pass, and the build, lint and tests still pass
 - **Commit:** `SUB-2.2.1: Add the createSku and updateSku calls`
@@ -39,7 +39,7 @@ Build the SKU screen: create, rename and deactivate, in `apps/web/src/features/s
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-- **Refs:** EPIC-1 › STORY-2 › TASK-2.2 · UC-001, CONV-005
+- **Refs:** EPIC-1 › STORY-2 › TASK-2.2 · USC-001, CONV-005
 - **Where:** `apps/web/src/features/skus/`, prototype `step-4-deliverables/prototype/skus.html`
 - **Done when:** Component tests pass, and the screen matches the prototype page, and the build, lint and tests still pass
 - **Blocked by:** OI-1 (see [open issues](../index.md#open-issues))
@@ -51,11 +51,11 @@ Write component tests with the hooks mocked: the empty form, a success, and each
 
 **What to do**
 
-Write the scenario in `e2e/skus.spec.ts` against the running apps with the development seed: a manager creates SKU A-100, and a second A-100 is refused. Cover AC-001, AC-002 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Write the scenario in `e2e/skus.spec.ts` against the running apps with the development seed: a manager creates SKU A-100, and a second A-100 is refused. Cover ACC-001, ACC-002 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-- **Refs:** EPIC-1 › STORY-2 › TASK-2.2 · UC-001, AC-001, AC-002
+- **Refs:** EPIC-1 › STORY-2 › TASK-2.2 · USC-001, ACC-001, ACC-002
 - **Where:** `e2e/skus.spec.ts`
 - **Done when:** The test passes against the running apps, and the build, lint and tests still pass
 - **Blocked by:** OI-5 (see [open issues](../index.md#open-issues))

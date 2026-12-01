@@ -22,11 +22,11 @@
 
 **What to do**
 
-Run the tests that verify AC-001 to AC-005 (SKU and location rules) and attach the CI report to DOD-001. If one fails or is missing, reopen the sub-task that owns it instead of fixing it here.
+Run the tests that verify ACC-001 to ACC-005 (SKU and location rules) and attach the CI report to DOD-001. If one fails or is missing, reopen the sub-task that owns it instead of fixing it here.
 
-- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-001, AC-001, AC-002, AC-003, AC-004, AC-005
+- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-001, ACC-001, ACC-002, ACC-003, ACC-004, ACC-005
 - **Where:** CI test report
-- **Done when:** The tests for AC-001, AC-002, AC-003, AC-004, AC-005 pass in CI, and the build, lint and tests still pass
+- **Done when:** The tests for ACC-001, ACC-002, ACC-003, ACC-004, ACC-005 pass in CI, and the build, lint and tests still pass
 - **Commit:** `SUB-10.2.1: Confirm DOD-001`
 
 ---
@@ -35,11 +35,11 @@ Run the tests that verify AC-001 to AC-005 (SKU and location rules) and attach t
 
 **What to do**
 
-Run the tests that verify AC-006 to AC-011, including the concurrent issue test from SUB-5.1.5, and attach the CI report to DOD-002: receipts and issues keep stock correct and never negative, also under concurrency. If one fails or is missing, reopen the sub-task in STORY-4 or STORY-5 that owns it, instead of patching it here.
+Run the tests that verify ACC-006 to ACC-011, including the concurrent issue test from SUB-5.1.5, and attach the CI report to DOD-002: receipts and issues keep stock correct and never negative, also under concurrency. If one fails or is missing, reopen the sub-task in STORY-4 or STORY-5 that owns it, instead of patching it here.
 
-- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-002, AC-006, AC-007, AC-008, AC-009, AC-010, AC-011
+- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-002, ACC-006, ACC-007, ACC-008, ACC-009, ACC-010, ACC-011
 - **Where:** CI test report
-- **Done when:** The tests for AC-006, AC-007, AC-008, AC-009, AC-010, AC-011 pass in CI, and the build, lint and tests still pass
+- **Done when:** The tests for ACC-006, ACC-007, ACC-008, ACC-009, ACC-010, ACC-011 pass in CI, and the build, lint and tests still pass
 - **Commit:** `SUB-10.2.2: Confirm DOD-002`
 
 ---
@@ -48,11 +48,11 @@ Run the tests that verify AC-006 to AC-011, including the concurrent issue test 
 
 **What to do**
 
-Run the tests that verify AC-012 to AC-014: a transfer moves stock between two locations completely or not at all, refuses more than is available, and refuses the same location. Attach the CI report to DOD-003. If one fails, reopen the transfer sub-task that owns it in STORY-6, instead of patching it here.
+Run the tests that verify ACC-012 to ACC-014: a transfer moves stock between two locations completely or not at all, refuses more than is available, and refuses the same location. Attach the CI report to DOD-003. If one fails, reopen the transfer sub-task that owns it in STORY-6, instead of patching it here.
 
-- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-003, AC-012, AC-013, AC-014
+- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-003, ACC-012, ACC-013, ACC-014
 - **Where:** CI test report
-- **Done when:** The tests for AC-012, AC-013, AC-014 pass in CI, and the build, lint and tests still pass
+- **Done when:** The tests for ACC-012, ACC-013, ACC-014 pass in CI, and the build, lint and tests still pass
 - **Commit:** `SUB-10.2.3: Confirm DOD-003`
 
 ---
@@ -61,11 +61,11 @@ Run the tests that verify AC-012 to AC-014: a transfer moves stock between two l
 
 **What to do**
 
-Run the tests that verify AC-015 to AC-017 and attach the CI report to DOD-004: an adjustment records the difference from the count, needs a reason, and is refused for warehouse staff. If one fails or is missing, reopen the sub-task in STORY-7 that owns it, instead of patching it here.
+Run the tests that verify ACC-015 to ACC-017 and attach the CI report to DOD-004: an adjustment records the difference from the count, needs a reason, and is refused for warehouse staff. If one fails or is missing, reopen the sub-task in STORY-7 that owns it, instead of patching it here.
 
-- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-004, AC-015, AC-016, AC-017
+- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-004, ACC-015, ACC-016, ACC-017
 - **Where:** CI test report
-- **Done when:** The tests for AC-015, AC-016, AC-017 pass in CI, and the build, lint and tests still pass
+- **Done when:** The tests for ACC-015, ACC-016, ACC-017 pass in CI, and the build, lint and tests still pass
 - **Commit:** `SUB-10.2.4: Confirm DOD-004`
 
 ---
@@ -74,9 +74,9 @@ Run the tests that verify AC-015 to AC-017 and attach the CI report to DOD-004: 
 
 **What to do**
 
-Run the tests that verify AC-018 to AC-020 and attach the CI report to DOD-005: stock is visible per location with a total, history can be filtered by SKU, location and dates, and recorded movements never change. If one fails or is missing, reopen the sub-task in STORY-8 or STORY-9 that owns it.
+Run the tests that verify ACC-018 to ACC-020 and attach the CI report to DOD-005: stock is visible per location with a total, history can be filtered by SKU, location and dates, and recorded movements never change. If one fails or is missing, reopen the sub-task in STORY-8 or STORY-9 that owns it.
 
-- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-005, AC-018, AC-019, AC-020
+- **Refs:** EPIC-1 › STORY-10 › TASK-10.2 · DOD-005, ACC-018, ACC-019, ACC-020
 - **Where:** CI test report
-- **Done when:** The tests for AC-018, AC-019, AC-020 pass in CI, and the build, lint and tests still pass
+- **Done when:** The tests for ACC-018, ACC-019, ACC-020 pass in CI, and the build, lint and tests still pass
 - **Commit:** `SUB-10.2.5: Confirm DOD-005`

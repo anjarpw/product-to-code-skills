@@ -36,7 +36,7 @@ Full-stack frameworks such as Next.js, Laravel or Rails appear for both sides; w
 ## Wizard
 The topics below must be covered, but the questions are not fixed text. Write each question from what you found in the PRD, the answers so far and the existing code: say what you noticed and why it matters, then ask. For example, after the user picks React and Node.js: "We found that React and Node.js share one language (TypeScript). Do you want a monorepo?"
 
-Write the questions as `Question` objects, as the `general-questioner` skill describes ([question types](../general-questioner/question.types.ts)): a `key` such as `W-001`, a `prompt`, a `weight` and `fields`. Most are one `choice` field with 2-4 options and `allowOther` set, so the user can always type another answer; use `scale`, `checklist` or `proportion` where they fit better. With more than 4 choices, show the 4 that fit best and name the rest in the prompt. Mark one option recommended by ending its label with " (recommended: the reason)", citing REQ or NFR IDs. Skip topics that do not apply.
+Write the questions as `Question` objects, as the `general-questioner` skill describes ([question types](../general-questioner/question.types.ts)): a `key` such as `QAR-001`, a `prompt`, a `weight` and `fields`. Most are one `choice` field with 2-4 options and `allowOther` set, so the user can always type another answer; use `scale`, `checklist` or `proportion` where they fit better. With more than 4 choices, show the 4 that fit best and name the rest in the prompt. Mark one option recommended by ending its label with " (recommended: the reason)", citing REQ or NFR IDs. Skip topics that do not apply.
 
 A topic that depends on an earlier answer (a framework after its language, "does it also serve the backend?" after a full-stack framework, cache details after "Redis") cannot be written yet. In Phase A ask only the first question of such a chain. On a later call to Phase A, when the answers open a dependent topic or raise a follow-up, write those questions to `.aicontext/S2<nn+1>A-architecture-wizard-questions.json`, and stop; ui-wizard shows the form and calls you again.
 
@@ -61,6 +61,20 @@ Put every Submission of every round in `assessmentResults`, ordered by round and
 - `tag`: 1-4 lowercase kebab-case tags describing the decision that resulted, not the question. A "No" to a monorepo question gets `separate-repositories`, not `monorepo`. Add tags for facts the question established, such as `backend-frontend-same-language`. If the `cleancode` server is available, prefer the words from `getAvailableScaffoldTags`, and add a new tag only when none fits.
 
 `openQuestions` holds every Submission that is not `CONCLUDED`, every question in an A file that has no Submission (`UNANSWERED`, its fields kept, marked `skipped: true`, with the `round` of the form it was meant for), and the unsettled questions of step 1 you did not ask. Step 3 uses these tags to search for a scaffold, so every decision that affects the folder layout needs a tag.
+
+## ID notation
+Every ID and question key is a prefix of at least three capital letters, a hyphen and a three-digit number, such as `REQ-001`. Use only the prefixes below. Number each kind on its own, from `001`, and never reuse a number.
+
+| Prefix | Identifies |
+|---|---|
+| `QAR-` | a question of this step (`Question.key`) |
+| `ADR-` | an architecture decision |
+| `USC-` | a use case |
+| `API-` | an endpoint |
+| `SVC-` | an external managed service |
+| `CTY-` | a content type |
+
+Refer to the step 1 items by their own IDs (`REQ-`, `NFR-`, `ENT-`); never renumber them.
 
 ## References
 These are shared knowledge docs in `.claude/doc/`, next to the skills. Read only the sections listed, when the step reaches them. If a file is missing, for example after copying the skills elsewhere, continue without it.

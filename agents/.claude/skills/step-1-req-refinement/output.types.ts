@@ -6,7 +6,7 @@ import type { Submissions } from "../general-questioner/question.types";
 export type ActorId = `ACT-${string}`;
 export type EntityId = `ENT-${string}`;
 export type RequirementId = `REQ-${string}`;
-export type AcceptanceCriterionId = `AC-${string}`;
+export type AcceptanceCriterionId = `ACC-${string}`;
 export type NonFunctionalId = `NFR-${string}`;
 export type DoneId = `DOD-${string}`;
 

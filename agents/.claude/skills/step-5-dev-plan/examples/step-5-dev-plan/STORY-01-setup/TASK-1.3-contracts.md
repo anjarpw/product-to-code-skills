@@ -95,7 +95,7 @@ Create one class per use case in `apps/api/src/application/`: CreateSku, UpdateS
 
 The build must pass. Behaviour comes one task at a time, starting with TASK-2.1.
 
-- **Refs:** EPIC-1 › STORY-1 › TASK-1.3 · UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007
+- **Refs:** EPIC-1 › STORY-1 › TASK-1.3 · USC-001, USC-002, USC-003, USC-004, USC-005, USC-006, USC-007
 - **Where:** `apps/api/src/application/`
 - **Done when:** It compiles; each use case throws NotImplementedError, and the build, lint and tests still pass
 - **Commit:** `SUB-1.3.5: Create use case classes that throw a not-implemented error`

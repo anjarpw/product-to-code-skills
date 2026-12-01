@@ -24,7 +24,7 @@
 
 **What to do**
 
-Create three small immutable value objects in `apps/api/src/domain/value-objects/` (CONV-001): `Quantity`, a whole number greater than zero (Q-001 says whole units only); `SkuCode` and `LocationCode`, trimmed, non-empty text. Each has a static `create` that refuses invalid input with a domain error, and an `equals` method.
+Create three small immutable value objects in `apps/api/src/domain/value-objects/` (CONV-001): `Quantity`, a whole number greater than zero (QRQ-001 says whole units only); `SkuCode` and `LocationCode`, trimmed, non-empty text. Each has a static `create` that refuses invalid input with a domain error, and an `equals` method.
 
 Unit-test each one with valid values and every invalid kind: zero, negative, fractional, empty and whitespace. No other domain code uses them yet.
 
@@ -114,7 +114,7 @@ Unit-test `isAssignedTo` for an assigned and an unassigned location. How assignm
 
 **What to do**
 
-Create one error class per domain error code in `apps/api/src/domain/errors.ts`: InsufficientStock, SkuInactive, LocationInactive, SameLocation, ReasonRequired, LocationHasStock, SkuCodeTaken, LocationCodeTaken, NotAssigned and Forbidden. Each carries a `code` matching the API error code, and the values its message needs. For example, InsufficientStock carries the available quantity (AC-010), and LocationHasStock carries the SKUs still on hand (AC-005).
+Create one error class per domain error code in `apps/api/src/domain/errors.ts`: InsufficientStock, SkuInactive, LocationInactive, SameLocation, ReasonRequired, LocationHasStock, SkuCodeTaken, LocationCodeTaken, NotAssigned and Forbidden. Each carries a `code` matching the API error code, and the values its message needs. For example, InsufficientStock carries the available quantity (ACC-010), and LocationHasStock carries the SKUs still on hand (ACC-005).
 
 Do not map them to HTTP status codes here; that is the HTTP adapter's job (CONV-004, SUB-1.5.3).
 

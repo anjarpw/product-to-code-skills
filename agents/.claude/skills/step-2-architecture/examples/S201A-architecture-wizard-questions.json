@@ -1,11 +1,11 @@
 [
   {
-    "key": "W-001",
+    "key": "QAR-001",
     "prompt": "Staff need screens, and every movement has rules to enforce on the server (REQ-003 to REQ-006). Is this full stack?",
     "weight": 1,
     "fields": {
-      "W-001.scope": {
-        "key": "W-001.scope",
+      "QAR-001.scope": {
+        "key": "QAR-001.scope",
         "type": "choice",
         "label": "Scope",
         "required": true,
@@ -28,12 +28,12 @@
     }
   },
   {
-    "key": "W-002",
+    "key": "QAR-002",
     "prompt": "The screens are internal forms and tables with no search-engine needs. Which frontend? Options from `getFrontEndStackOptions`.",
     "weight": 0.8,
     "fields": {
-      "W-002.frontend": {
-        "key": "W-002.frontend",
+      "QAR-002.frontend": {
+        "key": "QAR-002.frontend",
         "type": "choice",
         "label": "Frontend",
         "required": true,
@@ -60,12 +60,12 @@
     }
   },
   {
-    "key": "W-003",
+    "key": "QAR-003",
     "prompt": "Stock movements need transactions and row locks (NFR-001). Which backend language? Options from `getBackendStackOptions`.",
     "weight": 1,
     "fields": {
-      "W-003.backend-language": {
-        "key": "W-003.backend-language",
+      "QAR-003.backend-language": {
+        "key": "QAR-003.backend-language",
         "type": "choice",
         "label": "Backend language",
         "required": true,
@@ -92,12 +92,12 @@
     }
   },
   {
-    "key": "W-006",
+    "key": "QAR-006",
     "prompt": "Stock must never go below zero when two people issue at once (NFR-001), which needs transactions and row locks. Which database? Options from `getStorageOptions`.",
     "weight": 1,
     "fields": {
-      "W-006.database": {
-        "key": "W-006.database",
+      "QAR-006.database": {
+        "key": "QAR-006.database",
         "type": "choice",
         "label": "Database",
         "required": true,
@@ -120,12 +120,12 @@
     }
   },
   {
-    "key": "W-007",
+    "key": "QAR-007",
     "prompt": "The PRD requires the company's existing single sign-on. Integrate with it through OpenID Connect?",
     "weight": 0.8,
     "fields": {
-      "W-007.sso": {
-        "key": "W-007.sso",
+      "QAR-007.sso": {
+        "key": "QAR-007.sso",
         "type": "choice",
         "label": "Single sign-on",
         "required": true,
@@ -148,12 +148,12 @@
     }
   },
   {
-    "key": "W-008",
+    "key": "QAR-008",
     "prompt": "Stock levels, a permanent ledger and paired transfers are real domain rules, more than CRUD. Which structure?",
     "weight": 0.8,
     "fields": {
-      "W-008.structure": {
-        "key": "W-008.structure",
+      "QAR-008.structure": {
+        "key": "QAR-008.structure",
         "type": "choice",
         "label": "Code structure",
         "required": true,
@@ -176,12 +176,12 @@
     }
   },
   {
-    "key": "W-009",
+    "key": "QAR-009",
     "prompt": "Handhelds on weak Wi-Fi will retry requests (NFR-004), which could record a movement twice. Make movement requests idempotent?",
     "weight": 0.8,
     "fields": {
-      "W-009.idempotency": {
-        "key": "W-009.idempotency",
+      "QAR-009.idempotency": {
+        "key": "QAR-009.idempotency",
         "type": "choice",
         "label": "Idempotent requests",
         "required": true,
@@ -200,12 +200,12 @@
     }
   },
   {
-    "key": "Q-002",
+    "key": "QRQ-002",
     "prompt": "Will bin or shelf locations inside a warehouse be needed later?",
     "weight": 0.4,
     "fields": {
-      "Q-002.bins": {
-        "key": "Q-002.bins",
+      "QRQ-002.bins": {
+        "key": "QRQ-002.bins",
         "type": "choice",
         "label": "Bin or shelf locations",
         "required": true,
@@ -228,12 +228,12 @@
     }
   },
   {
-    "key": "W-010",
+    "key": "QAR-010",
     "prompt": "Where will the app be deployed?",
     "weight": 0.4,
     "fields": {
-      "W-010.target": {
-        "key": "W-010.target",
+      "QAR-010.target": {
+        "key": "QAR-010.target",
         "type": "choice",
         "label": "Deployment target",
         "required": true,

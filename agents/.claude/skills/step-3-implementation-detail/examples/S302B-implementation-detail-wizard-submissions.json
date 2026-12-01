@@ -1,11 +1,11 @@
 [
   {
-    "key": "T-001",
+    "key": "QIM-001",
     "round": 1,
     "prompt": "ADR-003 locks stock rows during each movement. Which ORM? Sequelize is the fifth option.",
     "answers": {
-      "T-001.orm": {
-        "key": "T-001.orm",
+      "QIM-001.orm": {
+        "key": "QIM-001.orm",
         "type": "choice",
         "label": "ORM",
         "required": true,
@@ -35,12 +35,12 @@
     "status": "CONCLUDED"
   },
   {
-    "key": "T-002",
+    "key": "QIM-002",
     "round": 1,
     "prompt": "`Monorepo-ReactVite-NestJS-CleanArchitecture` has the same apps and layers as this design. It doesn't cover the database, locking, single sign-on or idempotency, which I'll add. Use it?",
     "answers": {
-      "T-002.scaffold": {
-        "key": "T-002.scaffold",
+      "QIM-002.scaffold": {
+        "key": "QIM-002.scaffold",
         "type": "choice",
         "label": "Scaffold",
         "required": true,
@@ -66,12 +66,12 @@
     "status": "CONCLUDED"
   },
   {
-    "key": "T-003",
+    "key": "QIM-003",
     "round": 1,
     "prompt": "Sources disagree on the latest version of `openid-client`. Pin the one found, or confirm it before installing?",
     "answers": {
-      "T-003.pin": {
-        "key": "T-003.pin",
+      "QIM-003.pin": {
+        "key": "QIM-003.pin",
         "type": "choice",
         "label": "openid-client version",
         "required": true,

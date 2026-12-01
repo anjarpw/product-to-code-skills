@@ -1,11 +1,11 @@
 [
   {
-    "key": "W-001",
+    "key": "QAR-001",
     "round": 1,
     "prompt": "Staff need screens, and every movement has rules to enforce on the server (REQ-003 to REQ-006). Is this full stack?",
     "answers": {
-      "W-001.scope": {
-        "key": "W-001.scope",
+      "QAR-001.scope": {
+        "key": "QAR-001.scope",
         "type": "choice",
         "label": "Scope",
         "required": true,
@@ -31,12 +31,12 @@
     "status": "CONCLUDED"
   },
   {
-    "key": "W-002",
+    "key": "QAR-002",
     "round": 1,
     "prompt": "The screens are internal forms and tables with no search-engine needs. Which frontend? Options from `getFrontEndStackOptions`.",
     "answers": {
-      "W-002.frontend": {
-        "key": "W-002.frontend",
+      "QAR-002.frontend": {
+        "key": "QAR-002.frontend",
         "type": "choice",
         "label": "Frontend",
         "required": true,
@@ -66,12 +66,12 @@
     "status": "CONCLUDED"
   },
   {
-    "key": "W-003",
+    "key": "QAR-003",
     "round": 1,
     "prompt": "Stock movements need transactions and row locks (NFR-001). Which backend language? Options from `getBackendStackOptions`.",
     "answers": {
-      "W-003.backend-language": {
-        "key": "W-003.backend-language",
+      "QAR-003.backend-language": {
+        "key": "QAR-003.backend-language",
         "type": "choice",
         "label": "Backend language",
         "required": true,
@@ -101,12 +101,12 @@
     "status": "CONCLUDED"
   },
   {
-    "key": "W-006",
+    "key": "QAR-006",
     "round": 1,
     "prompt": "Stock must never go below zero when two people issue at once (NFR-001), which needs transactions and row locks. Which database? Options from `getStorageOptions`.",
     "answers": {
-      "W-006.database": {
-        "key": "W-006.database",
+      "QAR-006.database": {
+        "key": "QAR-006.database",
         "type": "choice",
         "label": "Database",
         "required": true,
@@ -132,12 +132,12 @@
     "status": "CONCLUDED"
   },
   {
-    "key": "W-007",
+    "key": "QAR-007",
     "round": 1,
     "prompt": "The PRD requires the company's existing single sign-on. Integrate with it through OpenID Connect?",
     "answers": {
-      "W-007.sso": {
-        "key": "W-007.sso",
+      "QAR-007.sso": {
+        "key": "QAR-007.sso",
         "type": "choice",
         "label": "Single sign-on",
         "required": true,
@@ -163,12 +163,12 @@
     "status": "CONCLUDED"
   },
   {
-    "key": "W-008",
+    "key": "QAR-008",
     "round": 1,
     "prompt": "Stock levels, a permanent ledger and paired transfers are real domain rules, more than CRUD. Which structure?",
     "answers": {
-      "W-008.structure": {
-        "key": "W-008.structure",
+      "QAR-008.structure": {
+        "key": "QAR-008.structure",
         "type": "choice",
         "label": "Code structure",
         "required": true,
@@ -194,12 +194,12 @@
     "status": "CONCLUDED"
   },
   {
-    "key": "W-009",
+    "key": "QAR-009",
     "round": 1,
     "prompt": "Handhelds on weak Wi-Fi will retry requests (NFR-004), which could record a movement twice. Make movement requests idempotent?",
     "answers": {
-      "W-009.idempotency": {
-        "key": "W-009.idempotency",
+      "QAR-009.idempotency": {
+        "key": "QAR-009.idempotency",
         "type": "choice",
         "label": "Idempotent requests",
         "required": true,

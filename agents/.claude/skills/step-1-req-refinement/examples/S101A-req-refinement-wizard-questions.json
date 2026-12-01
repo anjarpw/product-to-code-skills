@@ -1,11 +1,11 @@
 [
   {
-    "key": "Q-001",
+    "key": "QRQ-001",
     "prompt": "Are quantities always whole units, or can a SKU be measured in fractions such as kilograms?",
     "weight": 1,
     "fields": {
-      "Q-001.unit": {
-        "key": "Q-001.unit",
+      "QRQ-001.unit": {
+        "key": "QRQ-001.unit",
         "type": "choice",
         "label": "Quantity unit",
         "required": true,
@@ -24,12 +24,12 @@
     }
   },
   {
-    "key": "Q-004",
+    "key": "QRQ-004",
     "prompt": "Do large issues need a manager's approval?",
     "weight": 0.4,
     "fields": {
-      "Q-004.approval": {
-        "key": "Q-004.approval",
+      "QRQ-004.approval": {
+        "key": "QRQ-004.approval",
         "type": "text",
         "label": "Approval for large issues",
         "multiline": false
@@ -37,12 +37,12 @@
     }
   },
   {
-    "key": "Q-002",
+    "key": "QRQ-002",
     "prompt": "Will bin or shelf locations inside a warehouse be needed later?",
     "weight": 0.4,
     "fields": {
-      "Q-002.bins": {
-        "key": "Q-002.bins",
+      "QRQ-002.bins": {
+        "key": "QRQ-002.bins",
         "type": "choice",
         "label": "Bin or shelf locations",
         "required": true,
@@ -65,12 +65,12 @@
     }
   },
   {
-    "key": "Q-003",
+    "key": "QRQ-003",
     "prompt": "What does \"quick\" mean for a stock lookup, for example a response time?",
     "weight": 0.6,
     "fields": {
-      "Q-003.response": {
-        "key": "Q-003.response",
+      "QRQ-003.response": {
+        "key": "QRQ-003.response",
         "type": "choice",
         "label": "Target response time",
         "required": true,

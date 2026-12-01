@@ -5,7 +5,7 @@
 > As a warehouse staff member, I expect that a transfer not to be applied to only one location when stock moves between two different locations so that counts do not drift.
 
 - Requirement: REQ-005 Transfer between locations
-- Use case: UC-005 · Endpoints: API-006
+- Use case: USC-005 · Endpoints: API-006
 - Previous: [TASK-6.1](../STORY-06-transfer-between-locations/TASK-6.1-backend.md) · Next: [TASK-7.1](../STORY-07-adjust-after-a-physical-count/TASK-7.1-backend.md)
 
 ## Sub-tasks
@@ -24,7 +24,7 @@ Add the recordTransfer call with the Idempotency-Key, and the useRecordTransfer 
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-- **Refs:** EPIC-1 › STORY-6 › TASK-6.2 · UC-005, API-006
+- **Refs:** EPIC-1 › STORY-6 › TASK-6.2 · USC-005, API-006
 - **Where:** `apps/web/src/api-client/`, `apps/web/src/features/movements/`
 - **Done when:** Hook tests with a mocked API pass, and the build, lint and tests still pass
 - **Commit:** `SUB-6.2.1: Add the recordTransfer call`
@@ -39,7 +39,7 @@ Build the transfer screen: SKU, from, to and quantity, in `apps/web/src/features
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-- **Refs:** EPIC-1 › STORY-6 › TASK-6.2 · UC-005, CONV-005
+- **Refs:** EPIC-1 › STORY-6 › TASK-6.2 · USC-005, CONV-005
 - **Where:** `apps/web/src/features/movements/`, prototype `step-4-deliverables/prototype/transfer.html`
 - **Done when:** Component tests pass, and the screen matches the prototype page, and the build, lint and tests still pass
 - **Blocked by:** OI-1 (see [open issues](../index.md#open-issues))
@@ -51,11 +51,11 @@ Write component tests with the hooks mocked: the empty form, a success, and each
 
 **What to do**
 
-Write the scenario in `e2e/movements.spec.ts` against the running apps with the development seed: staff transfer 20 from WH-1 to WH-2, leaving 30 and 20. Cover AC-012 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Write the scenario in `e2e/movements.spec.ts` against the running apps with the development seed: staff transfer 20 from WH-1 to WH-2, leaving 30 and 20. Cover ACC-012 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-- **Refs:** EPIC-1 › STORY-6 › TASK-6.2 · UC-005, AC-012
+- **Refs:** EPIC-1 › STORY-6 › TASK-6.2 · USC-005, ACC-012
 - **Where:** `e2e/movements.spec.ts`
 - **Done when:** The test passes against the running apps, and the build, lint and tests still pass
 - **Blocked by:** OI-5 (see [open issues](../index.md#open-issues))

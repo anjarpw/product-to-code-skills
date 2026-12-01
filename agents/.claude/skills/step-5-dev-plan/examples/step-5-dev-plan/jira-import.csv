@@ -5,35 +5,35 @@ Technical story
 Depends on: none","story-1","","",""
 "3","Story","1","STORY-2 As an inventory manager, I want that the product list to be maintained with a unique code per SKU, including which SKUs can still be moved, so that stock is recorded against the right products.","Maintain SKUs
 Requirement: REQ-001 Managers maintain SKUs
-Acceptance criteria: AC-001, AC-002, AC-003
+Acceptance criteria: ACC-001, ACC-002, ACC-003
 Depends on: STORY-1","story-2","req-001","",""
 "4","Story","1","STORY-3 As an inventory manager, I want that each location to be maintained and not to be deactivated while it still holds stock so that no stock drops out of the records.","Maintain locations
 Requirement: REQ-002 Managers maintain locations
-Acceptance criteria: AC-004, AC-005
+Acceptance criteria: ACC-004, ACC-005
 Depends on: STORY-1","story-3","req-002","",""
 "5","Story","1","STORY-4 As a warehouse staff member, I want that a stock level to be increased when a positive quantity is received at my assigned location so that the quantity on hand matches what is physically there.","Record stock in
 Requirement: REQ-003 Record stock in
-Acceptance criteria: AC-006, AC-007, AC-008
+Acceptance criteria: ACC-006, ACC-007, ACC-008
 Depends on: STORY-2, STORY-3","story-4","req-003","",""
 "6","Story","1","STORY-5 As a warehouse staff member, I avoid that a stock level to be below zero when stock is issued, even at the same moment by several people, so that stock is never promised when it is not there.","Record stock out
 Requirement: REQ-004 Record stock out
-Acceptance criteria: AC-009, AC-010, AC-011
+Acceptance criteria: ACC-009, ACC-010, ACC-011
 Depends on: STORY-4","story-5","req-004","",""
 "7","Story","1","STORY-6 As a warehouse staff member, I expect that a transfer not to be applied to only one location when stock moves between two different locations so that counts do not drift.","Transfer between locations
 Requirement: REQ-005 Transfer between locations
-Acceptance criteria: AC-012, AC-013, AC-014
+Acceptance criteria: ACC-012, ACC-013, ACC-014
 Depends on: STORY-4","story-6","req-005","",""
 "8","Story","1","STORY-7 As an inventory manager, I want that a stock level to be corrected to the counted quantity, with a reason, after a physical count so that the records match reality and every difference is explained.","Adjust after a physical count
 Requirement: REQ-006 Adjust after a physical count
-Acceptance criteria: AC-015, AC-016, AC-017
+Acceptance criteria: ACC-015, ACC-016, ACC-017
 Depends on: STORY-4","story-7","req-006","",""
 "9","Story","1","STORY-8 As a warehouse staff member, inventory manager or auditor, I want that stock on hand and movement history to be visible per SKU and location at any time so that I know what is available and who moved it.","See stock and history
 Requirement: REQ-007 See stock and history
-Acceptance criteria: AC-018, AC-019
+Acceptance criteria: ACC-018, ACC-019
 Depends on: STORY-4","story-8","req-007","",""
 "10","Story","1","STORY-9 As a warehouse staff member or inventory manager, I avoid that a recorded movement to be edited or deleted when a mistake is found so that the history stays complete and traceable.","Movements are permanent
 Requirement: REQ-008 Movements are permanent
-Acceptance criteria: AC-020
+Acceptance criteria: ACC-020
 Depends on: STORY-4
 Also covered by: TASK-4.1, TASK-5.1, TASK-6.1, TASK-7.1","story-9","req-008","",""
 "11","Story","1","STORY-10 As the product owner, I expect that every non-functional requirement and the definition of done to be checked in CI before release so that the release is safe to ship.","Release readiness
@@ -133,7 +133,7 @@ Refs: EPIC-1 › STORY-1 › TASK-1.1 · CONV-005
 Where: .dependency-cruiser.cjs, .github/workflows/ci.yml
 Done when: npx depcruise apps packages runs in CI and fails on a deliberate bad import
 Commit: SUB-1.1.11: Add the frontend boundary rules and the dependency gate in","story-1","task-1-1","",""
-"23","Sub-task","2","SUB-1.2.1 [TASK-1.2 Model the domain in plain TypeScript: entities, value objects and errors] Create the value objects Quantity (whole, positive units), SkuCode and LocationCode","Create three small immutable value objects in apps/api/src/domain/value-objects/ (CONV-001): Quantity, a whole number greater than zero (Q-001 says whole units only); SkuCode and LocationCode, trimmed, non-empty text. Each has a static create that refuses invalid input with a domain error, and an equals method.
+"23","Sub-task","2","SUB-1.2.1 [TASK-1.2 Model the domain in plain TypeScript: entities, value objects and errors] Create the value objects Quantity (whole, positive units), SkuCode and LocationCode","Create three small immutable value objects in apps/api/src/domain/value-objects/ (CONV-001): Quantity, a whole number greater than zero (QRQ-001 says whole units only); SkuCode and LocationCode, trimmed, non-empty text. Each has a static create that refuses invalid input with a domain error, and an equals method.
 
 Unit-test each one with valid values and every invalid kind: zero, negative, fractional, empty and whitespace. No other domain code uses them yet.
 
@@ -181,7 +181,7 @@ Refs: EPIC-1 › STORY-1 › TASK-1.2 · ENT-005
 Where: apps/api/src/domain/user.ts
 Done when: Unit test: isAssignedTo returns true only for assigned locations
 Commit: SUB-1.2.6: Create the User and the actor","story-1","task-1-2","",""
-"29","Sub-task","2","SUB-1.2.7 [TASK-1.2 Model the domain in p...] Create the domain errors from the API error codes: InsufficientStock, SkuInactive, LocationInactive, SameLocation, ReasonRequired, LocationHasStock, SkuCodeTaken, LocationCodeTaken, NotAssigned, Forbidden","Create one error class per domain error code in apps/api/src/domain/errors.ts: InsufficientStock, SkuInactive, LocationInactive, SameLocation, ReasonRequired, LocationHasStock, SkuCodeTaken, LocationCodeTaken, NotAssigned and Forbidden. Each carries a code matching the API error code, and the values its message needs. For example, InsufficientStock carries the available quantity (AC-010), and LocationHasStock carries the SKUs still on hand (AC-005).
+"29","Sub-task","2","SUB-1.2.7 [TASK-1.2 Model the domain in p...] Create the domain errors from the API error codes: InsufficientStock, SkuInactive, LocationInactive, SameLocation, ReasonRequired, LocationHasStock, SkuCodeTaken, LocationCodeTaken, NotAssigned, Forbidden","Create one error class per domain error code in apps/api/src/domain/errors.ts: InsufficientStock, SkuInactive, LocationInactive, SameLocation, ReasonRequired, LocationHasStock, SkuCodeTaken, LocationCodeTaken, NotAssigned and Forbidden. Each carries a code matching the API error code, and the values its message needs. For example, InsufficientStock carries the available quantity (ACC-010), and LocationHasStock carries the SKUs still on hand (ACC-005).
 
 Do not map them to HTTP status codes here; that is the HTTP adapter's job (CONV-004, SUB-1.5.3).
 
@@ -232,7 +232,7 @@ Commit: SUB-1.3.4: Create the ports","story-1","task-1-3","",""
 
 The build must pass. Behaviour comes one task at a time, starting with TASK-2.1.
 
-Refs: EPIC-1 › STORY-1 › TASK-1.3 · UC-001, UC-002, UC-003, UC-004, UC-005, UC-006, UC-007
+Refs: EPIC-1 › STORY-1 › TASK-1.3 · USC-001, USC-002, USC-003, USC-004, USC-005, USC-006, USC-007
 Where: apps/api/src/application/
 Done when: It compiles; each use case throws NotImplementedError
 Commit: SUB-1.3.5: Create use case classes that throw a not-implemented error","story-1","task-1-3","",""
@@ -360,571 +360,571 @@ Refs: EPIC-1 › STORY-1 › TASK-1.6 · ADR-007, ErrorBody
 Where: apps/web/src/api-client/client.ts
 Done when: Unit test: a retry of the same movement reuses its key
 Commit: SUB-1.6.2: Build the API client base","story-1","task-1-6","",""
-"50","Sub-task","3","SUB-2.1.1 [TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/skus, with the unique code enforced by the database] Write failing unit tests for Maintain SKUs (UC-001) from its acceptance criteria, mocking SkuRepository","Create the unit tests for Maintain SKUs in apps/api/test/unit/skus/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
+"50","Sub-task","3","SUB-2.1.1 [TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/skus, with the unique code enforced by the database] Write failing unit tests for Maintain SKUs (USC-001) from its acceptance criteria, mocking SkuRepository","Create the unit tests for Maintain SKUs in apps/api/test/unit/skus/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
 
-- **AC-001:** given a signed-in manager, when they create a SKU with a new code, a name and a unit, then the SKU is active and can be received.
-- **AC-002:** given a SKU with code A-100, when a manager creates another SKU with code A-100, then it is refused and no SKU is created.
-- **AC-003:** given an inactive SKU, when staff try to receive, issue or transfer it, then the movement is refused.
+- **ACC-001:** given a signed-in manager, when they create a SKU with a new code, a name and a unit, then the SKU is active and can be received.
+- **ACC-002:** given a SKU with code A-100, when a manager creates another SKU with code A-100, then it is refused and no SKU is created.
+- **ACC-003:** given an inactive SKU, when staff try to receive, issue or transfer it, then the movement is refused.
 
 Construct the use case with mocks of SkuRepository, and assert both the result and the calls to the ports, for example that nothing is saved when a criterion says the request is refused. Commit them as expected failures with vitest's test.fails, so they fail only because the use case still throws NotImplementedError while the suite stays green. The use case sub-task turns them into normal tests. Do not implement anything in this commit.
 
-Refs: EPIC-1 › STORY-2 › TASK-2.1 · UC-001, AC-001, AC-002, AC-003
+Refs: EPIC-1 › STORY-2 › TASK-2.1 · USC-001, ACC-001, ACC-002, ACC-003
 Where: apps/api/test/unit/skus/
 Done when: The new tests are committed as expected failures (test.fails) and fail only because the behaviour is missing
-Commit: SUB-2.1.1: Add expected-failure unit tests for Maintain SKUs","story-2","task-2-1","uc-001","req-001"
+Commit: SUB-2.1.1: Add expected-failure unit tests for Maintain SKUs","story-2","task-2-1","usc-001","req-001"
 "51","Sub-task","3","SUB-2.1.2 [TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/skus, with the unique code enforced by the database] Create the in-memory fake InMemorySkuRepository, implementing its port","Write InMemorySkuRepository in apps/api/test/unit/fakes/ as small classes that keep their data in memory and implement the port interfaces from apps/api/src/application/ports/. Where a real adapter enforces a rule that tests rely on, the fake enforces it too, such as unique codes or finding a movement by idempotency key.
 
 Add a contract test per port that runs against any implementation. The fake passes it now, and the Drizzle implementation must pass the same test in the repository sub-task of this task.
 
-Refs: EPIC-1 › STORY-2 › TASK-2.1 · UC-001
+Refs: EPIC-1 › STORY-2 › TASK-2.1 · USC-001
 Where: apps/api/test/unit/fakes/
 Done when: The fakes pass the shared contract tests for their ports
-Commit: SUB-2.1.2: Add in-memory fakes for Maintain SKUs","story-2","task-2-1","uc-001","req-001"
+Commit: SUB-2.1.2: Add in-memory fakes for Maintain SKUs","story-2","task-2-1","usc-001","req-001"
 "52","Sub-task","3","SUB-2.1.3 [TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/skus, with the unique code enforced by the database] Implement Sku: create and deactivate; an inactive SKU reports that it cannot move","In apps/api/src/domain/, replace the NotImplementedError in Sku with the behaviour: create and deactivate; an inactive SKU reports that it cannot move. Keep the rules inside the entity or aggregate, so no use case can change state around them (CONV-002), and throw the domain errors from apps/api/src/domain/errors.ts with their context.
 
 The rules to hold, from step 1: an inactive SKU cannot be received, issued or transferred. Add domain unit tests for every rule you implement, including the refusals. No NestJS, Drizzle or other framework imports.
 
-Refs: EPIC-1 › STORY-2 › TASK-2.1 · UC-001, ENT-001, AC-003
+Refs: EPIC-1 › STORY-2 › TASK-2.1 · USC-001, ENT-001, ACC-003
 Where: apps/api/src/domain/
 Done when: The domain unit tests pass
-Commit: SUB-2.1.3: Implement Sku","story-2","task-2-1","uc-001","req-001"
+Commit: SUB-2.1.3: Implement Sku","story-2","task-2-1","usc-001","req-001"
 "53","Sub-task","3","SUB-2.1.4 [TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/skus, with the unique code enforced by the database] Implement CreateSku and UpdateSku: managers only; refuse a code already taken","In apps/api/src/application/, replace the NotImplementedError in CreateSku and UpdateSku. The rules: managers only; refuse a code already taken. Take the actor as the first argument and check it before loading anything; load what you need through the ports, let the domain decide, and save inside TransactionRunner when the use case changes data.
 
 Turn the expected failures from SUB-2.1.1 into normal tests (test.fails to test) and make them pass without changing what they assert. If a test turns out to be wrong, fix it in a separate commit with a reason, not silently in this one.
 
-Refs: EPIC-1 › STORY-2 › TASK-2.1 · UC-001, AC-002, ENT-005
+Refs: EPIC-1 › STORY-2 › TASK-2.1 · USC-001, ACC-002, ENT-005
 Where: apps/api/src/application/
 Done when: Every unit test from SUB-2.1.1 passes
-Commit: SUB-2.1.4: Implement CreateSku and UpdateSku","story-2","task-2-1","uc-001","req-001"
+Commit: SUB-2.1.4: Implement CreateSku and UpdateSku","story-2","task-2-1","usc-001","req-001"
 "54","Sub-task","3","SUB-2.1.5 [TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/...] Add the endpoint POST /api/skus (API-001): NewSkuRequest validated, 201 with SkuDto, and the errors unauthenticated, forbidden, sku_code_taken, validation_failed","In apps/api/src/adapters/http/, fill in the controller method for POST /api/skus (API-001): validate the body with the NewSkuRequest schema from packages/shared, call the use case with the actor from the guard, and answer 201 with SkuDto. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 403 forbidden; 409 sku_code_taken; 422 validation_failed. Compare request and response with the createSku operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-2 › TASK-2.1 · API-001, UC-001, NewSkuRequest, SkuDto
+Refs: EPIC-1 › STORY-2 › TASK-2.1 · API-001, USC-001, NewSkuRequest, SkuDto
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (createSku)
 Done when: HTTP tests cover 201 and every listed error
-Commit: SUB-2.1.5: Add the endpoint POST /api/skus (API-001)","story-2","task-2-1","uc-001","req-001"
+Commit: SUB-2.1.5: Add the endpoint POST /api/skus (API-001)","story-2","task-2-1","usc-001","req-001"
 "55","Sub-task","3","SUB-2.1.6 [TASK-2.1 Backend: create and update SKUs through POST and P...] Add the endpoint PATCH /api/skus/{skuId} (API-002): SkuPatchRequest validated, 200 with SkuDto, and the errors unauthenticated, forbidden, sku_not_found, validation_failed","In apps/api/src/adapters/http/, fill in the controller method for PATCH /api/skus/{skuId} (API-002): validate the body with the SkuPatchRequest schema from packages/shared, call the use case with the actor from the guard, and answer 200 with SkuDto. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 403 forbidden; 404 sku_not_found; 422 validation_failed. Compare request and response with the updateSku operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-2 › TASK-2.1 · API-002, UC-001, SkuPatchRequest, SkuDto
+Refs: EPIC-1 › STORY-2 › TASK-2.1 · API-002, USC-001, SkuPatchRequest, SkuDto
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (updateSku)
 Done when: HTTP tests cover 200 and every listed error
-Commit: SUB-2.1.6: Add the endpoint PATCH /api/skus/{skuId} (API-002)","story-2","task-2-1","uc-001","req-001"
-"56","Sub-task","3","SUB-2.1.7 [TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/skus, with the unique code enforced by the database] Implement the repository layer: DrizzleSkuRepository, with the unique code enforced by the database","Implement the repository layer: DrizzleSkuRepository, with the unique code enforced by the database. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Map unique-violation errors on the code column to SkuCodeTaken, so AC-002 holds even when two managers create the same code at once.
+Commit: SUB-2.1.6: Add the endpoint PATCH /api/skus/{skuId} (API-002)","story-2","task-2-1","usc-001","req-001"
+"56","Sub-task","3","SUB-2.1.7 [TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/skus, with the unique code enforced by the database] Implement the repository layer: DrizzleSkuRepository, with the unique code enforced by the database","Implement the repository layer: DrizzleSkuRepository, with the unique code enforced by the database. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Map unique-violation errors on the code column to SkuCodeTaken, so ACC-002 holds even when two managers create the same code at once.
 
 Run the port contract tests from this task against the Drizzle implementation as well as the fake. Keep SQL details here: no Drizzle types leak into application or domain (2.6). If a test needs two connections at the same time, use the harness's opt-out from the per-test rollback.
 
-Refs: EPIC-1 › STORY-2 › TASK-2.1 · UC-001, skus, AC-002
+Refs: EPIC-1 › STORY-2 › TASK-2.1 · USC-001, skus, ACC-002
 Where: apps/api/src/adapters/persistence/, apps/api/test/integration/
 Done when: The integration tests pass on PostgreSQL
-Commit: SUB-2.1.7: Implement DrizzleSkuRepository","story-2","task-2-1","uc-001","req-001"
+Commit: SUB-2.1.7: Implement DrizzleSkuRepository","story-2","task-2-1","usc-001","req-001"
 "57","Sub-task","3","SUB-2.2.1 [TASK-2.2 Frontend: SKU screen in the skus feature, then check the story end to end] Add the createSku and updateSku calls, with useCreateSku and useUpdateSku hooks","Add the createSku and updateSku calls, with useCreateSku and useUpdateSku hooks. Put the typed calls in apps/web/src/api-client/, built on the client from SUB-1.6.2 and the DTOs from packages/shared, and put the TanStack Query hooks in apps/web/src/features/skus/. After a successful change, invalidate the stock and movement queries it affects, so screens show fresh numbers.
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-Refs: EPIC-1 › STORY-2 › TASK-2.2 · UC-001, API-001, API-002
+Refs: EPIC-1 › STORY-2 › TASK-2.2 · USC-001, API-001, API-002
 Where: apps/web/src/api-client/, apps/web/src/features/skus/
 Done when: Hook tests with a mocked API pass
-Commit: SUB-2.2.1: Add the createSku and updateSku calls","story-2","task-2-2","uc-001","req-001"
+Commit: SUB-2.2.1: Add the createSku and updateSku calls","story-2","task-2-2","usc-001","req-001"
 "58","Sub-task","3","SUB-2.2.2 [TASK-2.2 Frontend: SKU screen in the skus feature, then check the story end to end] Build the SKU screen: create, rename and deactivate","Build the SKU screen: create, rename and deactivate, in apps/web/src/features/skus/, using the hooks from the previous sub-task and components from apps/web/src/ui/. Follow the layout and messages of the prototype page skus.html. Show an error next to the field it concerns, using the codes from ErrorBody. Until OI-1 is resolved there is no endpoint to list SKUs or locations, so the pickers have no data; build the rest of the screen and leave the pickers behind a clearly marked placeholder, or wait for OI-1.
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-Refs: EPIC-1 › STORY-2 › TASK-2.2 · UC-001, CONV-005
+Refs: EPIC-1 › STORY-2 › TASK-2.2 · USC-001, CONV-005
 Where: apps/web/src/features/skus/, prototype step-4-deliverables/prototype/skus.html
 Done when: Component tests pass, and the screen matches the prototype page
 Blocked by: OI-1
-Commit: SUB-2.2.2: Build the SKU screen","story-2","task-2-2","uc-001","req-001"
-"59","Sub-task","3","SUB-2.2.3 [TASK-2.2 Frontend: SKU screen in the skus feature, then check the story end to end] Write the end-to-end test: a manager creates SKU A-100, and a second A-100 is refused","Write the scenario in e2e/skus.spec.ts against the running apps with the development seed: a manager creates SKU A-100, and a second A-100 is refused. Cover AC-001, AC-002 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Commit: SUB-2.2.2: Build the SKU screen","story-2","task-2-2","usc-001","req-001"
+"59","Sub-task","3","SUB-2.2.3 [TASK-2.2 Frontend: SKU screen in the skus feature, then check the story end to end] Write the end-to-end test: a manager creates SKU A-100, and a second A-100 is refused","Write the scenario in e2e/skus.spec.ts against the running apps with the development seed: a manager creates SKU A-100, and a second A-100 is refused. Cover ACC-001, ACC-002 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-Refs: EPIC-1 › STORY-2 › TASK-2.2 · UC-001, AC-001, AC-002
+Refs: EPIC-1 › STORY-2 › TASK-2.2 · USC-001, ACC-001, ACC-002
 Where: e2e/skus.spec.ts
 Done when: The test passes against the running apps
 Blocked by: OI-5
-Commit: SUB-2.2.3: Write the end-to-end test","story-2","task-2-2","uc-001","req-001"
-"60","Sub-task","4","SUB-3.1.1 [TASK-3.1 Backend: create and update locations through POST and PATCH /api/locations, refusing to...] Write failing unit tests for Maintain locations (UC-002) from its acceptance criteria, mocking LocationRepository and StockLevelRepository","Create the unit tests for Maintain locations in apps/api/test/unit/locations/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
+Commit: SUB-2.2.3: Write the end-to-end test","story-2","task-2-2","usc-001","req-001"
+"60","Sub-task","4","SUB-3.1.1 [TASK-3.1 Backend: create and update locations through POST and PATCH /api/locations, refusing to...] Write failing unit tests for Maintain locations (USC-002) from its acceptance criteria, mocking LocationRepository and StockLevelRepository","Create the unit tests for Maintain locations in apps/api/test/unit/locations/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
 
-- **AC-004:** given a signed-in manager, when they create a location with a new code and name, then staff can be assigned to it.
-- **AC-005:** given a location that still holds stock, when a manager deactivates it, then it is refused with the SKUs still on hand.
+- **ACC-004:** given a signed-in manager, when they create a location with a new code and name, then staff can be assigned to it.
+- **ACC-005:** given a location that still holds stock, when a manager deactivates it, then it is refused with the SKUs still on hand.
 
 Construct the use case with mocks of LocationRepository and StockLevelRepository, and assert both the result and the calls to the ports, for example that nothing is saved when a criterion says the request is refused. Commit them as expected failures with vitest's test.fails, so they fail only because the use case still throws NotImplementedError while the suite stays green. The use case sub-task turns them into normal tests. Do not implement anything in this commit.
 
-Refs: EPIC-1 › STORY-3 › TASK-3.1 · UC-002, AC-004, AC-005
+Refs: EPIC-1 › STORY-3 › TASK-3.1 · USC-002, ACC-004, ACC-005
 Where: apps/api/test/unit/locations/
 Done when: The new tests are committed as expected failures (test.fails) and fail only because the behaviour is missing
-Commit: SUB-3.1.1: Add expected-failure unit tests for Maintain locations","story-3","task-3-1","uc-002","req-002"
+Commit: SUB-3.1.1: Add expected-failure unit tests for Maintain locations","story-3","task-3-1","usc-002","req-002"
 "61","Sub-task","4","SUB-3.1.2 [TASK-3.1 Backend: create and update locations through POST and PATCH /api/locations, refusing to deactivate one that holds stock] Create the in-memory fake InMemoryLocationRepository, implementing its port","Write InMemoryLocationRepository in apps/api/test/unit/fakes/ as small classes that keep their data in memory and implement the port interfaces from apps/api/src/application/ports/. Where a real adapter enforces a rule that tests rely on, the fake enforces it too, such as unique codes or finding a movement by idempotency key.
 
 Add a contract test per port that runs against any implementation. The fake passes it now, and the Drizzle implementation must pass the same test in the repository sub-task of this task.
 
-Refs: EPIC-1 › STORY-3 › TASK-3.1 · UC-002
+Refs: EPIC-1 › STORY-3 › TASK-3.1 · USC-002
 Where: apps/api/test/unit/fakes/
 Done when: The fakes pass the shared contract tests for their ports
-Commit: SUB-3.1.2: Add in-memory fakes for Maintain locations","story-3","task-3-1","uc-002","req-002"
+Commit: SUB-3.1.2: Add in-memory fakes for Maintain locations","story-3","task-3-1","usc-002","req-002"
 "62","Sub-task","4","SUB-3.1.3 [TASK-3.1 Backend: create and update locations through POST and PATCH /api/locations, refusing to deactivate one that holds stock] Implement Location: create and deactivate; deactivation is refused while stock is on hand, listing the SKUs","In apps/api/src/domain/, replace the NotImplementedError in Location with the behaviour: create and deactivate; deactivation is refused while stock is on hand, listing the SKUs. Keep the rules inside the entity or aggregate, so no use case can change state around them (CONV-002), and throw the domain errors from apps/api/src/domain/errors.ts with their context.
 
 The rules to hold, from step 1: a location that still holds stock cannot be deactivated. Add domain unit tests for every rule you implement, including the refusals. No NestJS, Drizzle or other framework imports.
 
-Refs: EPIC-1 › STORY-3 › TASK-3.1 · UC-002, ENT-002, AC-005
+Refs: EPIC-1 › STORY-3 › TASK-3.1 · USC-002, ENT-002, ACC-005
 Where: apps/api/src/domain/
 Done when: The domain unit tests pass
-Commit: SUB-3.1.3: Implement Location","story-3","task-3-1","uc-002","req-002"
+Commit: SUB-3.1.3: Implement Location","story-3","task-3-1","usc-002","req-002"
 "63","Sub-task","4","SUB-3.1.4 [TASK-3.1 Backend: create and update locations through POST and PATCH /api/locations, refusing to deactivate one that holds stock] Implement CreateLocation and UpdateLocation: managers only; check stock on hand before deactivating","In apps/api/src/application/, replace the NotImplementedError in CreateLocation and UpdateLocation. The rules: managers only; check stock on hand before deactivating. Take the actor as the first argument and check it before loading anything; load what you need through the ports, let the domain decide, and save inside TransactionRunner when the use case changes data.
 
 Turn the expected failures from SUB-3.1.1 into normal tests (test.fails to test) and make them pass without changing what they assert. If a test turns out to be wrong, fix it in a separate commit with a reason, not silently in this one.
 
-Refs: EPIC-1 › STORY-3 › TASK-3.1 · UC-002, AC-005, ENT-005
+Refs: EPIC-1 › STORY-3 › TASK-3.1 · USC-002, ACC-005, ENT-005
 Where: apps/api/src/application/
 Done when: Every unit test from SUB-3.1.1 passes
-Commit: SUB-3.1.4: Implement CreateLocation and UpdateLocation","story-3","task-3-1","uc-002","req-002"
+Commit: SUB-3.1.4: Implement CreateLocation and UpdateLocation","story-3","task-3-1","usc-002","req-002"
 "64","Sub-task","4","SUB-3.1.5 [TASK-3.1 Backend: create and update locations through PO...] Add the endpoint POST /api/locations (API-003): NewLocationRequest validated, 201 with LocationDto, and the errors unauthenticated, forbidden, location_code_taken, validation_failed","In apps/api/src/adapters/http/, fill in the controller method for POST /api/locations (API-003): validate the body with the NewLocationRequest schema from packages/shared, call the use case with the actor from the guard, and answer 201 with LocationDto. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 403 forbidden; 409 location_code_taken; 422 validation_failed. Compare request and response with the createLocation operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-3 › TASK-3.1 · API-003, UC-002, NewLocationRequest, LocationDto
+Refs: EPIC-1 › STORY-3 › TASK-3.1 · API-003, USC-002, NewLocationRequest, LocationDto
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (createLocation)
 Done when: HTTP tests cover 201 and every listed error
-Commit: SUB-3.1.5: Add the endpoint POST /api/locations (API-003)","story-3","task-3-1","uc-002","req-002"
+Commit: SUB-3.1.5: Add the endpoint POST /api/locations (API-003)","story-3","task-3-1","usc-002","req-002"
 "65","Sub-task","4","SUB-3.1.6 [TASK-3.1 Backend: create...] Add the endpoint PATCH /api/locations/{locationId} (API-010): LocationPatchRequest validated, 200 with LocationDto, and the errors unauthenticated, forbidden, location_not_found, location_has_stock, validation_fa...","In apps/api/src/adapters/http/, fill in the controller method for PATCH /api/locations/{locationId} (API-010): validate the body with the LocationPatchRequest schema from packages/shared, call the use case with the actor from the guard, and answer 200 with LocationDto. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 403 forbidden; 404 location_not_found; 409 location_has_stock; 422 validation_failed. Compare request and response with the updateLocation operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-3 › TASK-3.1 · API-010, UC-002, LocationPatchRequest, LocationDto
+Refs: EPIC-1 › STORY-3 › TASK-3.1 · API-010, USC-002, LocationPatchRequest, LocationDto
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (updateLocation)
 Done when: HTTP tests cover 200 and every listed error
-Commit: SUB-3.1.6: Add the endpoint PATCH /api/locations/{locationId} (API-010)","story-3","task-3-1","uc-002","req-002"
-"66","Sub-task","4","SUB-3.1.7 [TASK-3.1 Backend: create and update locations through POST and PATCH /api/locations, refusing to deactivate one that holds stock] Implement the repository layer: DrizzleLocationRepository, and the query for stock still held at a location","Implement the repository layer: DrizzleLocationRepository, and the query for stock still held at a location. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. The stock-held query returns the SKUs with on hand above zero at the location, which the deactivation refusal lists (AC-005).
+Commit: SUB-3.1.6: Add the endpoint PATCH /api/locations/{locationId} (API-010)","story-3","task-3-1","usc-002","req-002"
+"66","Sub-task","4","SUB-3.1.7 [TASK-3.1 Backend: create and update locations through POST and PATCH /api/locations, refusing to deactivate one that holds stock] Implement the repository layer: DrizzleLocationRepository, and the query for stock still held at a location","Implement the repository layer: DrizzleLocationRepository, and the query for stock still held at a location. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. The stock-held query returns the SKUs with on hand above zero at the location, which the deactivation refusal lists (ACC-005).
 
 Run the port contract tests from this task against the Drizzle implementation as well as the fake. Keep SQL details here: no Drizzle types leak into application or domain (2.6). If a test needs two connections at the same time, use the harness's opt-out from the per-test rollback.
 
-Refs: EPIC-1 › STORY-3 › TASK-3.1 · UC-002, locations, stock_levels, AC-005
+Refs: EPIC-1 › STORY-3 › TASK-3.1 · USC-002, locations, stock_levels, ACC-005
 Where: apps/api/src/adapters/persistence/, apps/api/test/integration/
 Done when: The integration tests pass on PostgreSQL
-Commit: SUB-3.1.7: Implement DrizzleLocationRepository and the stock-held query","story-3","task-3-1","uc-002","req-002"
+Commit: SUB-3.1.7: Implement DrizzleLocationRepository and the stock-held query","story-3","task-3-1","usc-002","req-002"
 "67","Sub-task","4","SUB-3.2.1 [TASK-3.2 Frontend: location screen in the locations feature, then check the story end to end] Add the createLocation and updateLocation calls, with their hooks","Add the createLocation and updateLocation calls, with their hooks. Put the typed calls in apps/web/src/api-client/, built on the client from SUB-1.6.2 and the DTOs from packages/shared, and put the TanStack Query hooks in apps/web/src/features/locations/. After a successful change, invalidate the stock and movement queries it affects, so screens show fresh numbers.
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-Refs: EPIC-1 › STORY-3 › TASK-3.2 · UC-002, API-003, API-010
+Refs: EPIC-1 › STORY-3 › TASK-3.2 · USC-002, API-003, API-010
 Where: apps/web/src/api-client/, apps/web/src/features/locations/
 Done when: Hook tests with a mocked API pass
-Commit: SUB-3.2.1: Add the createLocation and updateLocation calls","story-3","task-3-2","uc-002","req-002"
+Commit: SUB-3.2.1: Add the createLocation and updateLocation calls","story-3","task-3-2","usc-002","req-002"
 "68","Sub-task","4","SUB-3.2.2 [TASK-3.2 Frontend: location screen in the locations feature, then check the story end to end] Build the location screen: create, rename and deactivate","Build the location screen: create, rename and deactivate, in apps/web/src/features/locations/, using the hooks from the previous sub-task and components from apps/web/src/ui/. Follow the layout and messages of the prototype page locations.html. Show an error next to the field it concerns, using the codes from ErrorBody. Until OI-1 is resolved there is no endpoint to list SKUs or locations, so the pickers have no data; build the rest of the screen and leave the pickers behind a clearly marked placeholder, or wait for OI-1.
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-Refs: EPIC-1 › STORY-3 › TASK-3.2 · UC-002, CONV-005
+Refs: EPIC-1 › STORY-3 › TASK-3.2 · USC-002, CONV-005
 Where: apps/web/src/features/locations/, prototype step-4-deliverables/prototype/locations.html
 Done when: Component tests pass, and the screen matches the prototype page
 Blocked by: OI-1
-Commit: SUB-3.2.2: Build the location screen","story-3","task-3-2","uc-002","req-002"
-"69","Sub-task","4","SUB-3.2.3 [TASK-3.2 Frontend: location screen in the locations feature, then check the story end to end] Write the end-to-end test: a manager creates WH-1, and deactivating it with stock is refused","Write the scenario in e2e/locations.spec.ts against the running apps with the development seed: a manager creates WH-1, and deactivating it with stock is refused. Cover AC-004, AC-005 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Commit: SUB-3.2.2: Build the location screen","story-3","task-3-2","usc-002","req-002"
+"69","Sub-task","4","SUB-3.2.3 [TASK-3.2 Frontend: location screen in the locations feature, then check the story end to end] Write the end-to-end test: a manager creates WH-1, and deactivating it with stock is refused","Write the scenario in e2e/locations.spec.ts against the running apps with the development seed: a manager creates WH-1, and deactivating it with stock is refused. Cover ACC-004, ACC-005 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-Refs: EPIC-1 › STORY-3 › TASK-3.2 · UC-002, AC-004, AC-005
+Refs: EPIC-1 › STORY-3 › TASK-3.2 · USC-002, ACC-004, ACC-005
 Where: e2e/locations.spec.ts
 Done when: The test passes against the running apps
 Blocked by: OI-2, OI-5
-Commit: SUB-3.2.3: Write the end-to-end test","story-3","task-3-2","uc-002","req-002"
-"70","Sub-task","5","SUB-4.1.1 [TASK-4.1 Backend: record a receipt through POST /api/receipts...] Write failing unit tests for Receive stock (UC-003) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository, LocationRepository and Clock","Create the unit tests for Receive stock in apps/api/test/unit/movements/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
+Commit: SUB-3.2.3: Write the end-to-end test","story-3","task-3-2","usc-002","req-002"
+"70","Sub-task","5","SUB-4.1.1 [TASK-4.1 Backend: record a receipt through POST /api/receipts...] Write failing unit tests for Receive stock (USC-003) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository, LocationRepository and Clock","Create the unit tests for Receive stock in apps/api/test/unit/movements/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
 
-- **AC-003:** given an inactive SKU, when staff try to receive, issue or transfer it, then the movement is refused.
-- **AC-006:** given 40 units of A-100 on hand at WH-1, when assigned staff receive 100 units with delivery note DN-7, then 140 are on hand and a receipt with reference DN-7 is recorded.
-- **AC-007:** given assigned staff, when they submit a quantity of 0 or less, then it is refused.
-- **AC-008:** given staff not assigned to WH-2, when they try to record a receipt at WH-2, then it is refused.
+- **ACC-003:** given an inactive SKU, when staff try to receive, issue or transfer it, then the movement is refused.
+- **ACC-006:** given 40 units of A-100 on hand at WH-1, when assigned staff receive 100 units with delivery note DN-7, then 140 are on hand and a receipt with reference DN-7 is recorded.
+- **ACC-007:** given assigned staff, when they submit a quantity of 0 or less, then it is refused.
+- **ACC-008:** given staff not assigned to WH-2, when they try to record a receipt at WH-2, then it is refused.
 
 Construct the use case with mocks of StockLevelRepository, MovementRepository, SkuRepository, LocationRepository and Clock, and assert both the result and the calls to the ports, for example that nothing is saved when a criterion says the request is refused. Commit them as expected failures with vitest's test.fails, so they fail only because the use case still throws NotImplementedError while the suite stays green. The use case sub-task turns them into normal tests. Do not implement anything in this commit.
 
-Refs: EPIC-1 › STORY-4 › TASK-4.1 · UC-003, AC-003, AC-006, AC-007, AC-008
+Refs: EPIC-1 › STORY-4 › TASK-4.1 · USC-003, ACC-003, ACC-006, ACC-007, ACC-008
 Where: apps/api/test/unit/movements/
 Done when: The new tests are committed as expected failures (test.fails) and fail only because the behaviour is missing
-Commit: SUB-4.1.1: Add expected-failure unit tests for Receive stock","story-4","task-4-1","uc-003","req-003"
+Commit: SUB-4.1.1: Add expected-failure unit tests for Receive stock","story-4","task-4-1","usc-003","req-003"
 "71","Sub-task","5","SUB-4.1.2 [TASK-4.1 Backend: record a receipt through POST /api/receipts, locking the stock row in one transaction] Create the in-memory fakes InMemoryStockLevelRepository, InMemoryMovementRepository and FixedClock, each implementing its port","Write InMemoryStockLevelRepository, InMemoryMovementRepository and FixedClock in apps/api/test/unit/fakes/ as small classes that keep their data in memory and implement the port interfaces from apps/api/src/application/ports/. Where a real adapter enforces a rule that tests rely on, the fake enforces it too, such as unique codes or finding a movement by idempotency key.
 
 Add a contract test per port that runs against any implementation. The fake passes it now, and the Drizzle implementation must pass the same test in the repository sub-task of this task.
 
-Refs: EPIC-1 › STORY-4 › TASK-4.1 · UC-003
+Refs: EPIC-1 › STORY-4 › TASK-4.1 · USC-003
 Where: apps/api/test/unit/fakes/
 Done when: The fakes pass the shared contract tests for their ports
-Commit: SUB-4.1.2: Add in-memory fakes for Receive stock","story-4","task-4-1","uc-003","req-003"
+Commit: SUB-4.1.2: Add in-memory fakes for Receive stock","story-4","task-4-1","usc-003","req-003"
 "72","Sub-task","5","SUB-4.1.3 [TASK-4.1 Backend: record a receipt through POST /api/receipts, locking the stock row in one transaction] Implement StockLevel.receive: adds the quantity and returns the receipt movement with its reference","In apps/api/src/domain/, replace the NotImplementedError in StockLevel.receive with the behaviour: adds the quantity and returns the receipt movement with its reference. Keep the rules inside the entity or aggregate, so no use case can change state around them (CONV-002), and throw the domain errors from apps/api/src/domain/errors.ts with their context.
 
 The rules to hold, from step 1: the quantity on hand changes only through a stock movement. Add domain unit tests for every rule you implement, including the refusals. No NestJS, Drizzle or other framework imports.
 
-Refs: EPIC-1 › STORY-4 › TASK-4.1 · UC-003, ENT-003, ENT-004, CONV-002
+Refs: EPIC-1 › STORY-4 › TASK-4.1 · USC-003, ENT-003, ENT-004, CONV-002
 Where: apps/api/src/domain/
 Done when: The domain unit tests pass
-Commit: SUB-4.1.3: Implement StockLevel.receive","story-4","task-4-1","uc-003","req-003"
+Commit: SUB-4.1.3: Implement StockLevel.receive","story-4","task-4-1","usc-003","req-003"
 "73","Sub-task","5","SUB-4.1.4 [TASK-4.1 Backend: record a receipt through POST /api/receipts, locking the stock row in one transaction] Implement RecordReceipt: staff assigned to the location only; refuse an inactive SKU or location; one transaction that locks the stock row","In apps/api/src/application/, replace the NotImplementedError in RecordReceipt. The rules: staff assigned to the location only; refuse an inactive SKU or location; one transaction that locks the stock row. Take the actor as the first argument and check it before loading anything; load what you need through the ports, let the domain decide, and save inside TransactionRunner when the use case changes data.
 
 Turn the expected failures from SUB-4.1.1 into normal tests (test.fails to test) and make them pass without changing what they assert. If a test turns out to be wrong, fix it in a separate commit with a reason, not silently in this one.
 
-Refs: EPIC-1 › STORY-4 › TASK-4.1 · UC-003, AC-008, ENT-005
+Refs: EPIC-1 › STORY-4 › TASK-4.1 · USC-003, ACC-008, ENT-005
 Where: apps/api/src/application/
 Done when: Every unit test from SUB-4.1.1 passes
-Commit: SUB-4.1.4: Implement RecordReceipt","story-4","task-4-1","uc-003","req-003"
+Commit: SUB-4.1.4: Implement RecordReceipt","story-4","task-4-1","usc-003","req-003"
 "74","Sub-task","5","SUB-4.1.5 [TASK-4.1 Backend: record a receipt throug...] Add the endpoint POST /api/receipts (API-004): ReceiptRequest validated, 201 with MovementResult, and the errors unauthenticated, not_assigned, sku_inactive, location_inactive, validation_failed","In apps/api/src/adapters/http/, fill in the controller method for POST /api/receipts (API-004): validate the body with the ReceiptRequest schema from packages/shared, call the use case with the actor from the guard, and answer 201 with MovementResult. It is a movement endpoint, so the idempotency check from SUB-1.5.4 applies. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 403 not_assigned; 409 sku_inactive; 409 location_inactive; 422 validation_failed. Compare request and response with the recordReceipt operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-4 › TASK-4.1 · API-004, UC-003, ReceiptRequest, MovementResult
+Refs: EPIC-1 › STORY-4 › TASK-4.1 · API-004, USC-003, ReceiptRequest, MovementResult
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (recordReceipt)
 Done when: HTTP tests cover 201 and every listed error
-Commit: SUB-4.1.5: Add the endpoint POST /api/receipts (API-004)","story-4","task-4-1","uc-003","req-003"
+Commit: SUB-4.1.5: Add the endpoint POST /api/receipts (API-004)","story-4","task-4-1","usc-003","req-003"
 "75","Sub-task","5","SUB-4.1.6 [TASK-4.1 Backend: record a receipt throug...] Implement the repository layer: DrizzleStockLevelRepository and DrizzleMovementRepository, which lock the row with SELECT ... FOR UPDATE, create it on the first receipt and append the movement","Implement the repository layer: DrizzleStockLevelRepository and DrizzleMovementRepository, which lock the row with SELECT ... FOR UPDATE, create it on the first receipt and append the movement. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Load the stock row with SELECT ... FOR UPDATE inside the use case's transaction, insert it with on hand 0 when it does not exist yet, and append the movement in the same transaction (ADR-003, CONV-003). Test that a receipt and its movement are both rolled back when either fails.
 
 Run the port contract tests from this task against the Drizzle implementation as well as the fake. Keep SQL details here: no Drizzle types leak into application or domain (2.6). If a test needs two connections at the same time, use the harness's opt-out from the per-test rollback.
 
-Refs: EPIC-1 › STORY-4 › TASK-4.1 · UC-003, stock_levels, stock_movements, ADR-003, CONV-003
+Refs: EPIC-1 › STORY-4 › TASK-4.1 · USC-003, stock_levels, stock_movements, ADR-003, CONV-003
 Where: apps/api/src/adapters/persistence/, apps/api/test/integration/
 Done when: The integration tests pass on PostgreSQL
-Commit: SUB-4.1.6: Implement the stock level and movement repositories","story-4","task-4-1","uc-003","req-003"
+Commit: SUB-4.1.6: Implement the stock level and movement repositories","story-4","task-4-1","usc-003","req-003"
 "76","Sub-task","5","SUB-4.2.1 [TASK-4.2 Frontend: receive form in the movements feature, sending an idempotency key, then check the story end to end] Add the recordReceipt call with the Idempotency-Key, and the useRecordReceipt hook","Add the recordReceipt call with the Idempotency-Key, and the useRecordReceipt hook. Put the typed calls in apps/web/src/api-client/, built on the client from SUB-1.6.2 and the DTOs from packages/shared, and put the TanStack Query hooks in apps/web/src/features/movements/. After a successful change, invalidate the stock and movement queries it affects, so screens show fresh numbers.
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-Refs: EPIC-1 › STORY-4 › TASK-4.2 · UC-003, API-004
+Refs: EPIC-1 › STORY-4 › TASK-4.2 · USC-003, API-004
 Where: apps/web/src/api-client/, apps/web/src/features/movements/
 Done when: Hook tests with a mocked API pass
-Commit: SUB-4.2.1: Add the recordReceipt call","story-4","task-4-2","uc-003","req-003"
+Commit: SUB-4.2.1: Add the recordReceipt call","story-4","task-4-2","usc-003","req-003"
 "77","Sub-task","5","SUB-4.2.2 [TASK-4.2 Frontend: receive form in the movements feature, sending an idempotency key, then check the story end to end] Build the receive screen: SKU, location, quantity and delivery note","Build the receive screen: SKU, location, quantity and delivery note, in apps/web/src/features/movements/, using the hooks from the previous sub-task and components from apps/web/src/ui/. Follow the layout and messages of the prototype page receive.html. Show an error next to the field it concerns, using the codes from ErrorBody. Until OI-1 is resolved there is no endpoint to list SKUs or locations, so the pickers have no data; build the rest of the screen and leave the pickers behind a clearly marked placeholder, or wait for OI-1.
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-Refs: EPIC-1 › STORY-4 › TASK-4.2 · UC-003, CONV-005
+Refs: EPIC-1 › STORY-4 › TASK-4.2 · USC-003, CONV-005
 Where: apps/web/src/features/movements/, prototype step-4-deliverables/prototype/receive.html
 Done when: Component tests pass, and the screen matches the prototype page
 Blocked by: OI-1
-Commit: SUB-4.2.2: Build the receive screen","story-4","task-4-2","uc-003","req-003"
-"78","Sub-task","5","SUB-4.2.3 [TASK-4.2 Frontend: receive form in the movements feature, sending an idempotency key, then check the story end to end] Write the end-to-end test: staff receive 100 units of A-100 at WH-1 with DN-7, and on hand goes from 40 to 140","Write the scenario in e2e/movements.spec.ts against the running apps with the development seed: staff receive 100 units of A-100 at WH-1 with DN-7, and on hand goes from 40 to 140. Cover AC-006 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Commit: SUB-4.2.2: Build the receive screen","story-4","task-4-2","usc-003","req-003"
+"78","Sub-task","5","SUB-4.2.3 [TASK-4.2 Frontend: receive form in the movements feature, sending an idempotency key, then check the story end to end] Write the end-to-end test: staff receive 100 units of A-100 at WH-1 with DN-7, and on hand goes from 40 to 140","Write the scenario in e2e/movements.spec.ts against the running apps with the development seed: staff receive 100 units of A-100 at WH-1 with DN-7, and on hand goes from 40 to 140. Cover ACC-006 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-Refs: EPIC-1 › STORY-4 › TASK-4.2 · UC-003, AC-006
+Refs: EPIC-1 › STORY-4 › TASK-4.2 · USC-003, ACC-006
 Where: e2e/movements.spec.ts
 Done when: The test passes against the running apps
 Blocked by: OI-5
-Commit: SUB-4.2.3: Write the end-to-end test","story-4","task-4-2","uc-003","req-003"
-"79","Sub-task","6","SUB-5.1.1 [TASK-5.1 Backend: record an issue through POST /api/issues, refusing more than...] Write failing unit tests for Issue stock (UC-004) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository and Clock","Create the unit tests for Issue stock in apps/api/test/unit/movements/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
+Commit: SUB-4.2.3: Write the end-to-end test","story-4","task-4-2","usc-003","req-003"
+"79","Sub-task","6","SUB-5.1.1 [TASK-5.1 Backend: record an issue through POST /api/issues, refusing more than...] Write failing unit tests for Issue stock (USC-004) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository and Clock","Create the unit tests for Issue stock in apps/api/test/unit/movements/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
 
-- **AC-009:** given 140 units on hand, when staff issue 30, then 110 are on hand and an issue is recorded.
-- **AC-010:** given 10 units on hand, when staff issue 11, then it is refused, saying 10 are available, and nothing changes.
+- **ACC-009:** given 140 units on hand, when staff issue 30, then 110 are on hand and an issue is recorded.
+- **ACC-010:** given 10 units on hand, when staff issue 11, then it is refused, saying 10 are available, and nothing changes.
 
 Construct the use case with mocks of StockLevelRepository, MovementRepository, SkuRepository and Clock, and assert both the result and the calls to the ports, for example that nothing is saved when a criterion says the request is refused. Commit them as expected failures with vitest's test.fails, so they fail only because the use case still throws NotImplementedError while the suite stays green. The use case sub-task turns them into normal tests. Do not implement anything in this commit.
 
-Refs: EPIC-1 › STORY-5 › TASK-5.1 · UC-004, AC-009, AC-010
+Refs: EPIC-1 › STORY-5 › TASK-5.1 · USC-004, ACC-009, ACC-010
 Where: apps/api/test/unit/movements/
 Done when: The new tests are committed as expected failures (test.fails) and fail only because the behaviour is missing
-Commit: SUB-5.1.1: Add expected-failure unit tests for Issue stock","story-5","task-5-1","uc-004","req-004"
+Commit: SUB-5.1.1: Add expected-failure unit tests for Issue stock","story-5","task-5-1","usc-004","req-004"
 "80","Sub-task","6","SUB-5.1.2 [TASK-5.1 Backend: record an issue through POST /api/issues, refusing more than is on hand even under concurrent requests] Implement StockLevel.issue: subtracts the quantity, or throws InsufficientStock with the available quantity","In apps/api/src/domain/, replace the NotImplementedError in StockLevel.issue with the behaviour: subtracts the quantity, or throws InsufficientStock with the available quantity. Keep the rules inside the entity or aggregate, so no use case can change state around them (CONV-002), and throw the domain errors from apps/api/src/domain/errors.ts with their context.
 
 The rules to hold, from step 1: the quantity on hand is never below zero; it changes only through a stock movement. Add domain unit tests for every rule you implement, including the refusals. No NestJS, Drizzle or other framework imports.
 
-Refs: EPIC-1 › STORY-5 › TASK-5.1 · UC-004, ENT-003, ENT-004, CONV-002, NFR-001
+Refs: EPIC-1 › STORY-5 › TASK-5.1 · USC-004, ENT-003, ENT-004, CONV-002, NFR-001
 Where: apps/api/src/domain/
 Done when: The domain unit tests pass
-Commit: SUB-5.1.2: Implement StockLevel.issue","story-5","task-5-1","uc-004","req-004"
+Commit: SUB-5.1.2: Implement StockLevel.issue","story-5","task-5-1","usc-004","req-004"
 "81","Sub-task","6","SUB-5.1.3 [TASK-5.1 Backend: record an issue through POST /api/issues, refusing more than is on hand even under concurren...] Implement RecordIssue: staff assigned to the location only; refuse an inactive SKU; one transaction that locks the stock row","In apps/api/src/application/, replace the NotImplementedError in RecordIssue. The rules: staff assigned to the location only; refuse an inactive SKU; one transaction that locks the stock row. Take the actor as the first argument and check it before loading anything; load what you need through the ports, let the domain decide, and save inside TransactionRunner when the use case changes data.
 
 Turn the expected failures from SUB-5.1.1 into normal tests (test.fails to test) and make them pass without changing what they assert. If a test turns out to be wrong, fix it in a separate commit with a reason, not silently in this one.
 
-Refs: EPIC-1 › STORY-5 › TASK-5.1 · UC-004, ENT-005
+Refs: EPIC-1 › STORY-5 › TASK-5.1 · USC-004, ENT-005
 Where: apps/api/src/application/
 Done when: Every unit test from SUB-5.1.1 passes
-Commit: SUB-5.1.3: Implement RecordIssue","story-5","task-5-1","uc-004","req-004"
+Commit: SUB-5.1.3: Implement RecordIssue","story-5","task-5-1","usc-004","req-004"
 "82","Sub-task","6","SUB-5.1.4 [TASK-5.1 Backend: record an issue through POST /...] Add the endpoint POST /api/issues (API-005): IssueRequest validated, 201 with MovementResult, and the errors unauthenticated, not_assigned, insufficient_stock, sku_inactive, validation_failed","In apps/api/src/adapters/http/, fill in the controller method for POST /api/issues (API-005): validate the body with the IssueRequest schema from packages/shared, call the use case with the actor from the guard, and answer 201 with MovementResult. It is a movement endpoint, so the idempotency check from SUB-1.5.4 applies. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 403 not_assigned; 409 insufficient_stock; 409 sku_inactive; 422 validation_failed. Compare request and response with the recordIssue operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-5 › TASK-5.1 · API-005, UC-004, IssueRequest, MovementResult
+Refs: EPIC-1 › STORY-5 › TASK-5.1 · API-005, USC-004, IssueRequest, MovementResult
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (recordIssue)
 Done when: HTTP tests cover 201 and every listed error
-Commit: SUB-5.1.4: Add the endpoint POST /api/issues (API-005)","story-5","task-5-1","uc-004","req-004"
-"83","Sub-task","6","SUB-5.1.5 [TASK-5.1 Backend: record an issue through POST /api/issues, refusing more than is on hand even under concurrent requests] Test the repository layer on real PostgreSQL with two issues of the last 10 units at once","Test the repository layer on real PostgreSQL with two issues of the last 10 units at once. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Write an integration test with two connections: with 10 units on hand, start two transactions that each issue 10 at the same moment. Exactly one must commit, the other must get InsufficientStock, and on hand must end at 0, never negative (AC-011, NFR-001). The repositories already exist from TASK-4.1; change them only if this test shows a problem.
+Commit: SUB-5.1.4: Add the endpoint POST /api/issues (API-005)","story-5","task-5-1","usc-004","req-004"
+"83","Sub-task","6","SUB-5.1.5 [TASK-5.1 Backend: record an issue through POST /api/issues, refusing more than is on hand even under concurrent requests] Test the repository layer on real PostgreSQL with two issues of the last 10 units at once","Test the repository layer on real PostgreSQL with two issues of the last 10 units at once. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Write an integration test with two connections: with 10 units on hand, start two transactions that each issue 10 at the same moment. Exactly one must commit, the other must get InsufficientStock, and on hand must end at 0, never negative (ACC-011, NFR-001). The repositories already exist from TASK-4.1; change them only if this test shows a problem.
 
 Keep SQL details here: no Drizzle types leak into application or domain (2.6). If a test needs two connections at the same time, use the harness's opt-out from the per-test rollback.
 
-Refs: EPIC-1 › STORY-5 › TASK-5.1 · UC-004, stock_levels, ADR-003, AC-011, NFR-001
+Refs: EPIC-1 › STORY-5 › TASK-5.1 · USC-004, stock_levels, ADR-003, ACC-011, NFR-001
 Where: apps/api/src/adapters/persistence/, apps/api/test/integration/
 Done when: The integration tests pass on PostgreSQL
-Commit: SUB-5.1.5: Test concurrent issues on PostgreSQL","story-5","task-5-1","uc-004","req-004"
+Commit: SUB-5.1.5: Test concurrent issues on PostgreSQL","story-5","task-5-1","usc-004","req-004"
 "84","Sub-task","6","SUB-5.2.1 [TASK-5.2 Frontend: issue form that shows the available quantity when refused, then check the story end to end] Add the recordIssue call with the Idempotency-Key, and the useRecordIssue hook","Add the recordIssue call with the Idempotency-Key, and the useRecordIssue hook. Put the typed calls in apps/web/src/api-client/, built on the client from SUB-1.6.2 and the DTOs from packages/shared, and put the TanStack Query hooks in apps/web/src/features/movements/. After a successful change, invalidate the stock and movement queries it affects, so screens show fresh numbers.
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-Refs: EPIC-1 › STORY-5 › TASK-5.2 · UC-004, API-005
+Refs: EPIC-1 › STORY-5 › TASK-5.2 · USC-004, API-005
 Where: apps/web/src/api-client/, apps/web/src/features/movements/
 Done when: Hook tests with a mocked API pass
-Commit: SUB-5.2.1: Add the recordIssue call","story-5","task-5-2","uc-004","req-004"
+Commit: SUB-5.2.1: Add the recordIssue call","story-5","task-5-2","usc-004","req-004"
 "85","Sub-task","6","SUB-5.2.2 [TASK-5.2 Frontend: issue form that shows the available quantity when refused, then check the story end to end] Build the issue screen, showing the available quantity when refused","Build the issue screen, showing the available quantity when refused, in apps/web/src/features/movements/, using the hooks from the previous sub-task and components from apps/web/src/ui/. Follow the layout and messages of the prototype page issue.html. Show an error next to the field it concerns, using the codes from ErrorBody. Until OI-1 is resolved there is no endpoint to list SKUs or locations, so the pickers have no data; build the rest of the screen and leave the pickers behind a clearly marked placeholder, or wait for OI-1.
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-Refs: EPIC-1 › STORY-5 › TASK-5.2 · UC-004, CONV-005
+Refs: EPIC-1 › STORY-5 › TASK-5.2 · USC-004, CONV-005
 Where: apps/web/src/features/movements/, prototype step-4-deliverables/prototype/issue.html
 Done when: Component tests pass, and the screen matches the prototype page
 Blocked by: OI-1
-Commit: SUB-5.2.2: Build the issue screen","story-5","task-5-2","uc-004","req-004"
-"86","Sub-task","6","SUB-5.2.3 [TASK-5.2 Frontend: issue form that shows the available quantity when refused, then check the story end to end] Write the end-to-end test: staff issue 30 of 140; issuing 11 of 10 is refused with 10 available","Write the scenario in e2e/movements.spec.ts against the running apps with the development seed: staff issue 30 of 140; issuing 11 of 10 is refused with 10 available. Cover AC-009, AC-010 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Commit: SUB-5.2.2: Build the issue screen","story-5","task-5-2","usc-004","req-004"
+"86","Sub-task","6","SUB-5.2.3 [TASK-5.2 Frontend: issue form that shows the available quantity when refused, then check the story end to end] Write the end-to-end test: staff issue 30 of 140; issuing 11 of 10 is refused with 10 available","Write the scenario in e2e/movements.spec.ts against the running apps with the development seed: staff issue 30 of 140; issuing 11 of 10 is refused with 10 available. Cover ACC-009, ACC-010 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-Refs: EPIC-1 › STORY-5 › TASK-5.2 · UC-004, AC-009, AC-010
+Refs: EPIC-1 › STORY-5 › TASK-5.2 · USC-004, ACC-009, ACC-010
 Where: e2e/movements.spec.ts
 Done when: The test passes against the running apps
 Blocked by: OI-5
-Commit: SUB-5.2.3: Write the end-to-end test","story-5","task-5-2","uc-004","req-004"
-"87","Sub-task","7","SUB-6.1.1 [TASK-6.1 Backend: record a transfer through POST /api/transfers as two paired movem...] Write failing unit tests for Transfer stock (UC-005) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository and Clock","Create the unit tests for Transfer stock in apps/api/test/unit/movements/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
+Commit: SUB-5.2.3: Write the end-to-end test","story-5","task-5-2","usc-004","req-004"
+"87","Sub-task","7","SUB-6.1.1 [TASK-6.1 Backend: record a transfer through POST /api/transfers as two paired movem...] Write failing unit tests for Transfer stock (USC-005) from its acceptance criteria, mocking StockLevelRepository, MovementRepository, SkuRepository and Clock","Create the unit tests for Transfer stock in apps/api/test/unit/movements/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
 
-- **AC-012:** given 50 units at WH-1 and 0 at WH-2, when staff transfer 20 from WH-1 to WH-2, then 30 are at WH-1, 20 at WH-2, and the two movements share one transfer.
-- **AC-013:** given 5 units at WH-1, when staff transfer 20 from WH-1 to WH-2, then it is refused and neither location changes.
-- **AC-014:** given any stock at WH-1, when staff transfer from WH-1 to WH-1, then it is refused.
+- **ACC-012:** given 50 units at WH-1 and 0 at WH-2, when staff transfer 20 from WH-1 to WH-2, then 30 are at WH-1, 20 at WH-2, and the two movements share one transfer.
+- **ACC-013:** given 5 units at WH-1, when staff transfer 20 from WH-1 to WH-2, then it is refused and neither location changes.
+- **ACC-014:** given any stock at WH-1, when staff transfer from WH-1 to WH-1, then it is refused.
 
 Construct the use case with mocks of StockLevelRepository, MovementRepository, SkuRepository and Clock, and assert both the result and the calls to the ports, for example that nothing is saved when a criterion says the request is refused. Commit them as expected failures with vitest's test.fails, so they fail only because the use case still throws NotImplementedError while the suite stays green. The use case sub-task turns them into normal tests. Do not implement anything in this commit.
 
-Refs: EPIC-1 › STORY-6 › TASK-6.1 · UC-005, AC-012, AC-013, AC-014
+Refs: EPIC-1 › STORY-6 › TASK-6.1 · USC-005, ACC-012, ACC-013, ACC-014
 Where: apps/api/test/unit/movements/
 Done when: The new tests are committed as expected failures (test.fails) and fail only because the behaviour is missing
-Commit: SUB-6.1.1: Add expected-failure unit tests for Transfer stock","story-6","task-6-1","uc-005","req-005"
+Commit: SUB-6.1.1: Add expected-failure unit tests for Transfer stock","story-6","task-6-1","usc-005","req-005"
 "88","Sub-task","7","SUB-6.1.2 [TASK-6.1 Backend: record a transfer through POST /api/transfers as two paired movements, locking both rows in a fixed order] Implement StockLevel.transferOut and transferIn, paired under one transfer ID; refuse the same location","In apps/api/src/domain/, replace the NotImplementedError in StockLevel.transferOut and transferIn, paired under one transfer ID; refuse the same location with the behaviour: StockLevel.transferOut and transferIn, paired under one transfer ID; refuse the same location. Keep the rules inside the entity or aggregate, so no use case can change state around them (CONV-002), and throw the domain errors from apps/api/src/domain/errors.ts with their context.
 
 The rules to hold, from step 1: a transfer is exactly one transfer-out and one transfer-in of the same quantity; the quantity on hand is never below zero at either location. Add domain unit tests for every rule you implement, including the refusals. No NestJS, Drizzle or other framework imports.
 
-Refs: EPIC-1 › STORY-6 › TASK-6.1 · UC-005, ENT-003, ENT-004, CONV-002
+Refs: EPIC-1 › STORY-6 › TASK-6.1 · USC-005, ENT-003, ENT-004, CONV-002
 Where: apps/api/src/domain/
 Done when: The domain unit tests pass
-Commit: SUB-6.1.2: Implement StockLevel.transferOut and transferIn","story-6","task-6-1","uc-005","req-005"
+Commit: SUB-6.1.2: Implement StockLevel.transferOut and transferIn","story-6","task-6-1","usc-005","req-005"
 "89","Sub-task","7","SUB-6.1.3 [TASK-6.1 Backend: record a transfer through POST /api/transfers as two paired movements, locking both r...] Implement RecordTransfer: staff assigned to the source location; lock both rows in (sku_id, location_id) order in one transaction","In apps/api/src/application/, replace the NotImplementedError in RecordTransfer. The rules: staff assigned to the source location; lock both rows in (sku_id, location_id) order in one transaction. Take the actor as the first argument and check it before loading anything; load what you need through the ports, let the domain decide, and save inside TransactionRunner when the use case changes data.
 
 Turn the expected failures from SUB-6.1.1 into normal tests (test.fails to test) and make them pass without changing what they assert. If a test turns out to be wrong, fix it in a separate commit with a reason, not silently in this one.
 
-Refs: EPIC-1 › STORY-6 › TASK-6.1 · UC-005, ENT-005
+Refs: EPIC-1 › STORY-6 › TASK-6.1 · USC-005, ENT-005
 Where: apps/api/src/application/
 Done when: Every unit test from SUB-6.1.1 passes
-Commit: SUB-6.1.3: Implement RecordTransfer","story-6","task-6-1","uc-005","req-005"
+Commit: SUB-6.1.3: Implement RecordTransfer","story-6","task-6-1","usc-005","req-005"
 "90","Sub-task","7","SUB-6.1.4 [TASK-6.1 Backend: recor...] Add the endpoint POST /api/transfers (API-006): TransferRequest validated, 201 with TransferResult, and the errors unauthenticated, not_assigned, insufficient_stock, sku_inactive, same_location, validation_failed","In apps/api/src/adapters/http/, fill in the controller method for POST /api/transfers (API-006): validate the body with the TransferRequest schema from packages/shared, call the use case with the actor from the guard, and answer 201 with TransferResult. It is a movement endpoint, so the idempotency check from SUB-1.5.4 applies. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 403 not_assigned; 409 insufficient_stock; 409 sku_inactive; 422 same_location; 422 validation_failed. Compare request and response with the recordTransfer operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-6 › TASK-6.1 · API-006, UC-005, TransferRequest, TransferResult
+Refs: EPIC-1 › STORY-6 › TASK-6.1 · API-006, USC-005, TransferRequest, TransferResult
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (recordTransfer)
 Done when: HTTP tests cover 201 and every listed error
-Commit: SUB-6.1.4: Add the endpoint POST /api/transfers (API-006)","story-6","task-6-1","uc-005","req-005"
-"91","Sub-task","7","SUB-6.1.5 [TASK-6.1 Backend: record a transfer through POST /api/transfers as two paired movements, locking both rows in a f...] Test the repository layer for transfers: all or nothing on failure, and no deadlock when two opposite transfers run at once","Test the repository layer for transfers: all or nothing on failure, and no deadlock when two opposite transfers run at once. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Test that a transfer that fails half-way leaves both locations unchanged (AC-013), and that two opposite transfers between the same pair of locations started at the same moment both finish without a deadlock, because rows are locked in (sku_id, location_id) order (ADR-008).
+Commit: SUB-6.1.4: Add the endpoint POST /api/transfers (API-006)","story-6","task-6-1","usc-005","req-005"
+"91","Sub-task","7","SUB-6.1.5 [TASK-6.1 Backend: record a transfer through POST /api/transfers as two paired movements, locking both rows in a f...] Test the repository layer for transfers: all or nothing on failure, and no deadlock when two opposite transfers run at once","Test the repository layer for transfers: all or nothing on failure, and no deadlock when two opposite transfers run at once. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Test that a transfer that fails half-way leaves both locations unchanged (ACC-013), and that two opposite transfers between the same pair of locations started at the same moment both finish without a deadlock, because rows are locked in (sku_id, location_id) order (ADR-008).
 
 Keep SQL details here: no Drizzle types leak into application or domain (2.6). If a test needs two connections at the same time, use the harness's opt-out from the per-test rollback.
 
-Refs: EPIC-1 › STORY-6 › TASK-6.1 · UC-005, stock_levels, stock_movements, ADR-008, AC-012, AC-013
+Refs: EPIC-1 › STORY-6 › TASK-6.1 · USC-005, stock_levels, stock_movements, ADR-008, ACC-012, ACC-013
 Where: apps/api/src/adapters/persistence/, apps/api/test/integration/
 Done when: The integration tests pass on PostgreSQL
-Commit: SUB-6.1.5: Test transfer atomicity and lock order on PostgreSQL","story-6","task-6-1","uc-005","req-005"
+Commit: SUB-6.1.5: Test transfer atomicity and lock order on PostgreSQL","story-6","task-6-1","usc-005","req-005"
 "92","Sub-task","7","SUB-6.2.1 [TASK-6.2 Frontend: transfer form in the movements feature, then check the story end to end] Add the recordTransfer call with the Idempotency-Key, and the useRecordTransfer hook","Add the recordTransfer call with the Idempotency-Key, and the useRecordTransfer hook. Put the typed calls in apps/web/src/api-client/, built on the client from SUB-1.6.2 and the DTOs from packages/shared, and put the TanStack Query hooks in apps/web/src/features/movements/. After a successful change, invalidate the stock and movement queries it affects, so screens show fresh numbers.
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-Refs: EPIC-1 › STORY-6 › TASK-6.2 · UC-005, API-006
+Refs: EPIC-1 › STORY-6 › TASK-6.2 · USC-005, API-006
 Where: apps/web/src/api-client/, apps/web/src/features/movements/
 Done when: Hook tests with a mocked API pass
-Commit: SUB-6.2.1: Add the recordTransfer call","story-6","task-6-2","uc-005","req-005"
+Commit: SUB-6.2.1: Add the recordTransfer call","story-6","task-6-2","usc-005","req-005"
 "93","Sub-task","7","SUB-6.2.2 [TASK-6.2 Frontend: transfer form in the movements feature, then check the story end to end] Build the transfer screen: SKU, from, to and quantity","Build the transfer screen: SKU, from, to and quantity, in apps/web/src/features/movements/, using the hooks from the previous sub-task and components from apps/web/src/ui/. Follow the layout and messages of the prototype page transfer.html. Show an error next to the field it concerns, using the codes from ErrorBody. Until OI-1 is resolved there is no endpoint to list SKUs or locations, so the pickers have no data; build the rest of the screen and leave the pickers behind a clearly marked placeholder, or wait for OI-1.
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-Refs: EPIC-1 › STORY-6 › TASK-6.2 · UC-005, CONV-005
+Refs: EPIC-1 › STORY-6 › TASK-6.2 · USC-005, CONV-005
 Where: apps/web/src/features/movements/, prototype step-4-deliverables/prototype/transfer.html
 Done when: Component tests pass, and the screen matches the prototype page
 Blocked by: OI-1
-Commit: SUB-6.2.2: Build the transfer screen","story-6","task-6-2","uc-005","req-005"
-"94","Sub-task","7","SUB-6.2.3 [TASK-6.2 Frontend: transfer form in the movements feature, then check the story end to end] Write the end-to-end test: staff transfer 20 from WH-1 to WH-2, leaving 30 and 20","Write the scenario in e2e/movements.spec.ts against the running apps with the development seed: staff transfer 20 from WH-1 to WH-2, leaving 30 and 20. Cover AC-012 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Commit: SUB-6.2.2: Build the transfer screen","story-6","task-6-2","usc-005","req-005"
+"94","Sub-task","7","SUB-6.2.3 [TASK-6.2 Frontend: transfer form in the movements feature, then check the story end to end] Write the end-to-end test: staff transfer 20 from WH-1 to WH-2, leaving 30 and 20","Write the scenario in e2e/movements.spec.ts against the running apps with the development seed: staff transfer 20 from WH-1 to WH-2, leaving 30 and 20. Cover ACC-012 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-Refs: EPIC-1 › STORY-6 › TASK-6.2 · UC-005, AC-012
+Refs: EPIC-1 › STORY-6 › TASK-6.2 · USC-005, ACC-012
 Where: e2e/movements.spec.ts
 Done when: The test passes against the running apps
 Blocked by: OI-5
-Commit: SUB-6.2.3: Write the end-to-end test","story-6","task-6-2","uc-005","req-005"
-"95","Sub-task","8","SUB-7.1.1 [TASK-7.1 Backend: record an adjustment through POST /api/adjustments as the differenc...] Write failing unit tests for Adjust after a count (UC-006) from its acceptance criteria, mocking StockLevelRepository, MovementRepository and Clock","Create the unit tests for Adjust after a count in apps/api/test/unit/movements/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
+Commit: SUB-6.2.3: Write the end-to-end test","story-6","task-6-2","usc-005","req-005"
+"95","Sub-task","8","SUB-7.1.1 [TASK-7.1 Backend: record an adjustment through POST /api/adjustments as the differenc...] Write failing unit tests for Adjust after a count (USC-006) from its acceptance criteria, mocking StockLevelRepository, MovementRepository and Clock","Create the unit tests for Adjust after a count in apps/api/test/unit/movements/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
 
-- **AC-015:** given 100 units on hand, when a manager records a count of 95 with reason ""damaged"", then 95 are on hand and an adjustment of -5 with that reason is recorded.
-- **AC-016:** given a manager on the adjustment form, when they submit without a reason, then it is refused.
-- **AC-017:** given warehouse staff, when they try to record an adjustment, then it is refused.
+- **ACC-015:** given 100 units on hand, when a manager records a count of 95 with reason ""damaged"", then 95 are on hand and an adjustment of -5 with that reason is recorded.
+- **ACC-016:** given a manager on the adjustment form, when they submit without a reason, then it is refused.
+- **ACC-017:** given warehouse staff, when they try to record an adjustment, then it is refused.
 
 Construct the use case with mocks of StockLevelRepository, MovementRepository and Clock, and assert both the result and the calls to the ports, for example that nothing is saved when a criterion says the request is refused. Commit them as expected failures with vitest's test.fails, so they fail only because the use case still throws NotImplementedError while the suite stays green. The use case sub-task turns them into normal tests. Do not implement anything in this commit.
 
-Refs: EPIC-1 › STORY-7 › TASK-7.1 · UC-006, AC-015, AC-016, AC-017
+Refs: EPIC-1 › STORY-7 › TASK-7.1 · USC-006, ACC-015, ACC-016, ACC-017
 Where: apps/api/test/unit/movements/
 Done when: The new tests are committed as expected failures (test.fails) and fail only because the behaviour is missing
-Commit: SUB-7.1.1: Add expected-failure unit tests for Adjust after a count","story-7","task-7-1","uc-006","req-006"
+Commit: SUB-7.1.1: Add expected-failure unit tests for Adjust after a count","story-7","task-7-1","usc-006","req-006"
 "96","Sub-task","8","SUB-7.1.2 [TASK-7.1 Backend: record an adjustment through POST /api/adjustments as the difference from the count, managers only] Implement StockLevel.adjustTo: records the difference from the count, and requires a reason","In apps/api/src/domain/, replace the NotImplementedError in StockLevel.adjustTo with the behaviour: records the difference from the count, and requires a reason. Keep the rules inside the entity or aggregate, so no use case can change state around them (CONV-002), and throw the domain errors from apps/api/src/domain/errors.ts with their context.
 
 The rules to hold, from step 1: an adjustment always has a reason; the quantity on hand changes only through a stock movement. Add domain unit tests for every rule you implement, including the refusals. No NestJS, Drizzle or other framework imports.
 
-Refs: EPIC-1 › STORY-7 › TASK-7.1 · UC-006, ENT-003, ENT-004, CONV-002
+Refs: EPIC-1 › STORY-7 › TASK-7.1 · USC-006, ENT-003, ENT-004, CONV-002
 Where: apps/api/src/domain/
 Done when: The domain unit tests pass
-Commit: SUB-7.1.2: Implement StockLevel.adjustTo","story-7","task-7-1","uc-006","req-006"
+Commit: SUB-7.1.2: Implement StockLevel.adjustTo","story-7","task-7-1","usc-006","req-006"
 "97","Sub-task","8","SUB-7.1.3 [TASK-7.1 Backend: record an adjustment through POST /api/adjustments as the difference from the count, managers only] Implement RecordAdjustment: managers only; one transaction that locks the stock row","In apps/api/src/application/, replace the NotImplementedError in RecordAdjustment. The rules: managers only; one transaction that locks the stock row. Take the actor as the first argument and check it before loading anything; load what you need through the ports, let the domain decide, and save inside TransactionRunner when the use case changes data.
 
 Turn the expected failures from SUB-7.1.1 into normal tests (test.fails to test) and make them pass without changing what they assert. If a test turns out to be wrong, fix it in a separate commit with a reason, not silently in this one.
 
-Refs: EPIC-1 › STORY-7 › TASK-7.1 · UC-006, AC-017, ENT-005
+Refs: EPIC-1 › STORY-7 › TASK-7.1 · USC-006, ACC-017, ENT-005
 Where: apps/api/src/application/
 Done when: Every unit test from SUB-7.1.1 passes
-Commit: SUB-7.1.3: Implement RecordAdjustment","story-7","task-7-1","uc-006","req-006"
+Commit: SUB-7.1.3: Implement RecordAdjustment","story-7","task-7-1","usc-006","req-006"
 "98","Sub-task","8","SUB-7.1.4 [TASK-7.1 Backend: record an adjustment through POST /ap...] Add the endpoint POST /api/adjustments (API-007): AdjustmentRequest validated, 200 with AdjustmentResult, and the errors unauthenticated, forbidden, reason_required, validation_failed","In apps/api/src/adapters/http/, fill in the controller method for POST /api/adjustments (API-007): validate the body with the AdjustmentRequest schema from packages/shared, call the use case with the actor from the guard, and answer 200 with AdjustmentResult. It is a movement endpoint, so the idempotency check from SUB-1.5.4 applies. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 403 forbidden; 422 reason_required; 422 validation_failed. Compare request and response with the recordAdjustment operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-7 › TASK-7.1 · API-007, UC-006, AdjustmentRequest, AdjustmentResult
+Refs: EPIC-1 › STORY-7 › TASK-7.1 · API-007, USC-006, AdjustmentRequest, AdjustmentResult
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (recordAdjustment)
 Done when: HTTP tests cover 200 and every listed error
-Commit: SUB-7.1.4: Add the endpoint POST /api/adjustments (API-007)","story-7","task-7-1","uc-006","req-006"
-"99","Sub-task","8","SUB-7.1.5 [TASK-7.1 Backend: record an adjustment through POST /api/adjustments as the difference from the count, managers only] Test the repository layer for adjustments: the movement holds the signed difference and the reason","Test the repository layer for adjustments: the movement holds the signed difference and the reason. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Test that the adjustment movement stores the signed difference between the count and on hand, and the reason, and that on hand becomes the counted quantity (AC-015).
+Commit: SUB-7.1.4: Add the endpoint POST /api/adjustments (API-007)","story-7","task-7-1","usc-006","req-006"
+"99","Sub-task","8","SUB-7.1.5 [TASK-7.1 Backend: record an adjustment through POST /api/adjustments as the difference from the count, managers only] Test the repository layer for adjustments: the movement holds the signed difference and the reason","Test the repository layer for adjustments: the movement holds the signed difference and the reason. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Test that the adjustment movement stores the signed difference between the count and on hand, and the reason, and that on hand becomes the counted quantity (ACC-015).
 
 Keep SQL details here: no Drizzle types leak into application or domain (2.6). If a test needs two connections at the same time, use the harness's opt-out from the per-test rollback.
 
-Refs: EPIC-1 › STORY-7 › TASK-7.1 · UC-006, stock_movements, AC-015
+Refs: EPIC-1 › STORY-7 › TASK-7.1 · USC-006, stock_movements, ACC-015
 Where: apps/api/src/adapters/persistence/, apps/api/test/integration/
 Done when: The integration tests pass on PostgreSQL
-Commit: SUB-7.1.5: Test adjustment movements on PostgreSQL","story-7","task-7-1","uc-006","req-006"
+Commit: SUB-7.1.5: Test adjustment movements on PostgreSQL","story-7","task-7-1","usc-006","req-006"
 "100","Sub-task","8","SUB-7.2.1 [TASK-7.2 Frontend: adjustment form with a required reason, then check the story end to end] Add the recordAdjustment call with the Idempotency-Key, and the useRecordAdjustment hook","Add the recordAdjustment call with the Idempotency-Key, and the useRecordAdjustment hook. Put the typed calls in apps/web/src/api-client/, built on the client from SUB-1.6.2 and the DTOs from packages/shared, and put the TanStack Query hooks in apps/web/src/features/movements/. After a successful change, invalidate the stock and movement queries it affects, so screens show fresh numbers.
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-Refs: EPIC-1 › STORY-7 › TASK-7.2 · UC-006, API-007
+Refs: EPIC-1 › STORY-7 › TASK-7.2 · USC-006, API-007
 Where: apps/web/src/api-client/, apps/web/src/features/movements/
 Done when: Hook tests with a mocked API pass
-Commit: SUB-7.2.1: Add the recordAdjustment call","story-7","task-7-2","uc-006","req-006"
+Commit: SUB-7.2.1: Add the recordAdjustment call","story-7","task-7-2","usc-006","req-006"
 "101","Sub-task","8","SUB-7.2.2 [TASK-7.2 Frontend: adjustment form with a required reason, then check the story end to end] Build the adjust screen: counted quantity and a required reason","Build the adjust screen: counted quantity and a required reason, in apps/web/src/features/movements/, using the hooks from the previous sub-task and components from apps/web/src/ui/. Follow the layout and messages of the prototype page adjust.html. Show an error next to the field it concerns, using the codes from ErrorBody. Until OI-1 is resolved there is no endpoint to list SKUs or locations, so the pickers have no data; build the rest of the screen and leave the pickers behind a clearly marked placeholder, or wait for OI-1.
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-Refs: EPIC-1 › STORY-7 › TASK-7.2 · UC-006, CONV-005
+Refs: EPIC-1 › STORY-7 › TASK-7.2 · USC-006, CONV-005
 Where: apps/web/src/features/movements/, prototype step-4-deliverables/prototype/adjust.html
 Done when: Component tests pass, and the screen matches the prototype page
 Blocked by: OI-1
-Commit: SUB-7.2.2: Build the adjust screen","story-7","task-7-2","uc-006","req-006"
-"102","Sub-task","8","SUB-7.2.3 [TASK-7.2 Frontend: adjustment form with a required reason, then check the story end to end] Write the end-to-end test: a manager counts 95 of 100 with reason ""damaged""; on hand is 95 and the adjustment is -5","Write the scenario in e2e/movements.spec.ts against the running apps with the development seed: a manager counts 95 of 100 with reason ""damaged""; on hand is 95 and the adjustment is -5. Cover AC-015 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Commit: SUB-7.2.2: Build the adjust screen","story-7","task-7-2","usc-006","req-006"
+"102","Sub-task","8","SUB-7.2.3 [TASK-7.2 Frontend: adjustment form with a required reason, then check the story end to end] Write the end-to-end test: a manager counts 95 of 100 with reason ""damaged""; on hand is 95 and the adjustment is -5","Write the scenario in e2e/movements.spec.ts against the running apps with the development seed: a manager counts 95 of 100 with reason ""damaged""; on hand is 95 and the adjustment is -5. Cover ACC-015 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-Refs: EPIC-1 › STORY-7 › TASK-7.2 · UC-006, AC-015
+Refs: EPIC-1 › STORY-7 › TASK-7.2 · USC-006, ACC-015
 Where: e2e/movements.spec.ts
 Done when: The test passes against the running apps
 Blocked by: OI-5
-Commit: SUB-7.2.3: Write the end-to-end test","story-7","task-7-2","uc-006","req-006"
-"103","Sub-task","9","SUB-8.1.1 [TASK-8.1 Backend: serve stock levels and movements through GET /api/stock-level...] Write failing unit tests for View stock and history (UC-007) from its acceptance criteria, mocking StockLevelRepository and MovementRepository (read methods)","Create the unit tests for View stock and history in apps/api/test/unit/stock/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
+Commit: SUB-7.2.3: Write the end-to-end test","story-7","task-7-2","usc-006","req-006"
+"103","Sub-task","9","SUB-8.1.1 [TASK-8.1 Backend: serve stock levels and movements through GET /api/stock-level...] Write failing unit tests for View stock and history (USC-007) from its acceptance criteria, mocking StockLevelRepository and MovementRepository (read methods)","Create the unit tests for View stock and history in apps/api/test/unit/stock/, one test per acceptance criterion, using its Given-When-Then as arrange, act and assert:
 
-- **AC-018:** given stock of A-100 at three locations, when a user looks up A-100, then they see on hand per location and the total.
-- **AC-019:** given movements over several months, when a user filters history by SKU, location and dates, then they see matching movements, each with type, quantity, who and when.
+- **ACC-018:** given stock of A-100 at three locations, when a user looks up A-100, then they see on hand per location and the total.
+- **ACC-019:** given movements over several months, when a user filters history by SKU, location and dates, then they see matching movements, each with type, quantity, who and when.
 
 Construct the use case with mocks of StockLevelRepository and MovementRepository (read methods), and assert both the result and the calls to the ports, for example that nothing is saved when a criterion says the request is refused. Commit them as expected failures with vitest's test.fails, so they fail only because the use case still throws NotImplementedError while the suite stays green. The use case sub-task turns them into normal tests. Do not implement anything in this commit.
 
-Refs: EPIC-1 › STORY-8 › TASK-8.1 · UC-007, AC-018, AC-019
+Refs: EPIC-1 › STORY-8 › TASK-8.1 · USC-007, ACC-018, ACC-019
 Where: apps/api/test/unit/stock/
 Done when: The new tests are committed as expected failures (test.fails) and fail only because the behaviour is missing
-Commit: SUB-8.1.1: Add expected-failure unit tests for View stock and history","story-8","task-8-1","uc-007","req-007"
+Commit: SUB-8.1.1: Add expected-failure unit tests for View stock and history","story-8","task-8-1","usc-007","req-007"
 "104","Sub-task","9","SUB-8.1.2 [TASK-8.1 Backend: serve stock levels and movements through GET /api/stock-levels and /api/movements, filtered and paged] Implement ListStockLevels and ListMovements: any signed-in user; filters and cursor pages (default 50, at most 200)","In apps/api/src/application/, replace the NotImplementedError in ListStockLevels and ListMovements. The rules: any signed-in user; filters and cursor pages (default 50, at most 200). Take the actor as the first argument and check it before loading anything; load what you need through the ports, let the domain decide, and save inside TransactionRunner when the use case changes data.
 
 Turn the expected failures from SUB-8.1.1 into normal tests (test.fails to test) and make them pass without changing what they assert. If a test turns out to be wrong, fix it in a separate commit with a reason, not silently in this one.
 
-Refs: EPIC-1 › STORY-8 › TASK-8.1 · UC-007
+Refs: EPIC-1 › STORY-8 › TASK-8.1 · USC-007
 Where: apps/api/src/application/
 Done when: Every unit test from SUB-8.1.1 passes
-Commit: SUB-8.1.2: Implement ListStockLevels and ListMovements","story-8","task-8-1","uc-007","req-007"
+Commit: SUB-8.1.2: Implement ListStockLevels and ListMovements","story-8","task-8-1","usc-007","req-007"
 "105","Sub-task","9","SUB-8.1.3 [TASK-8.1 Backend: serve stock levels and movements through GET /api/stock-levels and /api/movements...] Add the endpoint GET /api/stock-levels (API-008): query validated, 200 with StockLevelPage, and the errors unauthenticated, invalid_filter","In apps/api/src/adapters/http/, fill in the controller method for GET /api/stock-levels (API-008): validate the query with the filter schema from packages/shared, call the use case with the actor from the guard, and answer 200 with StockLevelPage. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 422 invalid_filter. Compare request and response with the listStockLevels operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-8 › TASK-8.1 · API-008, UC-007, StockLevelPage
+Refs: EPIC-1 › STORY-8 › TASK-8.1 · API-008, USC-007, StockLevelPage
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (listStockLevels)
 Done when: HTTP tests cover 200 and every listed error
-Commit: SUB-8.1.3: Add the endpoint GET /api/stock-levels (API-008)","story-8","task-8-1","uc-007","req-007"
+Commit: SUB-8.1.3: Add the endpoint GET /api/stock-levels (API-008)","story-8","task-8-1","usc-007","req-007"
 "106","Sub-task","9","SUB-8.1.4 [TASK-8.1 Backend: serve stock levels and movements through GET /api/stock-levels and /api/movements...] Add the endpoint GET /api/movements (API-009): query validated, 200 with MovementPage, and the errors unauthenticated, invalid_filter","In apps/api/src/adapters/http/, fill in the controller method for GET /api/movements (API-009): validate the query with the filter schema from packages/shared, call the use case with the actor from the guard, and answer 200 with MovementPage. The controller holds no business rules; it converts input and output only (2.4).
 
 Add HTTP tests with the use case faked, for the success and every error in the contract: 401 unauthenticated; 422 invalid_filter. Compare request and response with the listMovements operation in step-4-deliverables/api/openapi.yaml.
 
-Refs: EPIC-1 › STORY-8 › TASK-8.1 · API-009, UC-007, MovementPage
+Refs: EPIC-1 › STORY-8 › TASK-8.1 · API-009, USC-007, MovementPage
 Where: apps/api/src/adapters/http/, step-4-deliverables/api/openapi.yaml (listMovements)
 Done when: HTTP tests cover 200 and every listed error
-Commit: SUB-8.1.4: Add the endpoint GET /api/movements (API-009)","story-8","task-8-1","uc-007","req-007"
+Commit: SUB-8.1.4: Add the endpoint GET /api/movements (API-009)","story-8","task-8-1","usc-007","req-007"
 "107","Sub-task","9","SUB-8.1.5 [TASK-8.1 Backend: serve stock levels and movements through GET /api/stock-levels and /api/movements, filtered and paged] Implement the repository read queries with filters and cursor paging, using the (sku_id, location_id, recorded_at) index","Implement the repository read queries with filters and cursor paging, using the (sku_id, location_id, recorded_at) index. Work in apps/api/src/adapters/persistence/, and test in apps/api/test/integration/ against PostgreSQL with the harness from SUB-1.4.5. Implement the read methods with the filters from the request, cursor paging (default 50, at most 200) and a stable order, using the (sku_id, location_id, recorded_at) index. Test paging across page boundaries and every filter.
 
 Keep SQL details here: no Drizzle types leak into application or domain (2.6). If a test needs two connections at the same time, use the harness's opt-out from the per-test rollback.
 
-Refs: EPIC-1 › STORY-8 › TASK-8.1 · UC-007, stock_levels, stock_movements, NFR-005
+Refs: EPIC-1 › STORY-8 › TASK-8.1 · USC-007, stock_levels, stock_movements, NFR-005
 Where: apps/api/src/adapters/persistence/, apps/api/test/integration/
 Done when: The integration tests pass on PostgreSQL
-Commit: SUB-8.1.5: Implement the stock and movement read queries","story-8","task-8-1","uc-007","req-007"
+Commit: SUB-8.1.5: Implement the stock and movement read queries","story-8","task-8-1","usc-007","req-007"
 "108","Sub-task","9","SUB-8.2.1 [TASK-8.2 Frontend: stock and history screens in the stock feature, then check the story end to end] Add the listStockLevels and listMovements calls, with infinite query hooks","Add the listStockLevels and listMovements calls, with infinite query hooks. Put the typed calls in apps/web/src/api-client/, built on the client from SUB-1.6.2 and the DTOs from packages/shared, and put the TanStack Query hooks in apps/web/src/features/stock/. After a successful change, invalidate the stock and movement queries it affects, so screens show fresh numbers.
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-Refs: EPIC-1 › STORY-8 › TASK-8.2 · UC-007, API-008, API-009
+Refs: EPIC-1 › STORY-8 › TASK-8.2 · USC-007, API-008, API-009
 Where: apps/web/src/api-client/, apps/web/src/features/stock/
 Done when: Hook tests with a mocked API pass
-Commit: SUB-8.2.1: Add the listStockLevels and listMovements calls","story-8","task-8-2","uc-007","req-007"
+Commit: SUB-8.2.1: Add the listStockLevels and listMovements calls","story-8","task-8-2","usc-007","req-007"
 "109","Sub-task","9","SUB-8.2.2 [TASK-8.2 Frontend: stock and history screens in the stock feature, then check the story end to end] Build the stock screen: on hand per location and the total for a SKU","Build the stock screen: on hand per location and the total for a SKU, in apps/web/src/features/stock/, using the hooks from the previous sub-task and components from apps/web/src/ui/. Follow the layout and messages of the prototype page index.html. Show an error next to the field it concerns, using the codes from ErrorBody.
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-Refs: EPIC-1 › STORY-8 › TASK-8.2 · UC-007, CONV-005
+Refs: EPIC-1 › STORY-8 › TASK-8.2 · USC-007, CONV-005
 Where: apps/web/src/features/stock/, prototype step-4-deliverables/prototype/index.html
 Done when: Component tests pass, and the screen matches the prototype page
-Commit: SUB-8.2.2: Build the stock screen","story-8","task-8-2","uc-007","req-007"
+Commit: SUB-8.2.2: Build the stock screen","story-8","task-8-2","usc-007","req-007"
 "110","Sub-task","9","SUB-8.2.3 [TASK-8.2 Frontend: stock and history screens in the stock feature, then check the story end to end] Build the history screen: filter by SKU, location and dates","Build the history screen: filter by SKU, location and dates, in apps/web/src/features/stock/, using the hooks from the previous sub-task and components from apps/web/src/ui/. Follow the layout and messages of the prototype page history.html. Show an error next to the field it concerns, using the codes from ErrorBody.
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-Refs: EPIC-1 › STORY-8 › TASK-8.2 · UC-007, CONV-005
+Refs: EPIC-1 › STORY-8 › TASK-8.2 · USC-007, CONV-005
 Where: apps/web/src/features/stock/, prototype step-4-deliverables/prototype/history.html
 Done when: Component tests pass, and the screen matches the prototype page
-Commit: SUB-8.2.3: Build the history screen","story-8","task-8-2","uc-007","req-007"
-"111","Sub-task","9","SUB-8.2.4 [TASK-8.2 Frontend: stock and history screens in the stock feature, then check the story end to end] Write the end-to-end test: a user looks up A-100 across three locations, then filters its history","Write the scenario in e2e/stock.spec.ts against the running apps with the development seed: a user looks up A-100 across three locations, then filters its history. Cover AC-018, AC-019 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Commit: SUB-8.2.3: Build the history screen","story-8","task-8-2","usc-007","req-007"
+"111","Sub-task","9","SUB-8.2.4 [TASK-8.2 Frontend: stock and history screens in the stock feature, then check the story end to end] Write the end-to-end test: a user looks up A-100 across three locations, then filters its history","Write the scenario in e2e/stock.spec.ts against the running apps with the development seed: a user looks up A-100 across three locations, then filters its history. Cover ACC-018, ACC-019 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-Refs: EPIC-1 › STORY-8 › TASK-8.2 · UC-007, AC-018, AC-019
+Refs: EPIC-1 › STORY-8 › TASK-8.2 · USC-007, ACC-018, ACC-019
 Where: e2e/stock.spec.ts
 Done when: The test passes against the running apps
 Blocked by: OI-5
-Commit: SUB-8.2.4: Write the end-to-end test","story-8","task-8-2","uc-007","req-007"
-"112","Sub-task","10","SUB-9.1.1 [TASK-9.1 Backend: keep the ledger append-only in the port, the API and the database role] Write a contract test: MovementRepository offers append and reads only, with no update or delete","Add a type-level test that fails to compile if MovementRepository ever gains an update or delete method, for example by asserting that its keys are exactly the allowed ones. This keeps the append-only rule (ADR-004, AC-020) visible in code review, not only in the database.
+Commit: SUB-8.2.4: Write the end-to-end test","story-8","task-8-2","usc-007","req-007"
+"112","Sub-task","10","SUB-9.1.1 [TASK-9.1 Backend: keep the ledger append-only in the port, the API and the database role] Write a contract test: MovementRepository offers append and reads only, with no update or delete","Add a type-level test that fails to compile if MovementRepository ever gains an update or delete method, for example by asserting that its keys are exactly the allowed ones. This keeps the append-only rule (ADR-004, ACC-020) visible in code review, not only in the database.
 
-Refs: EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ADR-004, AC-020
+Refs: EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ADR-004, ACC-020
 Where: apps/api/src/application/ports/, apps/api/test/unit/
 Done when: A type test fails to compile if an update or delete method is added
 Commit: SUB-9.1.1: Write a contract test","story-9","task-9-1","","req-008"
-"113","Sub-task","10","SUB-9.1.2 [TASK-9.1 Backend: keep the ledger append-only in the port, the API and the database role] Write an HTTP test: no route edits or deletes a movement","Add an HTTP test that PATCH and DELETE on /api/movements/{id} answer 404, and that no controller declares such a route, for example by listing the registered routes. There is nothing to implement: the test protects against someone adding one later (AC-020). A correction is always a new movement, such as an adjustment.
+"113","Sub-task","10","SUB-9.1.2 [TASK-9.1 Backend: keep the ledger append-only in the port, the API and the database role] Write an HTTP test: no route edits or deletes a movement","Add an HTTP test that PATCH and DELETE on /api/movements/{id} answer 404, and that no controller declares such a route, for example by listing the registered routes. There is nothing to implement: the test protects against someone adding one later (ACC-020). A correction is always a new movement, such as an adjustment.
 
-Refs: EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, AC-020
+Refs: EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ACC-020
 Where: apps/api/src/adapters/http/
 Done when: PATCH and DELETE on /api/movements/{id} answer 404, and no controller defines them
 Commit: SUB-9.1.2: Write an HTTP test","story-9","task-9-1","","req-008"
 "114","Sub-task","10","SUB-9.1.3 [TASK-9.1 Backend: keep the ledger append-only in the port, the API and the database role] Write an integration test: as the app role, UPDATE and DELETE on stock_movements fail","Add an integration test that connects as the application role and checks that both an UPDATE and a DELETE on stock_movements fail with permission denied (ADR-004). Also check that recorded_by and recorded_at are set on every movement, which NFR-002 needs. If SUB-1.4.3 already added the first check, extend that test instead of duplicating it.
 
-Refs: EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ADR-004, stock_movements, NFR-002, AC-020
+Refs: EPIC-1 › STORY-9 › TASK-9.1 · REQ-008, ADR-004, stock_movements, NFR-002, ACC-020
 Where: apps/api/test/integration/
 Done when: Both statements fail with permission denied
 Commit: SUB-9.1.3: Write an integration test","story-9","task-9-1","","req-008"
-"115","Sub-task","10","SUB-9.2.1 [TASK-9.2 Frontend: show a correction as a new movement in the history, and check it end to end] Write the end-to-end test: a wrong receipt is corrected by an adjustment, and both stay in the history","Write an end-to-end scenario: staff record a receipt with the wrong quantity, and a manager corrects it with an adjustment. Then the history shows both movements, the original unchanged and the correction with its reason (AC-020). Run it against the apps started with the development seed.
+"115","Sub-task","10","SUB-9.2.1 [TASK-9.2 Frontend: show a correction as a new movement in the history, and check it end to end] Write the end-to-end test: a wrong receipt is corrected by an adjustment, and both stay in the history","Write an end-to-end scenario: staff record a receipt with the wrong quantity, and a manager corrects it with an adjustment. Then the history shows both movements, the original unchanged and the correction with its reason (ACC-020). Run it against the apps started with the development seed.
 
 This sub-task is blocked until an end-to-end tool is chosen (OI-5).
 
-Refs: EPIC-1 › STORY-9 › TASK-9.2 · REQ-008, AC-020, UC-006, UC-007
+Refs: EPIC-1 › STORY-9 › TASK-9.2 · REQ-008, ACC-020, USC-006, USC-007
 Where: e2e/ledger.spec.ts
 Done when: The history shows the receipt and the correcting adjustment
 Blocked by: OI-5
 Commit: SUB-9.2.1: Write the end-to-end test","story-9","task-9-2","","req-008"
 "116","Sub-task","11","SUB-10.1.1 [TASK-10.1 Check each non-functional requirement with a test that measures it] Check NFR-001: run the concurrent issue test with 20 parallel requests on one SKU","Extend the concurrent issue test from SUB-5.1.5 to send 20 issue requests at once for one SKU and location, with more requested in total than is on hand. Afterwards on hand must be zero or more, every successful issue must have its movement, and the refused requests must account for the shortfall (NFR-001). Run it several times in CI to catch timing-dependent failures.
 
-Refs: EPIC-1 › STORY-10 › TASK-10.1 · NFR-001, AC-011, ADR-003
+Refs: EPIC-1 › STORY-10 › TASK-10.1 · NFR-001, ACC-011, ADR-003
 Where: apps/api/test/integration/
 Done when: On hand is never negative and refused issues equal the shortfall
 Commit: SUB-10.1.1: Check NFR-001","story-10","task-10-1","",""
@@ -949,42 +949,42 @@ Where: e2e/retry.spec.ts
 Done when: The retry returns the first result and one movement is recorded
 Blocked by: OI-5
 Commit: SUB-10.1.4: Check NFR-004","story-10","task-10-1","",""
-"120","Sub-task","11","SUB-10.1.5 [TASK-10.1 Check each non-functional requirement with a test that measures it] Check NFR-005: measure the stock lookup time on the NFR-003 data set","On the NFR-003 data set, measure how long a stock lookup for one SKU across all locations takes, and record the median and the 95th percentile. NFR-005 says only ""quick"", and Q-003 asks for a target, so this sub-task records the numbers and waits for that target (OI-6) before it can pass or fail.
+"120","Sub-task","11","SUB-10.1.5 [TASK-10.1 Check each non-functional requirement with a test that measures it] Check NFR-005: measure the stock lookup time on the NFR-003 data set","On the NFR-003 data set, measure how long a stock lookup for one SKU across all locations takes, and record the median and the 95th percentile. NFR-005 says only ""quick"", and QRQ-003 asks for a target, so this sub-task records the numbers and waits for that target (OI-6) before it can pass or fail.
 
-Refs: EPIC-1 › STORY-10 › TASK-10.1 · NFR-005, Q-003
+Refs: EPIC-1 › STORY-10 › TASK-10.1 · NFR-005, QRQ-003
 Where: apps/api/test/integration/volume.test.ts
 Done when: The time is recorded and compared with the agreed target
 Blocked by: OI-6
 Commit: SUB-10.1.5: Check NFR-005","story-10","task-10-1","",""
-"121","Sub-task","11","SUB-10.2.1 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-001: SKUs and locations can be maintained with their rules","Run the tests that verify AC-001 to AC-005 (SKU and location rules) and attach the CI report to DOD-001. If one fails or is missing, reopen the sub-task that owns it instead of fixing it here.
+"121","Sub-task","11","SUB-10.2.1 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-001: SKUs and locations can be maintained with their rules","Run the tests that verify ACC-001 to ACC-005 (SKU and location rules) and attach the CI report to DOD-001. If one fails or is missing, reopen the sub-task that owns it instead of fixing it here.
 
-Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-001, AC-001, AC-002, AC-003, AC-004, AC-005
+Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-001, ACC-001, ACC-002, ACC-003, ACC-004, ACC-005
 Where: CI test report
-Done when: The tests for AC-001, AC-002, AC-003, AC-004, AC-005 pass in CI
+Done when: The tests for ACC-001, ACC-002, ACC-003, ACC-004, ACC-005 pass in CI
 Commit: SUB-10.2.1: Confirm DOD-001","story-10","task-10-2","",""
-"122","Sub-task","11","SUB-10.2.2 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-002: Receipts and issues keep stock correct and never negative, also under concurrency","Run the tests that verify AC-006 to AC-011, including the concurrent issue test from SUB-5.1.5, and attach the CI report to DOD-002: receipts and issues keep stock correct and never negative, also under concurrency. If one fails or is missing, reopen the sub-task in STORY-4 or STORY-5 that owns it, instead of patching it here.
+"122","Sub-task","11","SUB-10.2.2 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-002: Receipts and issues keep stock correct and never negative, also under concurrency","Run the tests that verify ACC-006 to ACC-011, including the concurrent issue test from SUB-5.1.5, and attach the CI report to DOD-002: receipts and issues keep stock correct and never negative, also under concurrency. If one fails or is missing, reopen the sub-task in STORY-4 or STORY-5 that owns it, instead of patching it here.
 
-Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-002, AC-006, AC-007, AC-008, AC-009, AC-010, AC-011
+Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-002, ACC-006, ACC-007, ACC-008, ACC-009, ACC-010, ACC-011
 Where: CI test report
-Done when: The tests for AC-006, AC-007, AC-008, AC-009, AC-010, AC-011 pass in CI
+Done when: The tests for ACC-006, ACC-007, ACC-008, ACC-009, ACC-010, ACC-011 pass in CI
 Commit: SUB-10.2.2: Confirm DOD-002","story-10","task-10-2","",""
-"123","Sub-task","11","SUB-10.2.3 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-003: Transfers are all-or-nothing","Run the tests that verify AC-012 to AC-014: a transfer moves stock between two locations completely or not at all, refuses more than is available, and refuses the same location. Attach the CI report to DOD-003. If one fails, reopen the transfer sub-task that owns it in STORY-6, instead of patching it here.
+"123","Sub-task","11","SUB-10.2.3 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-003: Transfers are all-or-nothing","Run the tests that verify ACC-012 to ACC-014: a transfer moves stock between two locations completely or not at all, refuses more than is available, and refuses the same location. Attach the CI report to DOD-003. If one fails, reopen the transfer sub-task that owns it in STORY-6, instead of patching it here.
 
-Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-003, AC-012, AC-013, AC-014
+Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-003, ACC-012, ACC-013, ACC-014
 Where: CI test report
-Done when: The tests for AC-012, AC-013, AC-014 pass in CI
+Done when: The tests for ACC-012, ACC-013, ACC-014 pass in CI
 Commit: SUB-10.2.3: Confirm DOD-003","story-10","task-10-2","",""
-"124","Sub-task","11","SUB-10.2.4 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-004: Adjustments are manager-only and always explained","Run the tests that verify AC-015 to AC-017 and attach the CI report to DOD-004: an adjustment records the difference from the count, needs a reason, and is refused for warehouse staff. If one fails or is missing, reopen the sub-task in STORY-7 that owns it, instead of patching it here.
+"124","Sub-task","11","SUB-10.2.4 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-004: Adjustments are manager-only and always explained","Run the tests that verify ACC-015 to ACC-017 and attach the CI report to DOD-004: an adjustment records the difference from the count, needs a reason, and is refused for warehouse staff. If one fails or is missing, reopen the sub-task in STORY-7 that owns it, instead of patching it here.
 
-Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-004, AC-015, AC-016, AC-017
+Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-004, ACC-015, ACC-016, ACC-017
 Where: CI test report
-Done when: The tests for AC-015, AC-016, AC-017 pass in CI
+Done when: The tests for ACC-015, ACC-016, ACC-017 pass in CI
 Commit: SUB-10.2.4: Confirm DOD-004","story-10","task-10-2","",""
-"125","Sub-task","11","SUB-10.2.5 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-005: Stock and a permanent, attributed history are visible","Run the tests that verify AC-018 to AC-020 and attach the CI report to DOD-005: stock is visible per location with a total, history can be filtered by SKU, location and dates, and recorded movements never change. If one fails or is missing, reopen the sub-task in STORY-8 or STORY-9 that owns it.
+"125","Sub-task","11","SUB-10.2.5 [TASK-10.2 Confirm the definition of done by running the criteria behind each item] Confirm DOD-005: Stock and a permanent, attributed history are visible","Run the tests that verify ACC-018 to ACC-020 and attach the CI report to DOD-005: stock is visible per location with a total, history can be filtered by SKU, location and dates, and recorded movements never change. If one fails or is missing, reopen the sub-task in STORY-8 or STORY-9 that owns it.
 
-Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-005, AC-018, AC-019, AC-020
+Refs: EPIC-1 › STORY-10 › TASK-10.2 · DOD-005, ACC-018, ACC-019, ACC-020
 Where: CI test report
-Done when: The tests for AC-018, AC-019, AC-020 pass in CI
+Done when: The tests for ACC-018, ACC-019, ACC-020 pass in CI
 Commit: SUB-10.2.5: Confirm DOD-005","story-10","task-10-2","",""
 "126","Sub-task","11","SUB-10.3.1 [TASK-10.3 Prepare the release: gates green on main, configuration in place] Run every quality gate in CI on the main branch","On the main branch, run the full CI workflow: lint, type check, dependency rules, unit tests, integration tests and build. Every gate must pass with no skipped tests, apart from those blocked by an open issue, which must be listed.
 

@@ -9,10 +9,10 @@ export type RequirementId = `REQ-${string}`;
 export type NonFunctionalId = `NFR-${string}`;
 export type EntityId = `ENT-${string}`;
 export type DecisionId = `ADR-${string}`;
-export type UseCaseId = `UC-${string}`;
+export type UseCaseId = `USC-${string}`;
 export type EndpointId = `API-${string}`;
 export type ServiceId = `SVC-${string}`;
-export type ContentTypeId = `CT-${string}`;
+export type ContentTypeId = `CTY-${string}`;
 
 export type App = "frontend" | "backend";
 
@@ -130,7 +130,7 @@ export interface ContentType {
 
 export interface ContentField {
   name: string;
-  /** For example "short text", "rich text", "number", "date", "media", "reference(CT-002)", "reference(CT-002)[]". */
+  /** For example "short text", "rich text", "number", "date", "media", "reference(CTY-002)", "reference(CTY-002)[]". */
   type: string;
   required: boolean;
   /** True when editors translate it per locale. */

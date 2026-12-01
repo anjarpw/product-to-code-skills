@@ -16,7 +16,7 @@ This step runs as a loop, as described in "Used by steps 1 to 3" in [general-que
 - **Phase A again** (the latest file is a B file): validate each chosen library with a web search. Where one fails, or the user added an aspect, write follow-up questions to the next A file and stop; otherwise go on to Phase C in the same run.
 - **Phase C, complete** (nothing more to ask): choose the folder structure and write the output.
 
-Questions are `Question` objects with a `key` such as `T-001`, a `prompt` that gives the recommendation and its reason, a `weight`, and a `choice` field with `allowOther` set. With more than 4 options, show the 4 that fit best and name the rest in the prompt. Never choose silently.
+Questions are `Question` objects with a `key` such as `QIM-001`, a `prompt` that gives the recommendation and its reason, a `weight`, and a `choice` field with `allowOther` set. With more than 4 options, show the 4 that fit best and name the rest in the prompt. Never choose silently.
 If the requirements file hash differs from `input.sha256` in S2*C-architecture-design.json, warn that the design is stale.
 
 ## Scope boundary
@@ -57,6 +57,16 @@ The scaffold question is asked in Phase A; in Phase C, build `folder_structure` 
 6. With no server, no result or "None", derive the structure from `structure.layers` and the framework's conventions.
 
 Record the choice in `scaffold`.
+
+## ID notation
+Every ID and question key is a prefix of at least three capital letters, a hyphen and a three-digit number, such as `REQ-001`. Use only the prefixes below. Number each kind on its own, from `001`, and never reuse a number.
+
+| Prefix | Identifies |
+|---|---|
+| `QIM-` | a question of this step (`Question.key`) |
+| `CONV-` | a coding convention |
+
+Refer to the items of steps 1 and 2 by their own IDs; never renumber them.
 
 ## References
 These are shared knowledge docs in `.claude/doc/`, next to the skills. Read only the sections listed, when the step reaches them. If a file is missing, for example after copying the skills elsewhere, continue without it.

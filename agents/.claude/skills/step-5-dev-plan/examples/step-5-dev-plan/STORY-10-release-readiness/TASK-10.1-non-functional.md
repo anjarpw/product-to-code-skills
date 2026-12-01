@@ -24,7 +24,7 @@
 
 Extend the concurrent issue test from SUB-5.1.5 to send 20 issue requests at once for one SKU and location, with more requested in total than is on hand. Afterwards on hand must be zero or more, every successful issue must have its movement, and the refused requests must account for the shortfall (NFR-001). Run it several times in CI to catch timing-dependent failures.
 
-- **Refs:** EPIC-1 › STORY-10 › TASK-10.1 · NFR-001, AC-011, ADR-003
+- **Refs:** EPIC-1 › STORY-10 › TASK-10.1 · NFR-001, ACC-011, ADR-003
 - **Where:** `apps/api/test/integration/`
 - **Done when:** On hand is never negative and refused issues equal the shortfall, and the build, lint and tests still pass
 - **Commit:** `SUB-10.1.1: Check NFR-001`
@@ -77,9 +77,9 @@ Write an end-to-end test that simulates the warehouse Wi-Fi in NFR-004: send a m
 
 **What to do**
 
-On the NFR-003 data set, measure how long a stock lookup for one SKU across all locations takes, and record the median and the 95th percentile. NFR-005 says only "quick", and Q-003 asks for a target, so this sub-task records the numbers and waits for that target (OI-6) before it can pass or fail.
+On the NFR-003 data set, measure how long a stock lookup for one SKU across all locations takes, and record the median and the 95th percentile. NFR-005 says only "quick", and QRQ-003 asks for a target, so this sub-task records the numbers and waits for that target (OI-6) before it can pass or fail.
 
-- **Refs:** EPIC-1 › STORY-10 › TASK-10.1 · NFR-005, Q-003
+- **Refs:** EPIC-1 › STORY-10 › TASK-10.1 · NFR-005, QRQ-003
 - **Where:** `apps/api/test/integration/volume.test.ts`
 - **Done when:** The time is recorded and compared with the agreed target, and the build, lint and tests still pass
 - **Blocked by:** OI-6 (see [open issues](../index.md#open-issues))

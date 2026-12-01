@@ -8,7 +8,7 @@
   "API-001": {
    "method": "POST",
    "path": "/api/skus",
-   "useCase": "UC-001",
+   "useCase": "USC-001",
    "useCaseName": "Maintain SKUs",
    "auth": "manager",
    "roles": [
@@ -53,7 +53,7 @@
   "API-002": {
    "method": "PATCH",
    "path": "/api/skus/{skuId}",
-   "useCase": "UC-001",
+   "useCase": "USC-001",
    "useCaseName": "Maintain SKUs",
    "auth": "manager",
    "roles": [
@@ -98,7 +98,7 @@
   "API-003": {
    "method": "POST",
    "path": "/api/locations",
-   "useCase": "UC-002",
+   "useCase": "USC-002",
    "useCaseName": "Maintain locations",
    "auth": "manager",
    "roles": [
@@ -142,7 +142,7 @@
   "API-010": {
    "method": "PATCH",
    "path": "/api/locations/{locationId}",
-   "useCase": "UC-002",
+   "useCase": "USC-002",
    "useCaseName": "Maintain locations",
    "auth": "manager",
    "roles": [
@@ -191,7 +191,7 @@
   "API-004": {
    "method": "POST",
    "path": "/api/receipts",
-   "useCase": "UC-003",
+   "useCase": "USC-003",
    "useCaseName": "Receive stock",
    "auth": "staff assigned to the location",
    "roles": [
@@ -249,7 +249,7 @@
   "API-005": {
    "method": "POST",
    "path": "/api/issues",
-   "useCase": "UC-004",
+   "useCase": "USC-004",
    "useCaseName": "Issue stock",
    "auth": "staff assigned to the location",
    "roles": [
@@ -307,7 +307,7 @@
   "API-006": {
    "method": "POST",
    "path": "/api/transfers",
-   "useCase": "UC-005",
+   "useCase": "USC-005",
    "useCaseName": "Transfer stock",
    "auth": "staff assigned to the source location",
    "roles": [
@@ -386,7 +386,7 @@
   "API-007": {
    "method": "POST",
    "path": "/api/adjustments",
-   "useCase": "UC-006",
+   "useCase": "USC-006",
    "useCaseName": "Adjust after a count",
    "auth": "manager",
    "roles": [
@@ -439,7 +439,7 @@
   "API-008": {
    "method": "GET",
    "path": "/api/stock-levels",
-   "useCase": "UC-007",
+   "useCase": "USC-007",
    "useCaseName": "View stock and history",
    "auth": "any signed-in user",
    "roles": [
@@ -482,7 +482,7 @@
   "API-009": {
    "method": "GET",
    "path": "/api/movements",
-   "useCase": "UC-007",
+   "useCase": "USC-007",
    "useCaseName": "View stock and history",
    "auth": "any signed-in user",
    "roles": [
@@ -921,7 +921,7 @@
         var item = DATA[kind].filter(function (x) { return x.code === code; })[0];
         if (el.hasAttribute("data-toggle")) {
           var holds = kind === "locations" && item.active && DATA.levels.some(function (l) { return l.location === code && l.onHand > 0; });
-          if (holds) return showTip(el, "<strong>409 location_has_stock</strong>: " + esc(code) + " still holds stock, so it cannot be deactivated (AC-005).<br><small>Prototype: no request is sent.</small>");
+          if (holds) return showTip(el, "<strong>409 location_has_stock</strong>: " + esc(code) + " still holds stock, so it cannot be deactivated (ACC-005).<br><small>Prototype: no request is sent.</small>");
           item.active = !item.active;
           renderAdmin(kind); wireApi(document); keepRole(document);
         } else {

@@ -5,7 +5,7 @@
 > As a warehouse staff member, I avoid that a stock level to be below zero when stock is issued, even at the same moment by several people, so that stock is never promised when it is not there.
 
 - Requirement: REQ-004 Record stock out
-- Use case: UC-004 · Endpoints: API-005
+- Use case: USC-004 · Endpoints: API-005
 - Previous: [TASK-5.1](../STORY-05-record-stock-out/TASK-5.1-backend.md) · Next: [TASK-6.1](../STORY-06-transfer-between-locations/TASK-6.1-backend.md)
 
 ## Sub-tasks
@@ -24,7 +24,7 @@ Add the recordIssue call with the Idempotency-Key, and the useRecordIssue hook. 
 
 Test the hooks with a mocked API: one success, and one error with its typed code.
 
-- **Refs:** EPIC-1 › STORY-5 › TASK-5.2 · UC-004, API-005
+- **Refs:** EPIC-1 › STORY-5 › TASK-5.2 · USC-004, API-005
 - **Where:** `apps/web/src/api-client/`, `apps/web/src/features/movements/`
 - **Done when:** Hook tests with a mocked API pass, and the build, lint and tests still pass
 - **Commit:** `SUB-5.2.1: Add the recordIssue call`
@@ -39,7 +39,7 @@ Build the issue screen, showing the available quantity when refused, in `apps/we
 
 Write component tests with the hooks mocked: the empty form, a success, and each refusal the story's criteria describe. No business rules in the screen (CONV-005).
 
-- **Refs:** EPIC-1 › STORY-5 › TASK-5.2 · UC-004, CONV-005
+- **Refs:** EPIC-1 › STORY-5 › TASK-5.2 · USC-004, CONV-005
 - **Where:** `apps/web/src/features/movements/`, prototype `step-4-deliverables/prototype/issue.html`
 - **Done when:** Component tests pass, and the screen matches the prototype page, and the build, lint and tests still pass
 - **Blocked by:** OI-1 (see [open issues](../index.md#open-issues))
@@ -51,11 +51,11 @@ Write component tests with the hooks mocked: the empty form, a success, and each
 
 **What to do**
 
-Write the scenario in `e2e/movements.spec.ts` against the running apps with the development seed: staff issue 30 of 140; issuing 11 of 10 is refused with 10 available. Cover AC-009, AC-010 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
+Write the scenario in `e2e/movements.spec.ts` against the running apps with the development seed: staff issue 30 of 140; issuing 11 of 10 is refused with 10 available. Cover ACC-009, ACC-010 through the screens, not by calling the API directly, and check the result on screen and in the stock or history view.
 
 Blocked until an end-to-end tool is chosen (OI-5).
 
-- **Refs:** EPIC-1 › STORY-5 › TASK-5.2 · UC-004, AC-009, AC-010
+- **Refs:** EPIC-1 › STORY-5 › TASK-5.2 · USC-004, ACC-009, ACC-010
 - **Where:** `e2e/movements.spec.ts`
 - **Done when:** The test passes against the running apps, and the build, lint and tests still pass
 - **Blocked by:** OI-5 (see [open issues](../index.md#open-issues))
