@@ -1,3 +1,4 @@
+import { LinkedText } from "@/components/linked-text";
 import type { ReactNode } from "react";
 import type { Option } from "../types";
 import styles from "../wizard.module.css";
@@ -17,7 +18,9 @@ export function OptionList({ options, renderControl, parent }: Props) {
         <li key={option.key}>
           <label className={styles.option}>
             {renderControl(option, parent)}
-            {option.label}
+            <span>
+              <LinkedText text={option.label} />
+            </span>
           </label>
           {option.children && <OptionList options={option.children} parent={option} renderControl={renderControl} />}
         </li>

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { IdDetailProvider } from "@/components/id-detail";
 import { useWorkspaces } from "@/lib/workspaces";
+import { getDetail } from "./actions";
 import FileSidebar from "./file-sidebar";
 import FileTab from "./file-tab";
 import TabBar from "./tab-bar";
@@ -40,6 +42,8 @@ export default function WorkspaceView({ name }: { name: string }) {
   // One poll feeds both the sidebar and the main panel.
   const [result, setResult] = useWorkspaceStatus(workspace?.rootDirectory);
   const tabs = useFileTabs();
+  const rootDirectory = workspace?.rootDirectory ?? "";
+  const loadDetail = useCallback((id: string) => getDetail(rootDirectory, id), [rootDirectory]);
 
   return (
     <div className={styles.layout}>
@@ -56,7 +60,8 @@ export default function WorkspaceView({ name }: { name: string }) {
 
         <main className={styles.main}>
           {workspace ? (
-            <>
+            // IDs in the current actions and in the file tabs open their detail.
+            <IdDetailProvider load={loadDetail}>
               <TabBar files={tabs.files} active={tabs.active} onSelect={tabs.select} onClose={tabs.close} />
               {/* Hidden rather than removed, so that half-filled answers survive a look at a file. */}
               <div className={styles.content} hidden={tabs.active !== null}>
@@ -67,7 +72,7 @@ export default function WorkspaceView({ name }: { name: string }) {
                   <FileTab key={tabs.active} rootDirectory={workspace.rootDirectory} filePath={tabs.active} />
                 </div>
               )}
-            </>
+            </IdDetailProvider>
           ) : (
             isLoaded && (
               <p role="alert" className={styles.content}>

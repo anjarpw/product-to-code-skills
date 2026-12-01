@@ -2,9 +2,11 @@
 
 import path from "node:path";
 import type { Submissions } from "@/components/wizard/types";
+import { findDefinition } from "@/lib/definition-index";
 import { isLocallyHosted } from "@/lib/only-local";
 import { readAicontextFile } from "@/lib/read-aicontext-file";
 import { setupWorkspace } from "@/lib/setup-workspace";
+import type { Definition } from "@/lib/step-commands/definitions";
 import type { StepNumber } from "@/lib/step-commands/step-files";
 import type { DeliverableKey, StatusResult } from "@/lib/step-commands/workspace-status";
 import * as service from "@/lib/workspace-service";
@@ -73,4 +75,9 @@ export async function getFile(rootDirectory: string, filePath: string): Promise<
     const text = await readAicontextFile(rootDirectory, filePath);
     return text === null ? { error: "This file cannot be shown: only .md and .json files of .aicontext up to 1 MB can be opened." } : { text };
   });
+}
+
+/** The definition of an ID such as "ENT-001"; `detail` is null when the workspace does not define it. */
+export async function getDetail(rootDirectory: string, id: string): Promise<{ detail: Definition | null } | Failure> {
+  return guard(rootDirectory, async () => ({ detail: await findDefinition(rootDirectory, id) }));
 }

@@ -1,3 +1,4 @@
+import { LinkedText } from "@/components/linked-text";
 import { DetailButton } from "./detail-button";
 import styles from "./json-view.module.css";
 import { toYaml } from "./yaml";
@@ -18,6 +19,7 @@ const isSimple = (value: unknown) => isPrimitive(value) || isPrimitiveArray(valu
 
 const text = (value: Primitive) => (value === null || value === "" ? "—" : String(value));
 const isShort = (value: Primitive) => text(value).length < SHORT_LENGTH;
+const linked = (value: Primitive | string) => <LinkedText text={text(value)} />;
 const isEmpty = (value: object) => Object.keys(value).length === 0;
 
 /** True when every row holds, under `name`, the very key it is stored under. */
@@ -67,13 +69,13 @@ export function JsonView({ json, allowDetail = true }: Props) {
         if (isPrimitive(value) && isShort(value)) {
           return (
             <div key={key}>
-              <b>{key}:</b> {text(value)}
+              <b>{linked(key)}:</b> {linked(value)}
             </div>
           );
         }
         return (
           <section key={key}>
-            <h5>{key}:</h5>
+            <h5>{linked(key)}:</h5>
             <Section value={value} allowDetail={allowDetail} />
           </section>
         );
@@ -84,7 +86,7 @@ export function JsonView({ json, allowDetail = true }: Props) {
 
 /** One value at the outermost level (or the whole file, when it is not an object). */
 function Section({ value, allowDetail }: { value: unknown; allowDetail: boolean }) {
-  if (isPrimitive(value)) return <div className={styles.long}>{text(value)}</div>;
+  if (isPrimitive(value)) return <div className={styles.long}>{linked(value)}</div>;
   if (isPrimitiveArray(value)) return <Items items={value} />;
   if (isObject(value)) {
     if (isEmpty(value)) return <span>—</span>;
@@ -105,7 +107,7 @@ function Items({ items }: { items: Primitive[] }) {
       <div className={styles.tags}>
         {items.map((item, index) => (
           <span key={index} className={styles.tag}>
-            {text(item)}
+            {linked(item)}
           </span>
         ))}
       </div>
@@ -114,20 +116,22 @@ function Items({ items }: { items: Primitive[] }) {
   return (
     <ul className={styles.list}>
       {items.map((item, index) => (
-        <li key={index}>{text(item)}</li>
+        <li key={index}>{linked(item)}</li>
       ))}
     </ul>
   );
 }
 
 function Tree({ value }: { value: unknown }) {
-  return <pre className={styles.tree}>{toYaml(value)}</pre>;
+  return <pre className={styles.tree}>
+      <LinkedText text={toYaml(value)} />
+    </pre>;
 }
 
 /** A table cell. Complex values only reach it inside a popup. */
 function Cell({ value }: { value: unknown }) {
   if (value === undefined) return <span>—</span>;
-  if (isPrimitive(value)) return <span className={styles.long}>{text(value)}</span>;
+  if (isPrimitive(value)) return <span className={styles.long}>{linked(value)}</span>;
   if (isPrimitiveArray(value)) return <Items items={value} />;
   return <Tree value={value} />;
 }
@@ -149,7 +153,7 @@ function KeyValueTable({ object, allowDetail }: { object: JsonObject; allowDetai
         <tbody>
           {shown.map(([key, value]) => (
             <tr key={key}>
-              <th scope="row">{key}</th>
+              <th scope="row">{linked(key)}</th>
               <td>
                 <Cell value={value} />
               </td>
@@ -157,7 +161,7 @@ function KeyValueTable({ object, allowDetail }: { object: JsonObject; allowDetai
           ))}
           {grouped.length > 0 && (
             <tr>
-              <th scope="row">{grouped.map(([key]) => key).join(", ")}</th>
+              <th scope="row">{linked(grouped.map(([key]) => key).join(", "))}</th>
               <td>
                 <Grouped title={grouped.map(([key]) => key).join(", ")} values={Object.fromEntries(grouped)} />
               </td>
@@ -167,6 +171,21 @@ function KeyValueTable({ object, allowDetail }: { object: JsonObject; allowDetai
       </table>
     </div>
   );
+}
+
+/**
+ * What a row's popup is called: its `key` or `id` (in a keyed table, the key column), otherwise the
+ * first three columns put together.
+ */
+function rowTitle(row: JsonObject, columns: string[], rowKey: string | undefined, index: number): string {
+  const name = [rowKey, row.key, row.id].find((value) => (typeof value === "string" && value !== "") || typeof value === "number");
+  if (name !== undefined) return String(name);
+
+  const parts = columns
+    .slice(0, 3)
+    .flatMap((column) => row[column] ?? [])
+    .filter((value) => isPrimitive(value) && value !== null && value !== "");
+  return parts.length > 0 ? parts.join(" · ") : `Item ${index + 1}`;
 }
 
 /** One element per row. With `rowKeys`, the first column is the key each element is stored under. */
@@ -186,7 +205,7 @@ function ObjectTable({ rows, rowKeys, allowDetail }: { rows: JsonObject[]; rowKe
             {rowKeys && <th scope="col">key</th>}
             {columns.map((column) => (
               <th key={column} scope="col">
-                {column}
+                {linked(column)}
               </th>
             ))}
             {grouped.length > 0 && <th scope="col">detail</th>}
@@ -195,11 +214,10 @@ function ObjectTable({ rows, rowKeys, allowDetail }: { rows: JsonObject[]; rowKe
         <tbody>
           {rows.map((row, index) => {
             const rest = Object.fromEntries(grouped.filter((key) => key in row).map((key) => [key, row[key]]));
-            const first = row[columns[0]];
-            const title = rowKeys?.[index] ?? (first !== undefined && isPrimitive(first) ? text(first) : `Item ${index + 1}`);
+            const title = rowTitle(row, columns, rowKeys?.[index], index);
             return (
               <tr key={index}>
-                {rowKeys && <th scope="row">{rowKeys[index]}</th>}
+                {rowKeys && <th scope="row">{linked(rowKeys[index])}</th>}
                 {columns.map((column) => (
                   <td key={column}>
                     <Cell value={row[column]} />

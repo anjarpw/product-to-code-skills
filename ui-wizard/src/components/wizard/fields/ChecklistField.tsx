@@ -1,3 +1,4 @@
+import { LinkedText } from "@/components/linked-text";
 import { withoutOrphans } from "../answers";
 import type { FieldProps } from "../types";
 import styles from "../wizard.module.css";
@@ -30,7 +31,9 @@ export function ChecklistField({ field, onChange }: FieldProps<"checklist">) {
       />
       {added.map((label) => (
         <div key={label} className={styles.row}>
-          <span>{label}</span>
+          <span>
+            <LinkedText text={label} />
+          </span>
           <RemoveItem label={label} onRemove={() => answer(values, added.filter((item) => item !== label))} />
         </div>
       ))}

@@ -1,3 +1,4 @@
+import { LinkedText } from "@/components/linked-text";
 import { DEFAULT_TOTAL } from "../answers";
 import type { FieldProps } from "../types";
 import styles from "../wizard.module.css";
@@ -41,7 +42,9 @@ export function ProportionField({ field, onChange }: FieldProps<"proportion">) {
       {rows.map(({ key, label, isAdded }) => (
         <div key={key} className={styles.row}>
           <label className={styles.share}>
-            {label}
+            <span>
+              <LinkedText text={label} />
+            </span>
             <input
               type="number"
               min={0}

@@ -1,0 +1,14 @@
+.id {
+  color: #1a6fd4;
+  text-decoration: underline;
+}
+
+@media (prefers-color-scheme: dark) {
+  .id {
+    color: #6cb0ff;
+  }
+}
+
+.id[role="button"] {
+  cursor: pointer;
+}

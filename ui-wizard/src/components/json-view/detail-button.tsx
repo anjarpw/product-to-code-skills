@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { LinkedText } from "@/components/linked-text";
 import styles from "./json-view.module.css";
 
 /** Opens the modal as soon as it appears. Defined outside, so it runs only then. */
@@ -26,7 +27,9 @@ export function DetailButton({ title, label = "Detail", children }: { title: str
           onClose={(event) => event.target === event.currentTarget && setIsOpen(false)}
         >
           <div className={styles.dialogHeader}>
-            <strong>{title}</strong>
+            <strong>
+              <LinkedText text={title} />
+            </strong>
             <button type="button" className={styles.button} onClick={() => setIsOpen(false)}>
               Close
             </button>

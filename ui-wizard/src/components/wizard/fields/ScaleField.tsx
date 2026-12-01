@@ -1,3 +1,4 @@
+import { LinkedText } from "@/components/linked-text";
 import { useId } from "react";
 import type { FieldProps } from "../types";
 import styles from "../wizard.module.css";
@@ -11,7 +12,11 @@ export function ScaleField({ field, onChange }: FieldProps<"scale">) {
 
   return (
     <div className={styles.scale}>
-      {field.fromLabel && <span>{field.fromLabel}</span>}
+      {field.fromLabel && (
+        <span>
+          <LinkedText text={field.fromLabel} />
+        </span>
+      )}
       {points.map((point) => (
         <label key={point} className={styles.point}>
           <input
@@ -23,7 +28,11 @@ export function ScaleField({ field, onChange }: FieldProps<"scale">) {
           {point}
         </label>
       ))}
-      {field.toLabel && <span>{field.toLabel}</span>}
+      {field.toLabel && (
+        <span>
+          <LinkedText text={field.toLabel} />
+        </span>
+      )}
     </div>
   );
 }

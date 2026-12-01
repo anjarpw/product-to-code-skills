@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { JsonView } from "@/components/json-view";
+import { LinkedText } from "@/components/linked-text";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { getFile } from "./actions";
 import styles from "./workspace.module.css";
@@ -31,7 +32,13 @@ function JsonContent({ json }: { json: unknown }) {
           Plain JSON
         </button>
       </div>
-      {isPlain ? <pre className={styles.fileContent}>{JSON.stringify(json, null, 2)}</pre> : <JsonView json={json} />}
+      {isPlain ? (
+        <pre className={styles.fileContent}>
+          <LinkedText text={JSON.stringify(json, null, 2)} />
+        </pre>
+      ) : (
+        <JsonView json={json} />
+      )}
     </>
   );
 }
@@ -57,7 +64,13 @@ export default function FileTab({ rootDirectory, filePath }: { rootDirectory: st
   return (
     <>
       <p>.aicontext/{filePath}</p>
-      {json === undefined ? <pre className={styles.fileContent}>{file.text}</pre> : <JsonContent json={json} />}
+      {json === undefined ? (
+        <pre className={styles.fileContent}>
+          <LinkedText text={file.text} />
+        </pre>
+      ) : (
+        <JsonContent json={json} />
+      )}
     </>
   );
 }

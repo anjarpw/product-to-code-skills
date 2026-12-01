@@ -1,5 +1,6 @@
 "use client";
 
+import { LinkedText } from "@/components/linked-text";
 import { useState, type SubmitEvent } from "react";
 import { fieldError, finishSubmission, withAnswer } from "./answers";
 import type { Answer, Submissions } from "./types";
@@ -54,14 +55,16 @@ export function Wizard({ submissions, onComplete }: WizardProps) {
       <p>
         {index + 1} of {drafts.length}
       </p>
-      <h2>{submission.prompt}</h2>
+      <h2>
+        <LinkedText text={submission.prompt} />
+      </h2>
 
       {Object.entries(submission.answers).map(([fieldKey, field]) => {
         const error = showErrors ? fieldError(field) : null;
         return (
           <fieldset key={`${index}/${fieldKey}`} className={styles.field}>
             <legend>
-              {field.label}
+              <LinkedText text={field.label} />
               {field.required && " *"}
             </legend>
             <WizardStep field={field} onChange={(answer) => setAnswer(fieldKey, answer)} />
