@@ -9,42 +9,52 @@ const unreachable = (): StatusResult => ({ error: "Could not reach the server." 
 
 const MARKS = { done: "✅", todo: "▶️", stale: "⚠️", invalid: "⚠️", blocked: "🔒", missing: "⬜", "not-needed": "➖" };
 
-/** The chronological check of one workspace. */
-export default function WorkspaceProgress({ rootDirectory }: { rootDirectory: string }) {
+const POLL_MS = 5000;
+
+/** Asks the server for the status now, and again every few seconds while the page is shown. */
+function useWorkspaceStatus(rootDirectory: string) {
   const [result, setResult] = useState<StatusResult | null>(null);
-  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
-    getWorkspaceStatus(rootDirectory)
-      .catch(unreachable)
-      .then((next) => isCurrent && setResult(next));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    // The next request is planned after this one ends, so slow checks never pile up.
+    async function poll() {
+      const next = await getWorkspaceStatus(rootDirectory).catch(unreachable);
+      if (!isCurrent) return;
+      setResult(next);
+      timer = setTimeout(poll, POLL_MS);
+    }
+
+    poll();
     return () => {
       isCurrent = false;
+      clearTimeout(timer);
     };
   }, [rootDirectory]);
 
-  async function run(action: (dir: string) => Promise<StatusResult>) {
+  return [result, setResult] as const;
+}
+
+/** The chronological check of one workspace. */
+export default function WorkspaceProgress({ rootDirectory }: { rootDirectory: string }) {
+  const [result, setResult] = useWorkspaceStatus(rootDirectory);
+  const [pending, setPending] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
+
+  async function setUp() {
     setPending(true);
-    setResult(await action(rootDirectory).catch(unreachable));
+    setSetupError(null);
+    const next = await setUpWorkspace(rootDirectory).catch(unreachable);
+    // Kept apart from `result`, or the next poll would remove the message at once.
+    if ("error" in next) setSetupError(next.error);
+    else setResult(next);
     setPending(false);
   }
 
-  const refresh = (
-    <button type="button" onClick={() => run(getWorkspaceStatus)} disabled={pending}>
-      Check again
-    </button>
-  );
-
   if (!result) return <p>Checking...</p>;
-  if ("error" in result) {
-    return (
-      <>
-        <p role="alert">{result.error}</p>
-        {refresh}
-      </>
-    );
-  }
+  if ("error" in result) return <p role="alert">{result.error}</p>;
 
   const { missingSetup, steps, step4, step5 } = result.status;
 
@@ -54,10 +64,10 @@ export default function WorkspaceProgress({ rootDirectory }: { rootDirectory: st
       <section className={styles.checklist}>
         <h2>Setup</h2>
         <p>Missing: {missingSetup.join(", ")}</p>
-        <button type="button" onClick={() => run(setUpWorkspace)} disabled={pending}>
+        <button type="button" onClick={setUp} disabled={pending}>
           {pending ? "Creating..." : "Create them"}
         </button>
-        {refresh}
+        {setupError && <p role="alert">{setupError}</p>}
       </section>
     );
   }
@@ -100,8 +110,6 @@ export default function WorkspaceProgress({ rootDirectory }: { rootDirectory: st
             ? "The plan has been generated."
             : "Next: generate the development plan."}
       </p>
-
-      {refresh}
     </section>
   );
 }
