@@ -41,7 +41,7 @@ cd mcp/cleancode
 npm start
 ```
 
-It listens on `http://127.0.0.1:3333/mcp`, on this machine only. `vibe_coding/.mcp.json` points Claude Code there:
+It listens on `http://127.0.0.1:3333/mcp`, on this machine only. `agents/.mcp.json` points Claude Code there:
 
 ```json
 {
@@ -74,7 +74,7 @@ docker compose -f mcp/cleancode/compose.yaml build
 
 ### Check it in Claude Code
 
-With the server running, start Claude Code in `vibe_coding/` with `claude`, and approve the `cleancode` server if asked. Then run `/mcp`: it should show the server as connected with 11 tools.
+With the server running, start Claude Code in `agents/` with `claude`, and approve the `cleancode` server if asked. Then run `/mcp`: it should show the server as connected with 11 tools.
 
 ## Tools
 
@@ -238,7 +238,7 @@ Order matters: list the library you would recommend first. Step 3 still checks e
 | Field | Meaning |
 |---|---|
 | `aliases` | Search terms mapped to a tag, in lowercase |
-| `scaffolds[].key` | Unique name, recorded in `S3*C-tech-guideline-implementation.json` |
+| `scaffolds[].key` | Unique name, recorded in `S3*C-implementation-detail-guideline.json` |
 | `scaffolds[].description` | Shown to the user when choosing; also searched |
 | `scaffolds[].tags` | Lowercase kebab-case terms the scaffold covers |
 
@@ -358,9 +358,9 @@ npx -p typescript -p @types/node tsc --noEmit --strict --erasableSyntaxOnly \
 |---|---|---|
 | `/mcp` shows the server as failed | The server is not running, or the port differs from the URL | Run `npm start` in `mcp/cleancode`, then reconnect in `/mcp` |
 | `EADDRINUSE` on start | Another process uses port 3333 | Stop it, or set `MCP_PORT` and change the URL |
-| `/mcp` does not list `cleancode` | Claude Code was started outside `vibe_coding/`, so it did not load the config | Start Claude Code in `vibe_coding/` |
+| `/mcp` does not list `cleancode` | Claude Code was started outside `agents/`, so it did not load the config | Start Claude Code in `agents/` |
 | `/mcp` shows "pending approval" | Project servers from `.mcp.json` need approval once | Approve it in `/mcp`, or reset with `claude mcp reset-project-choices` |
 | `Unknown file extension ".ts"` or `SyntaxError` on a type annotation | Node.js older than 22.18, run without the flag | Add `--experimental-strip-types` (22.6 or later), or upgrade Node.js |
 | A tool returns `Unknown programmingLang`, `framework` or `service` | The name is not a key, label or alias | Check `getAvailableProgrammingLang`, `getFrameworkOptions` or `getServiceOptions`, or add an alias |
 | Edits to `options.json` do not show | The file is invalid JSON, so every call fails | Validate the file; the tool's error message says what failed to parse |
-| The compose file is not found (stdio with Docker) | Claude Code was started outside `vibe_coding/`, so `../mcp/` points elsewhere | Start Claude Code in `vibe_coding/` |
+| The compose file is not found (stdio with Docker) | Claude Code was started outside `agents/`, so `../mcp/` points elsewhere | Start Claude Code in `agents/` |

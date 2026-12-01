@@ -4,7 +4,7 @@ import { statSync } from "node:fs";
 import path from "node:path";
 
 // Relative to ui_wizard, where npm starts the server.
-const DEFAULT_CWD = "../vibe_coding";
+const DEFAULT_CWD = "../agents";
 
 
 

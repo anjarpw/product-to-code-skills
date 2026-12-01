@@ -1,6 +1,6 @@
 /**
  * File names of the step loop in `.aicontext/`.
- * The rules live in vibe_coding/.claude/skills/general-questioner/SKILL.md, "Used by steps 1 to 3".
+ * The rules live in agents/.claude/skills/general-questioner/SKILL.md, "Used by steps 1 to 3".
  *
  *   S<step><nn><subStep>-<step-description>-<output-name>.json
  *
@@ -14,9 +14,9 @@ export type { StepNumber, SubStep, WizardStep };
 export const REQUIREMENT_FILE = "S0-requirement.md";
 
 export const STEPS = {
-  1: { skill: "step-1-extract-prd", description: "req-refinement", resultName: "prd" },
-  2: { skill: "step-2-architecturize", description: "architecture", resultName: "design" },
-  3: { skill: "step-3-refined-technical-guideline", description: "tech-guideline", resultName: "implementation" },
+  1: { skill: "step-1-req-refinement", description: "req-refinement", resultName: "prd" },
+  2: { skill: "step-2-architecture", description: "architecture", resultName: "design" },
+  3: { skill: "step-3-implementation-detail", description: "implementation-detail", resultName: "guideline" },
 } as const satisfies Record<StepNumber, { skill: string; description: string; resultName: string }>;
 
 export function leadingZero(value: number, digits = 2): string {

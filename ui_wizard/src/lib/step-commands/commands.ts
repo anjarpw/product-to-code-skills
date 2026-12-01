@@ -11,7 +11,7 @@
  * round limit in its prompt forces a conclusion.
  *
  * The business layer (`nextAction` in ./next-action.ts) returns the WizardStep to run; pass it as `next`.
- * Feed the result to `composeClaudeCommandArgs(args, query)` and run it with cwd `../vibe_coding`.
+ * Feed the result to `composeClaudeCommandArgs(args, query)` and run it with cwd `../agents`.
  */
 import type { SettingValue } from "../claude-command-prompt";
 import { REQUIREMENT_FILE, STEPS, countAnswers, latestFile, stepFileName, type StepNumber, type SubStep } from "./step-files";
@@ -107,7 +107,7 @@ function requireFile(name: string, files: string[]): string {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Step 1: requirement refinement  (/step-1-extract-prd)
+// Step 1: requirement refinement  (/step-1-req-refinement)
 // ---------------------------------------------------------------------------------------------------------------
 
 /** 1A: the PRD is saved, no questions yet. */
@@ -160,7 +160,7 @@ export function generateStep1FinalConclusionOrFollowingQuestionFallback(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Step 2: architecture  (/step-2-architecturize)
+// Step 2: architecture  (/step-2-architecture)
 // ---------------------------------------------------------------------------------------------------------------
 
 /** 2A: step 1 is done, no stack questions yet. */
@@ -213,7 +213,7 @@ export function generateStep2FinalConclusionOrFollowingQuestionFallback(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Step 3: technical guideline  (/step-3-refined-technical-guideline)
+// Step 3: technical guideline  (/step-3-implementation-detail)
 // ---------------------------------------------------------------------------------------------------------------
 
 /** 3A: step 2 is done, no guideline questions yet. */
@@ -271,7 +271,7 @@ export function generateStep3FinalConclusionOrFollowingQuestionFallback(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Step 4: deliverables  (/step-4-generate, one deliverable per call)
+// Step 4: deliverables  (/step-4-deliverables, one deliverable per call)
 // ---------------------------------------------------------------------------------------------------------------
 
 export type Step4Deliverable = "migrations" | "api-contract" | "prototype" | "refined-prd" | "trd";
@@ -296,7 +296,7 @@ export function generateStep4Command(choice: Step4Choice, files: string[], optio
 
   const skillArguments = [choice.deliverable, choice.dialect, choice.apiFormat].filter(Boolean).join(" ");
   const query = [
-    `/step-4-generate ${skillArguments}`,
+    `/step-4-deliverables ${skillArguments}`,
     `Generate this one deliverable. Everything is chosen in the arguments above; use the skill's recommended default for anything still open.`,
     `Check the hash chain between the input files first and stop with the error reply if it is broken.`,
     `Reply with only this JSON on one line: {"done":"<file or folder you wrote>"}, or {"error":"<reason>"} if you wrote nothing.`,
@@ -307,8 +307,8 @@ export function generateStep4Command(choice: Step4Choice, files: string[], optio
   const args: Record<string, SettingValue> = {
     allowedTools: [
       "Read", "Glob", "Grep", "Edit", "Bash(sha256sum *)",
-      "Skill(step-4-generate-migrations)", "Skill(step-4-generate-api-contract)", "Skill(step-4-generate-prototype)",
-      "Skill(step-4-generate-refined-prd)", "Skill(step-4-generate-trd)",
+      "Skill(step-4-deliverables-migrations)", "Skill(step-4-deliverables-api-contract)", "Skill(step-4-deliverables-prototype)",
+      "Skill(step-4-deliverables-refined-prd)", "Skill(step-4-deliverables-trd)",
     ].join(","),
     "strict-mcp-config": true,
     "mcp-config": '{"mcpServers":{}}',
