@@ -79,17 +79,17 @@ function stepArgs(step: StepNumber, options: CommandOptions = {}): Record<string
 }
 
 /** Finds an existing file by the naming convention. Throws, so a missing input never starts a paid run. */
-function find(step: StepNumber, sub: SubStep, files: string[]): string {
-  const file = latestFile(step, sub, files);
-  if (!file) throw new Error(`No ${sub} file of step ${step} in .aicontext/.`);
+function find(step: StepNumber, subStep: SubStep, files: string[]): string {
+  const file = latestFile(step, subStep, files);
+  if (!file) throw new Error(`No ${subStep} file of step ${step} in .aicontext/.`);
   return file.name;
 }
 
 /** All files of one kind in a step, oldest first, as one comma-separated string. */
-function all(step: StepNumber, sub: SubStep, files: string[]): string {
-  const pattern = new RegExp(`^S${step}\\d{2}${sub}-`);
+function all(step: StepNumber, subStep: SubStep, files: string[]): string {
+  const pattern = new RegExp(`^S${step}\\d{2}${subStep}-`);
   const names = files.filter((name) => pattern.test(name)).sort();
-  if (names.length === 0) throw new Error(`No ${sub} file of step ${step} in .aicontext/.`);
+  if (names.length === 0) throw new Error(`No ${subStep} file of step ${step} in .aicontext/.`);
   return names.join(", ");
 }
 
