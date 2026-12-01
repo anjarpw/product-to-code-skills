@@ -1,8 +1,11 @@
 .dialog {
   /* The global reset removes the browser's centring margin. */
   margin: auto;
-  width: min(560px, 92vw);
+  width: min(1000px, 94vw);
+  max-width: 94vw;
+  max-height: 94vh;
   padding: 16px;
+  font-size: 13px;
   border: 1px solid #888;
   border-radius: 8px;
   color: var(--foreground);
@@ -20,11 +23,16 @@
   background: transparent;
   border: 1px solid #888;
   border-radius: 6px;
-  padding: 6px 10px;
+  padding: 4px 8px;
 }
 
 .dialog button {
   cursor: pointer;
+}
+
+.dialog button:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 
 .pathRow {
@@ -32,52 +40,96 @@
   gap: 8px;
 }
 
-.pathRow input {
+.pathInput {
+  position: relative;
   flex: 1;
   min-width: 0;
 }
 
-.tree {
+.pathInput input {
+  width: 100%;
+}
+
+/* Lies over the list below the box. */
+.suggestions {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 40vh;
+  overflow: auto;
   list-style: none;
-  height: 50vh;
+  padding: 4px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: var(--background);
+}
+
+.suggestions .folder[aria-current="true"] {
+  border-color: #888;
+}
+
+.list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Rows keep their own height instead of stretching to fill the list. */
+  align-content: start;
+  gap: 2px 8px;
+  height: 60vh;
   overflow: auto;
   margin-top: 12px;
 }
 
-.children {
-  list-style: none;
-  padding-left: 20px;
+@media (max-width: 600px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.node {
-  display: flex;
-  align-items: center;
+/* A long name is cut off; hovering shows the full path. */
+.list .folder {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.dialog .arrow {
-  width: 28px;
-  flex-shrink: 0;
-  border: 0;
-  padding: 2px;
-}
-
-.dialog .name {
+.dialog .folder {
+  width: 100%;
+  text-align: left;
   border-color: transparent;
-  padding: 2px 6px;
 }
 
-.dialog .name[aria-pressed="true"] {
-  color: var(--background);
-  background: var(--foreground);
-}
-
-.selected {
-  overflow-wrap: anywhere;
-  margin: 12px 0;
+.dialog .folder:hover {
+  border-color: #888;
 }
 
 .actions {
+  margin-top: 12px;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.hierarchy {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.hierarchy li + li::before {
+  content: ">";
+  padding: 0 4px;
+}
+
+.here {
+  font-weight: bold;
+}
+
+.hierarchy .folder {
+  width: auto;
+  padding: 2px 6px;
 }

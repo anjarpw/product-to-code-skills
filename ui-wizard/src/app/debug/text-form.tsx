@@ -3,16 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { useAsyncProcessWithPending } from "@/hooks/use-async-process-with-pending";
 import { sendCommandPrompt } from "./actions";
-import styles from "./page.module.css";
+import styles from "../page.module.css";
 import { composeClaudeCommandArgs, SettingValue } from "@/lib/claude-command-prompt";
-import { FolderDialog } from "@/components/folder-dialog";
-import { useLocalStorage } from "@/hooks/use-local-storage";
 
 export default function TextForm() {
   const [message, setMessage] = useState("");
   const [isContinue, setIsContinue] = useState(false);
   const [agentResponse, setAgentResponse] = useState<any>(null);
-  const [folderPath, setFolderPath] = useLocalStorage("ui-wizard-project-path");
 
 
   const [process, pending, cancel] = useAsyncProcessWithPending()
@@ -40,11 +37,6 @@ export default function TextForm() {
 
   return (
     <>
-      <div>
-        <FolderDialog value={folderPath} onChange={setFolderPath} />
-        {folderPath && <p>Folder: {folderPath}</p>}
-      </div>
-
       <form onSubmit={handleSubmit} className={styles.form}>
         <label className={styles.field}>
           Text

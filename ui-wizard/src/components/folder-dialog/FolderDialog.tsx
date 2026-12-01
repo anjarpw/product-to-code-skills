@@ -1,10 +1,14 @@
 "use client";
 
 import { useRef, useState, type SubmitEvent } from "react";
-import type { DirStructure } from "@/lib/dir-structure";
-import { getDirStructure } from "./actions";
+import { ancestorPaths, childrenByParent, mergeDirs, parentPath, type DirMap } from "@/lib/dir-map";
+import { explore } from "./actions";
 import styles from "./folder-dialog.module.css";
-import { FolderTree } from "./FolderTree";
+import { folderName, PathInput, withSeparator } from "./PathInput";
+
+const LEVEL = 2;
+/** How many folders above the current one the hierarchy shows. */
+const SHOWN_ANCESTORS = 4;
 
 type Props = {
   /** The chosen folder, or null when none is chosen yet. */
@@ -12,26 +16,27 @@ type Props = {
   onChange: (fullPath: string) => void;
 };
 
-/** The tree with one folder replaced by its newly loaded version. */
-function replaceDir(tree: DirStructure, loaded: DirStructure): DirStructure {
-  if (tree.fullPath === loaded.fullPath) return loaded;
-  return { ...tree, children: tree.children.map((child) => replaceDir(child, loaded)) };
-}
-
 /** A button that opens a dialog for choosing a folder on the server's machine. */
 export function FolderDialog({ value, onChange }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [typed, setTyped] = useState("");
-  const [tree, setTree] = useState<DirStructure | null>(null);
-  const [openPaths, setOpenPaths] = useState(new Set<string>());
-  const [selected, setSelected] = useState("");
+  const [dirs, setDirs] = useState<DirMap>({});
+  /** The folder whose content is listed, and the one that Select chooses. */
+  const [current, setCurrent] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  async function fetchDir(dirPath?: string): Promise<DirStructure | null> {
+  const parent = current ? parentPath(current) : null;
+  const folders = childrenByParent(dirs).get(current) ?? [];
+  const ancestors = current ? ancestorPaths(current) : [];
+
+  async function load(dirPath: string, excludes: string[] = []) {
     setError(null);
     try {
-      const result = await getDirStructure(dirPath);
-      if ("dir" in result) return result.dir;
+      const result = await explore(dirPath, LEVEL, excludes);
+      if ("dirs" in result) {
+        setDirs((known) => mergeDirs(known, result.dirs));
+        return result.fullPath;
+      }
       setError(result.error);
     } catch {
       setError("Could not reach the server.");
@@ -39,41 +44,41 @@ export function FolderDialog({ value, onChange }: Props) {
     return null;
   }
 
-  /** Makes this folder the top of the tree. */
-  async function showRoot(dirPath?: string) {
-    const dir = await fetchDir(dirPath);
-    if (!dir) return;
-    setTree(dir);
-    setTyped(dir.fullPath);
-    setSelected(dir.fullPath);
-    setOpenPaths(new Set([dir.fullPath]));
+  function show(fullPath: string) {
+    setCurrent(fullPath);
+    setTyped(withSeparator(fullPath));
+  }
+
+  /** Starts over at this folder, reading it again. An empty path means the server's current folder. */
+  async function startAt(dirPath: string) {
+    setDirs({});
+    setCurrent("");
+    const fullPath = await load(dirPath);
+    if (fullPath) show(fullPath);
+  }
+
+  /** Lists this folder, reading it first when it is not loaded yet. */
+  async function goTo(fullPath: string, excludes: string[] = []) {
+    if (dirs[fullPath]?.isLoaded || (await load(fullPath, excludes))) show(fullPath);
   }
 
   function open() {
-    setTree(null);
-    setSelected("");
     dialog.current?.showModal();
-    showRoot(value ?? undefined);
-  }
-
-  async function toggle(dir: DirStructure) {
-    const next = new Set(openPaths);
-    if (next.has(dir.fullPath)) next.delete(dir.fullPath);
-    else next.add(dir.fullPath);
-    setOpenPaths(next);
-
-    if (dir.isLoaded) return;
-    const loaded = await fetchDir(dir.fullPath);
-    if (loaded) setTree((current) => current && replaceDir(current, loaded));
+    startAt(value ?? "");
   }
 
   function goToTyped(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    showRoot(typed);
+    const wanted = typed.trim();
+    if (!wanted) return;
+    // A bare name means a folder inside the current one.
+    const inside = folders.find((fullPath) => folderName(fullPath).toLowerCase() === wanted.toLowerCase());
+    if (inside) goTo(inside);
+    else startAt(wanted);
   }
 
   function choose() {
-    onChange(selected);
+    onChange(current);
     dialog.current?.close();
   }
 
@@ -85,22 +90,49 @@ export function FolderDialog({ value, onChange }: Props) {
 
       <dialog ref={dialog} className={styles.dialog} aria-label="Choose a folder">
         <form onSubmit={goToTyped} className={styles.pathRow}>
-          <input type="text" aria-label="Full path" placeholder="Paste a full path" value={typed} onChange={(event) => setTyped(event.target.value)} />
+          <button type="button" onClick={() => parent && goTo(parent, [current])} disabled={!parent} title="Go to the parent folder">
+            ← Back
+          </button>
+          <PathInput value={typed} onChange={setTyped} current={current} folders={folders} onOpen={goTo} />
           <button type="submit">Go</button>
         </form>
 
         {error && <p role="alert">{error}</p>}
 
-        <ul className={styles.tree}>
-          {tree && <FolderTree dir={tree} openPaths={openPaths} selected={selected} onToggle={toggle} onSelect={setSelected} />}
+        {current && (
+          <nav aria-label="Folder hierarchy">
+            <ol className={styles.hierarchy}>
+              {ancestors.length > SHOWN_ANCESTORS && <li>…</li>}
+              {ancestors.slice(-SHOWN_ANCESTORS).map((fullPath) => (
+                <li key={fullPath}>
+                  <button type="button" className={styles.folder} title={fullPath} onClick={() => goTo(fullPath, [current])}>
+                    {folderName(fullPath)}
+                  </button>
+                </li>
+              ))}
+              <li aria-current="location" className={styles.here} title={current}>
+                {folderName(current)}
+              </li>
+            </ol>
+          </nav>
+        )}
+
+        <ul className={styles.list}>
+          {folders.map((fullPath) => (
+            <li key={fullPath}>
+              <button type="button" className={styles.folder} title={fullPath} onClick={() => goTo(fullPath)}>
+                📁 {folderName(fullPath)}
+              </button>
+            </li>
+          ))}
+          {current && folders.length === 0 && <li>No folders inside.</li>}
         </ul>
 
-        <p className={styles.selected}>{selected}</p>
         <div className={styles.actions}>
           <button type="button" onClick={() => dialog.current?.close()}>
             Cancel
           </button>
-          <button type="button" onClick={choose} disabled={!selected}>
+          <button type="button" onClick={choose} disabled={!current}>
             Select
           </button>
         </div>

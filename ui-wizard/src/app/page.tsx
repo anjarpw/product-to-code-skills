@@ -1,18 +1,12 @@
-import { connection } from "next/server";
-import TextForm from "./text-form";
 import styles from "./page.module.css";
+import WorkspaceList from "./workspace-list";
 
-// SSR: allow this route to block on the request instead of prerendering it.
-export const instant = false;
-
-export default async function Home() {
-  await connection();
-
+export default function Home() {
   return (
     <main className={styles.page}>
       <div className={styles.container}>
-        <h1>Chat</h1>
-        <TextForm />
+        <h1>Workspaces</h1>
+        <WorkspaceList />
       </div>
     </main>
   );
