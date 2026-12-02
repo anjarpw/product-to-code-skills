@@ -1,0 +1,364 @@
+[
+  {
+    "round": 1,
+    "key": "QAR-001",
+    "prompt": "The owner needs till, catalogue and report screens, and the sale rules (paid sales are final, one payment per sale, exact rupiah totals) must hold on the server (REQ-007, REQ-008, NFR-003). No code exists yet. Is this a full-stack build?",
+    "weight": 1,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-001.scope": {
+        "key": "QAR-001.scope",
+        "type": "choice",
+        "label": "Scope",
+        "required": true,
+        "options": {
+          "fullstack": {
+            "key": "fullstack",
+            "label": "Full stack: browser frontend and backend (recommended: screens plus server-side rules, REQ-004 to REQ-010, NFR-005)"
+          },
+          "frontend": {
+            "key": "frontend",
+            "label": "Frontend only, against an existing backend"
+          },
+          "backend": {
+            "key": "backend",
+            "label": "Backend only, the screens are built elsewhere"
+          }
+        },
+        "allowOther": true,
+        "value": "fullstack"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-010",
+    "prompt": "Step 1 left the device answer as 'web and tablet' (NFR-001). This decides whether we build one responsive web app or a native tablet app as well. Selling offline is already ruled out (NFR-002). How should the till run on the tablet?",
+    "weight": 0.8,
+    "status": "CONCLUDED",
+    "answers": {
+      "QRQ-010.client": {
+        "key": "QRQ-010.client",
+        "type": "choice",
+        "label": "Client on desktop and tablet",
+        "required": true,
+        "options": {
+          "responsive-web": {
+            "key": "responsive-web",
+            "label": "One responsive web app in the browser, touch-friendly (recommended: covers desktop and tablet with one codebase, NFR-001)"
+          },
+          "pwa": {
+            "key": "pwa",
+            "label": "The same web app, installable on the tablet home screen (PWA), still online only"
+          },
+          "native-tablet": {
+            "key": "native-tablet",
+            "label": "A separate native tablet app next to the web app"
+          }
+        },
+        "allowOther": true,
+        "value": "other",
+        "other": "separate project sharing the model base, the backend cater for both"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QAR-002",
+    "prompt": "The screens are an owner-only till, forms and a daily report behind a sign-in, with no search-engine needs and a touch layout for tablets (NFR-001). Which frontend framework? Options from `getFrontEndStackOptions`; Laravel and Ruby on Rails are also available as full-stack frameworks.",
+    "weight": 0.8,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-002.frontend": {
+        "key": "QAR-002.frontend",
+        "type": "choice",
+        "label": "Frontend framework",
+        "required": true,
+        "options": {
+          "react": {
+            "key": "react",
+            "label": "React (recommended: single-page app built with Vite, no server rendering needed, NFR-001)"
+          },
+          "nextjs": {
+            "key": "nextjs",
+            "label": "Next.js (full stack: can also serve the backend)"
+          },
+          "vue": {
+            "key": "vue",
+            "label": "Vue"
+          },
+          "angular": {
+            "key": "angular",
+            "label": "Angular"
+          }
+        },
+        "allowOther": true,
+        "value": "react"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QAR-003",
+    "prompt": "The backend holds the Sale aggregate rules and must calculate rupiah amounts exactly (NFR-003). Which backend language? Options from `getBackendStackOptions`; Ruby is also available.",
+    "weight": 1,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-003.backend-language": {
+        "key": "QAR-003.backend-language",
+        "type": "choice",
+        "label": "Backend language",
+        "required": true,
+        "options": {
+          "nodejs": {
+            "key": "nodejs",
+            "label": "NodeJS with TypeScript (recommended: same language as a JavaScript frontend, small one-user app, NFR-004)"
+          },
+          "golang": {
+            "key": "golang",
+            "label": "Golang"
+          },
+          "csharp": {
+            "key": "csharp",
+            "label": "C#"
+          },
+          "php": {
+            "key": "php",
+            "label": "PHP"
+          }
+        },
+        "allowOther": true,
+        "value": "nodejs"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QAR-006",
+    "prompt": "Recording a payment must change the sale and store its payment in one transaction, and the daily report sums paid sales per method, SKU and category to the rupiah (REQ-007, REQ-010, NFR-003). That favours a relational database with transactions and exact integer arithmetic. Which database? Options from `getStorageOptions`.",
+    "weight": 1,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-006.database": {
+        "key": "QAR-006.database",
+        "type": "choice",
+        "label": "Database",
+        "required": true,
+        "options": {
+          "postgresql": {
+            "key": "postgresql",
+            "label": "PostgreSQL (recommended: transactions, exact integer amounts and grouped report queries, REQ-010, NFR-003)"
+          },
+          "mysql": {
+            "key": "mysql",
+            "label": "MySQL"
+          },
+          "sqlite": {
+            "key": "sqlite",
+            "label": "SQLite (enough for one till, NFR-004, but tied to a single server's disk)"
+          },
+          "mongodb": {
+            "key": "mongodb",
+            "label": "MongoDB"
+          }
+        },
+        "allowOther": true,
+        "value": "postgresql"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QAR-007",
+    "prompt": "Only the owner may use the till, change the catalogue and see reports (NFR-005), and there is a sign-in but no roles. How should the owner sign in?",
+    "weight": 0.8,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-007.auth": {
+        "key": "QAR-007.auth",
+        "type": "choice",
+        "label": "Authentication",
+        "required": true,
+        "options": {
+          "session": {
+            "key": "session",
+            "label": "Password sign-in with a server session in an HTTP-only cookie (recommended: one user, one browser app, easy sign-out, NFR-005)"
+          },
+          "jwt": {
+            "key": "jwt",
+            "label": "Password sign-in with JWT access and refresh tokens"
+          },
+          "external-idp": {
+            "key": "external-idp",
+            "label": "External identity provider (for example Google sign-in or a hosted auth service)"
+          }
+        },
+        "allowOther": true,
+        "value": "session"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QAR-004",
+    "prompt": "There is one till and one user (NFR-004), so no other screen needs live updates, and the public API and payment gateway are contracts only for now. Is any communication beyond plain HTTP(S) requests needed?",
+    "weight": 0.4,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-004.communication": {
+        "key": "QAR-004.communication",
+        "type": "choice",
+        "label": "Communication beyond HTTP(S)",
+        "required": true,
+        "options": {
+          "none": {
+            "key": "none",
+            "label": "None, request and response only (recommended: one till and one user, NFR-004)"
+          },
+          "websocket": {
+            "key": "websocket",
+            "label": "WebSocket for live updates"
+          },
+          "sse": {
+            "key": "sse",
+            "label": "Server-Sent Events for live updates"
+          },
+          "webhooks": {
+            "key": "webhooks",
+            "label": "Webhooks, for the later payment gateway or public API"
+          }
+        },
+        "allowOther": true,
+        "value": "none"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QAR-005",
+    "prompt": "The load is one user at one till (NFR-004), and the daily report reads one day of sales. A backend cache adds a moving part and invalidation work. Is a cache needed?",
+    "weight": 0.4,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-005.cache": {
+        "key": "QAR-005.cache",
+        "type": "choice",
+        "label": "Backend cache",
+        "required": true,
+        "options": {
+          "none": {
+            "key": "none",
+            "label": "No cache (recommended: one user, the database is fast enough, NFR-004)"
+          },
+          "redis": {
+            "key": "redis",
+            "label": "Redis"
+          },
+          "memcached": {
+            "key": "memcached",
+            "label": "Memcached"
+          }
+        },
+        "allowOther": true,
+        "value": "none"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QAR-008",
+    "prompt": "The domain has real rules (the Sale aggregate with its lines, discounts and single payment) and the constraints ask for contracts now for receipt printing, ingredients, a payment gateway, accounting export and a public API. Which code structure?",
+    "weight": 0.8,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-008.structure": {
+        "key": "QAR-008.structure",
+        "type": "choice",
+        "label": "Code structure",
+        "required": true,
+        "options": {
+          "clean": {
+            "key": "clean",
+            "label": "Clean Architecture with a domain layer and ports (recommended: the five future extensions become ports, Sale invariants live in the domain, REQ-004 to REQ-008)"
+          },
+          "hexagonal": {
+            "key": "hexagonal",
+            "label": "Hexagonal (ports and adapters)"
+          },
+          "layered": {
+            "key": "layered",
+            "label": "Simple layers (controller, service, repository)"
+          }
+        },
+        "allowOther": true,
+        "value": "clean"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QAR-009",
+    "prompt": "A sale belongs to the day on which it was paid (REQ-010), so 'a day' needs a time zone. Indonesia has three (WIB, WITA, WIT). How should the report day be decided?",
+    "weight": 0.6,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-009.report-day": {
+        "key": "QAR-009.report-day",
+        "type": "choice",
+        "label": "Report day time zone",
+        "required": true,
+        "options": {
+          "shop-setting": {
+            "key": "shop-setting",
+            "label": "Store times in UTC and use one configured shop time zone for the report day (recommended: one shop, NFR-004)"
+          },
+          "fixed-wib": {
+            "key": "fixed-wib",
+            "label": "Always Western Indonesia Time (WIB, UTC+7)"
+          },
+          "device": {
+            "key": "device",
+            "label": "The time zone of the browser that opens the report"
+          }
+        },
+        "allowOther": true,
+        "value": "fixed-wib"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QAR-010",
+    "prompt": "An internet connection is required (NFR-002), so the app must be hosted, not only on a computer in the shop. It serves one user (NFR-004). Where will it be deployed?",
+    "weight": 0.6,
+    "status": "CONCLUDED",
+    "answers": {
+      "QAR-010.target": {
+        "key": "QAR-010.target",
+        "type": "choice",
+        "label": "Deployment target",
+        "required": true,
+        "options": {
+          "paas": {
+            "key": "paas",
+            "label": "A managed app platform with a managed database (recommended: least operations for one owner, NFR-004)"
+          },
+          "containers": {
+            "key": "containers",
+            "label": "Containers on a managed container service"
+          },
+          "cloud-vm": {
+            "key": "cloud-vm",
+            "label": "A single cloud virtual machine"
+          },
+          "on-prem": {
+            "key": "on-prem",
+            "label": "A computer in the shop, reached over the internet"
+          }
+        },
+        "allowOther": true,
+        "value": "paas"
+      }
+    }
+  }
+]

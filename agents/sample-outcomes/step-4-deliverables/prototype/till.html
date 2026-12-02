@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Till - Till prototype</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body data-page="till">
+<div class="banner" role="note">Prototype: sample data, no requests are sent.</div>
+<header class="top">
+  <a class="brand" href="index.html">Till prototype</a>
+  <nav aria-label="Screens">
+    <a href="till.html">Till</a>
+    <a href="sales.html">Sales</a>
+    <a href="receipt.html">Receipt</a>
+    <a href="skus.html">SKUs</a>
+    <a href="categories.html">Categories</a>
+    <a href="report.html">Daily report</a>
+    <a href="sign-in.html">Sign in</a>
+  </nav>
+  <label class="role">View as
+    <select id="role-switcher">
+      <option value="owner-web">Owner, web app (session cookie)</option>
+      <option value="owner-tablet">Owner, tablet app (bearer token)</option>
+      <option value="signed-out">Signed out (public)</option>
+    </select>
+  </label>
+</header>
+<div id="role-note" class="role-note"></div>
+<div class="layout">
+<main>
+  <h1>Till</h1>
+  <section class="card">
+    <h2>Find a SKU to sell</h2>
+    <form data-form="find-sku">
+      <div class="fields">
+        <label>Name or code
+          <input type="search" name="search" maxlength="100" placeholder="for example tea">
+        </label>
+        <label>Barcode
+          <input type="text" name="barcode" maxlength="64" pattern="\S+" placeholder="scan or type">
+        </label>
+      </div>
+      <button type="submit" data-api="API-014">Find</button>
+      <span class="hint">Give a name, code or barcode. Only active SKUs are offered.</span>
+    </form>
+    <div id="sku-results"></div>
+  </section>
+
+  <section class="card" id="till-sale"></section>
+</main>
+<aside id="call-panel" class="call-panel" aria-live="polite" aria-label="Request panel">
+  <h2>Request panel</h2>
+  <p class="muted">Submit a form or press an action to see the request that would be sent and the example response.</p>
+</aside>
+</div>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

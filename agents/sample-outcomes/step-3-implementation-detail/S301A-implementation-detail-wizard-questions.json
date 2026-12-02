@@ -1,0 +1,522 @@
+[
+  {
+    "key": "QIM-001",
+    "prompt": "These are the library aspects the design needs, per app, with what drives each one. S205C has no external managed services, so there are no service aspects. Untick an aspect you don't want decided now, or add one you're missing. A question follows for each aspect below. The `cleancode` server has presets for the NestJS and React aspects. It has none for React Native, migrations, monorepo tooling or lint, so those options come from my own knowledge.",
+    "weight": 0.4,
+    "fields": {
+      "QIM-001.aspects": {
+        "key": "QIM-001.aspects",
+        "type": "checklist",
+        "label": "Aspects to decide",
+        "required": true,
+        "options": {
+          "monorepo-tooling": {"key": "monorepo-tooling", "label": "All: monorepo workspaces and task running (ADR-001)"},
+          "lint-format-boundaries": {"key": "lint-format-boundaries", "label": "All: lint, format and layer-boundary checks (ADR-010, baseline)"},
+          "validation": {"key": "validation", "label": "All: shared validation schemas in api-contract, plus env config validation (ADR-003, security: input validation)"},
+          "date": {"key": "date", "label": "All: dates and the WIB report day (ADR-016, REQ-010)"},
+          "orm-migrations": {"key": "orm-migrations", "label": "Backend: ORM and migrations on PostgreSQL (ADR-006, ADR-008, ADR-020)"},
+          "auth-security": {"key": "auth-security", "label": "Backend: password hash, session guard, sign-in rate limit (ADR-012, ADR-013, NFR-005)"},
+          "http-platform": {"key": "http-platform", "label": "Backend: NestJS HTTP platform, cookies and security headers (ADR-004, security: transport and CSRF)"},
+          "logging": {"key": "logging", "label": "Backend: structured JSON logging with requestId (cross-cutting: logging)"},
+          "backend-testing": {"key": "backend-testing", "label": "Backend: unit and integration tests on real PostgreSQL (testing strategy)"},
+          "web-routing": {"key": "web-routing", "label": "Web: routing (ADR-005)"},
+          "server-state": {"key": "server-state", "label": "Web and tablet: server state and cache (ADR-019)"},
+          "client-state": {"key": "client-state", "label": "Web and tablet: client state (ADR-005)"},
+          "forms": {"key": "forms", "label": "Web and tablet: forms (REQ-001, REQ-002, REQ-005 to REQ-007)"},
+          "http-client": {"key": "http-client", "label": "Web and tablet: HTTP client in the api-client layers (ADR-012, ADR-019)"},
+          "web-styling": {"key": "web-styling", "label": "Web: styling, touch-friendly (NFR-001)"},
+          "web-testing": {"key": "web-testing", "label": "Web: component and end-to-end tests (testing strategy)"},
+          "tablet-navigation": {"key": "tablet-navigation", "label": "Tablet: navigation (ADR-002)"},
+          "tablet-styling": {"key": "tablet-styling", "label": "Tablet: styling (ADR-002, NFR-001)"},
+          "tablet-secure-storage": {"key": "tablet-secure-storage", "label": "Tablet: secure storage of the session token (ADR-012)"},
+          "tablet-testing": {"key": "tablet-testing", "label": "Tablet: component and end-to-end tests (testing strategy)"}
+        },
+        "allowAdd": true
+      }
+    }
+  },
+  {
+    "key": "QIM-002",
+    "prompt": "`Monorepo-ReactVite-NestJS-CleanArchitecture` matches the React (Vite) web app, the NestJS API in Clean Architecture layers, the shared schema package and the feature folders. It doesn't cover the Expo tablet app, PostgreSQL, the session auth (cookie and bearer), the Catalogue and Sales domain modules or the extension ports, so I'll add those from S205C. I recommend it, because it matches the most layers. The other matches are much weaker. Use it?",
+    "weight": 1,
+    "fields": {
+      "QIM-002.scaffold": {
+        "key": "QIM-002.scaffold",
+        "type": "choice",
+        "label": "Scaffold",
+        "required": true,
+        "options": {
+          "Monorepo-ReactVite-NestJS-CleanArchitecture": {"key": "Monorepo-ReactVite-NestJS-CleanArchitecture", "label": "Monorepo-ReactVite-NestJS-CleanArchitecture (recommended: same apps and backend layers; the tablet app is added next to it)"},
+          "ReactVite-SPA-FeatureFolders": {"key": "ReactVite-SPA-FeatureFolders", "label": "ReactVite-SPA-FeatureFolders for the web app only; the backend, tablet app and monorepo layout come from S205C"},
+          "none": {"key": "none", "label": "None, derive from S205C-architecture-design.json"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-003",
+    "prompt": "Every sale command locks the sale row (SELECT ... FOR UPDATE, ADR-008). Amounts are bigint columns (ADR-007), sale numbers come from a sequence (ADR-020), and the schema has CHECK constraints and partial unique indexes. I recommend Drizzle with drizzle-kit: it has row locks (`.for('update')`) and bigint mode in its typed query builder, and it reads like SQL. Its migrations are plain SQL files you can edit for the checks. Sequelize is also on the list. Which ORM, and which migration tool?",
+    "weight": 0.8,
+    "fields": {
+      "QIM-003.orm": {
+        "key": "QIM-003.orm",
+        "type": "choice",
+        "label": "ORM",
+        "required": true,
+        "options": {
+          "drizzle": {"key": "drizzle", "label": "Drizzle (recommended: row locks, bigint mode and sequences in the typed query builder)"},
+          "typeorm": {"key": "typeorm", "label": "TypeORM (pessimistic_write locks; decorator entities must stay out of the domain)"},
+          "prisma": {"key": "prisma", "label": "Prisma (needs raw SQL for FOR UPDATE)"},
+          "mikro-orm": {"key": "mikro-orm", "label": "MikroORM (unit of work; locks supported)"}
+        },
+        "allowOther": true
+      },
+      "QIM-003.migrations": {
+        "key": "QIM-003.migrations",
+        "type": "choice",
+        "label": "Migration tool",
+        "required": true,
+        "options": {
+          "orm-tool": {"key": "orm-tool", "label": "The chosen ORM's own tool, for example drizzle-kit (recommended: schema and migrations stay in step)"},
+          "node-pg-migrate": {"key": "node-pg-migrate", "label": "node-pg-migrate (PostgreSQL-only, independent of the ORM)"},
+          "dbmate": {"key": "dbmate", "label": "dbmate (plain SQL up and down files, language-independent)"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-004",
+    "prompt": "The api-contract package holds the request and response schemas, which the NestJS API, the React web app and the React Native tablet app all use (ADR-003). Start-up config also has to be validated. I recommend Zod: it runs in Node, the browser and React Native, it gives you the TypeScript types for free, and a small Nest pipe can use it. class-validator depends on decorators and reflect-metadata, which is awkward in React Native. Joi is also on the list. Which validation library?",
+    "weight": 0.8,
+    "fields": {
+      "QIM-004.validation": {
+        "key": "QIM-004.validation",
+        "type": "choice",
+        "label": "Validation library",
+        "required": true,
+        "options": {
+          "zod": {"key": "zod", "label": "Zod (recommended: one schema for all three apps and the env config, types inferred)"},
+          "valibot": {"key": "valibot", "label": "Valibot (smaller bundles, similar API)"},
+          "class-validator": {"key": "class-validator", "label": "class-validator with class-transformer (Nest default, poor fit for React Native)"},
+          "yup": {"key": "yup", "label": "Yup"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-005",
+    "prompt": "Sign-in checks one password against OWNER_PASSWORD_HASH and creates an opaque session in PostgreSQL (ADR-012, ADR-013). Failed sign-ins are limited to 5 per 15 minutes (security: brute force). I recommend argon2id through `@node-rs/argon2`, which ships prebuilt binaries and needs no compiler on the PaaS. I also recommend our own global guard over a SessionStore port, because Passport adds nothing for one password and opaque tokens. Better-auth is left out: it brings its own user tables, which ADR-013 rules out. How should these work?",
+    "weight": 0.8,
+    "fields": {
+      "QIM-005.password-hash": {
+        "key": "QIM-005.password-hash",
+        "type": "choice",
+        "label": "Password hash",
+        "required": true,
+        "options": {
+          "node-rs-argon2": {"key": "node-rs-argon2", "label": "@node-rs/argon2, argon2id (recommended: prebuilt binaries)"},
+          "argon2": {"key": "argon2", "label": "argon2 (node-argon2, argon2id)"},
+          "node-crypto-scrypt": {"key": "node-crypto-scrypt", "label": "Built-in node:crypto scrypt (no dependency)"},
+          "bcrypt": {"key": "bcrypt", "label": "bcrypt"}
+        },
+        "allowOther": true
+      },
+      "QIM-005.guard": {
+        "key": "QIM-005.guard",
+        "type": "choice",
+        "label": "Session guard",
+        "required": true,
+        "options": {
+          "own-guard": {"key": "own-guard", "label": "Own global NestJS guard reading the cookie or the bearer token, backed by the SessionStore port (recommended)"},
+          "nestjs-passport": {"key": "nestjs-passport", "label": "@nestjs/passport with custom strategies"}
+        },
+        "allowOther": true
+      },
+      "QIM-005.rate-limit": {
+        "key": "QIM-005.rate-limit",
+        "type": "choice",
+        "label": "Sign-in rate limit",
+        "required": true,
+        "options": {
+          "nestjs-throttler": {"key": "nestjs-throttler", "label": "@nestjs/throttler on the sign-in routes (recommended: Nest-native, in-memory is enough for one instance)"},
+          "own-counter": {"key": "own-counter", "label": "Own counter of failed attempts in PostgreSQL (survives restarts)"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-006",
+    "prompt": "NestJS runs on Express or Fastify. The web app needs to read and set an HTTP-only cookie, and the API should send HSTS and security headers (security: transport, CSRF). I recommend the default Express platform with `cookie-parser` and `helmet`: they're the most widely used and documented with Nest, and one user doesn't need Fastify's speed. Which platform and middleware?",
+    "weight": 0.6,
+    "fields": {
+      "QIM-006.platform": {
+        "key": "QIM-006.platform",
+        "type": "choice",
+        "label": "NestJS HTTP platform",
+        "required": true,
+        "options": {
+          "express": {"key": "express", "label": "@nestjs/platform-express with cookie-parser (recommended)"},
+          "fastify": {"key": "fastify", "label": "@nestjs/platform-fastify with @fastify/cookie"}
+        },
+        "allowOther": true
+      },
+      "QIM-006.headers": {
+        "key": "QIM-006.headers",
+        "type": "choice",
+        "label": "Security headers",
+        "required": true,
+        "options": {
+          "helmet": {"key": "helmet", "label": "helmet (or @fastify/helmet), including HSTS (recommended)"},
+          "platform": {"key": "platform", "label": "Leave headers to the hosting platform"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-007",
+    "prompt": "Logs must be structured JSON with a requestId, method, path, status and duration, and must never hold passwords, tokens or cookies (cross-cutting: logging). I recommend nestjs-pino: it logs every request with an id and redacts paths such as `req.headers.cookie`. Nest's built-in ConsoleLogger can also write JSON, but it doesn't log requests by itself. Which logger?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-007.logging": {
+        "key": "QIM-007.logging",
+        "type": "choice",
+        "label": "Logging",
+        "required": true,
+        "options": {
+          "nestjs-pino": {"key": "nestjs-pino", "label": "nestjs-pino (recommended: request logging, requestId, redaction)"},
+          "nest-console-json": {"key": "nest-console-json", "label": "Built-in Nest ConsoleLogger in JSON mode plus our own request interceptor"},
+          "pino": {"key": "pino", "label": "pino directly, behind our own Logger port"},
+          "winston": {"key": "winston", "label": "winston (nest-winston)"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-008",
+    "prompt": "Unit tests cover the Sale aggregate and use cases against fakes. Integration tests need a real PostgreSQL, for the row locks, the constraints and the WIB day boundaries (testing strategy). I recommend Vitest, which is also the web app's runner, with unplugin-swc for Nest decorators. For the database, I recommend Testcontainers, which starts a fresh PostgreSQL per test run. HTTP tests use supertest either way. Which runner and test database?",
+    "weight": 0.6,
+    "fields": {
+      "QIM-008.runner": {
+        "key": "QIM-008.runner",
+        "type": "choice",
+        "label": "Backend test runner",
+        "required": true,
+        "options": {
+          "vitest": {"key": "vitest", "label": "Vitest (recommended: fast, same runner as the web app)"},
+          "jest": {"key": "jest", "label": "Jest (Nest CLI default)"}
+        },
+        "allowOther": true
+      },
+      "QIM-008.database": {
+        "key": "QIM-008.database",
+        "type": "choice",
+        "label": "Integration test database",
+        "required": true,
+        "options": {
+          "testcontainers": {"key": "testcontainers", "label": "@testcontainers/postgresql (recommended: a clean PostgreSQL per run, same in CI)"},
+          "docker-compose": {"key": "docker-compose", "label": "A PostgreSQL started by docker compose, reset between tests"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-009",
+    "prompt": "The report day is always WIB (Asia/Jakarta, ADR-016). WIB is a fixed UTC+7 with no daylight saving, so a day runs from `<date>T00:00:00+07:00` to the next midnight. The clients show times with `Intl.DateTimeFormat` and `timeZone: 'Asia/Jakarta'`. I recommend the built-in Date and Intl APIs with no library, because there's no DST to handle. Pick a library if you'd rather have helpers. Which approach?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-009.date": {
+        "key": "QIM-009.date",
+        "type": "choice",
+        "label": "Date and time zone handling",
+        "required": true,
+        "options": {
+          "builtin": {"key": "builtin", "label": "Built-in Date and Intl, with a fixed +07:00 offset in one domain constant (recommended: no dependency)"},
+          "date-fns": {"key": "date-fns", "label": "date-fns with @date-fns/tz"},
+          "luxon": {"key": "luxon", "label": "Luxon"},
+          "dayjs": {"key": "dayjs", "label": "Day.js with the utc and timezone plugins"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-010",
+    "prompt": "The monorepo holds the API, the web app, the Expo tablet app and the api-contract package (ADR-001). I recommend npm workspaces: they're what the recommended scaffold uses, they need no extra tool, and current Expo SDKs detect a workspace setup on their own. Turborepo can be added later to cache builds. Which workspace tooling?",
+    "weight": 0.6,
+    "fields": {
+      "QIM-010.monorepo": {
+        "key": "QIM-010.monorepo",
+        "type": "choice",
+        "label": "Monorepo tooling",
+        "required": true,
+        "options": {
+          "npm-workspaces": {"key": "npm-workspaces", "label": "npm workspaces (recommended: matches the scaffold, nothing extra)"},
+          "pnpm-workspaces": {"key": "pnpm-workspaces", "label": "pnpm workspaces (strict dependencies, faster installs)"},
+          "turborepo": {"key": "turborepo", "label": "npm or pnpm workspaces plus Turborepo (cached tasks)"},
+          "nx": {"key": "nx", "label": "Nx"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-011",
+    "prompt": "The layer rules in S205C must be checked by a tool. For example, domain imports nothing, application imports only domain, and the clients import only api-contract from the backend side. I recommend ESLint with typescript-eslint and Prettier, because Nest, Vite and Expo all ship ESLint presets. For the layer rules I recommend dependency-cruiser, which checks the whole import graph and catches cycles. Which tools?",
+    "weight": 0.6,
+    "fields": {
+      "QIM-011.lint-format": {
+        "key": "QIM-011.lint-format",
+        "type": "choice",
+        "label": "Lint and format",
+        "required": true,
+        "options": {
+          "eslint-prettier": {"key": "eslint-prettier", "label": "ESLint (flat config) with typescript-eslint, plus Prettier (recommended)"},
+          "biome": {"key": "biome", "label": "Biome (lint and format in one fast tool, fewer plugins)"}
+        },
+        "allowOther": true
+      },
+      "QIM-011.boundaries": {
+        "key": "QIM-011.boundaries",
+        "type": "choice",
+        "label": "Layer-boundary check",
+        "required": true,
+        "options": {
+          "dependency-cruiser": {"key": "dependency-cruiser", "label": "dependency-cruiser (recommended: whole-graph rules and cycle detection, runs in CI)"},
+          "eslint-plugin-boundaries": {"key": "eslint-plugin-boundaries", "label": "eslint-plugin-boundaries (shows errors in the editor; ESLint only)"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-012",
+    "prompt": "The web app has five areas: sign-in, till, catalogue, report and receipt, all behind one sign-in check (ADR-005). I recommend React Router: it's simple, widely known, and protects routes with a single layout route. TanStack Router adds type-safe search params, which only the SKU list filters would use. Which router?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-012.routing": {
+        "key": "QIM-012.routing",
+        "type": "choice",
+        "label": "Web routing",
+        "required": true,
+        "options": {
+          "react-router": {"key": "react-router", "label": "React Router (recommended: few screens, one protected layout)"},
+          "tanstack-router": {"key": "tanstack-router", "label": "TanStack Router (type-safe routes and search params)"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-013",
+    "prompt": "Every sale command returns the whole sale, and after a failed payment the client has to reload the sale before it offers a retry (ADR-019). I recommend TanStack Query in both the web and tablet apps: you set the cache from each response, and switching off automatic retries for writes is one setting. Both apps then use the same hook patterns. Which server-state library?",
+    "weight": 0.6,
+    "fields": {
+      "QIM-013.server-state": {
+        "key": "QIM-013.server-state",
+        "type": "choice",
+        "label": "Server state (web and tablet)",
+        "required": true,
+        "options": {
+          "tanstack-query": {"key": "tanstack-query", "label": "@tanstack/react-query (recommended: mutations, cache updates, works in React Native)"},
+          "swr": {"key": "swr", "label": "SWR (lighter, fewer mutation helpers)"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-014",
+    "prompt": "The open sale, the catalogue and the report all live on the server, so the clients hold almost no state of their own: the sign-in status and some UI choices. I recommend no client-state library, just React state and context next to the query cache, and adding Zustand only if a real need shows up. Which approach?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-014.client-state": {
+        "key": "QIM-014.client-state",
+        "type": "choice",
+        "label": "Client state (web and tablet)",
+        "required": true,
+        "options": {
+          "none": {"key": "none", "label": "None: React state and context (recommended: server state covers the rest)"},
+          "zustand": {"key": "zustand", "label": "Zustand"},
+          "jotai": {"key": "jotai", "label": "Jotai"},
+          "redux-toolkit": {"key": "redux-toolkit", "label": "Redux Toolkit"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-015",
+    "prompt": "The forms are the SKU and category forms, plus the discount and payment entries at the till (REQ-001, REQ-002, REQ-005 to REQ-007). They should check input against the shared api-contract schemas before sending. I recommend React Hook Form with its schema resolver, because it works in both React and React Native and gets the same schema on both. Which forms library?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-015.forms": {
+        "key": "QIM-015.forms",
+        "type": "choice",
+        "label": "Forms (web and tablet)",
+        "required": true,
+        "options": {
+          "react-hook-form": {"key": "react-hook-form", "label": "react-hook-form with @hookform/resolvers (recommended: same schemas, web and native)"},
+          "tanstack-form": {"key": "tanstack-form", "label": "@tanstack/react-form"},
+          "plain": {"key": "plain", "label": "Plain controlled inputs with a schema check on submit"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-016",
+    "prompt": "The api-client layers make typed JSON calls. The web app sends the cookie and the tablet app sends a bearer token, and both turn a network failure into 'not recorded' (ADR-012, ADR-019). I recommend the built-in `fetch` with a small typed wrapper in each api-client: it runs in the browser and in React Native with no dependency. Which HTTP client?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-016.http-client": {
+        "key": "QIM-016.http-client",
+        "type": "choice",
+        "label": "HTTP client (web and tablet)",
+        "required": true,
+        "options": {
+          "fetch": {"key": "fetch", "label": "Built-in fetch with a typed wrapper (recommended: no dependency, works on both)"},
+          "ky": {"key": "ky", "label": "ky (small fetch wrapper with hooks)"},
+          "axios": {"key": "axios", "label": "axios"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-017",
+    "prompt": "The web app has to be responsive and touch-friendly on desktop and in a tablet browser (NFR-001). I recommend Tailwind CSS, because responsive and touch sizes are quick to write with its utility classes. CSS Modules come with Vite and need no dependency. styled-components is in maintenance mode, so it's left out. Which styling?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-017.web-styling": {
+        "key": "QIM-017.web-styling",
+        "type": "choice",
+        "label": "Web styling",
+        "required": true,
+        "options": {
+          "tailwindcss": {"key": "tailwindcss", "label": "Tailwind CSS (recommended: fast responsive, touch-sized layouts)"},
+          "css-modules": {"key": "css-modules", "label": "CSS Modules (built into Vite, no dependency)"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-018",
+    "prompt": "Web tests cover components and the browser flow end to end (sign in, ring up, discount, pay in cash, receipt, report). I recommend Vitest with Testing Library for components, because it shares Vite's config. For end-to-end I recommend Playwright. Which tools?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-018.unit": {
+        "key": "QIM-018.unit",
+        "type": "choice",
+        "label": "Web component tests",
+        "required": true,
+        "options": {
+          "vitest-rtl": {"key": "vitest-rtl", "label": "Vitest with @testing-library/react (recommended)"},
+          "jest-rtl": {"key": "jest-rtl", "label": "Jest with @testing-library/react"}
+        },
+        "allowOther": true
+      },
+      "QIM-018.e2e": {
+        "key": "QIM-018.e2e",
+        "type": "choice",
+        "label": "Web end-to-end tests",
+        "required": true,
+        "options": {
+          "playwright": {"key": "playwright", "label": "Playwright (recommended: can also emulate a tablet viewport)"},
+          "cypress": {"key": "cypress", "label": "Cypress"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-019",
+    "prompt": "The tablet app has the same areas as the web app, behind a sign-in (ADR-002, QAR-015). I recommend Expo Router: it's the default in new Expo projects, routes are files, and it can protect screens until the user signs in. React Navigation, which Expo Router is built on, is the code-configured alternative. Which navigation?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-019.navigation": {
+        "key": "QIM-019.navigation",
+        "type": "choice",
+        "label": "Tablet navigation",
+        "required": true,
+        "options": {
+          "expo-router": {"key": "expo-router", "label": "Expo Router (recommended: Expo default, file-based, protected routes)"},
+          "react-navigation": {"key": "react-navigation", "label": "React Navigation, configured in code"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-020",
+    "prompt": "The tablet-ui components are separate from the web components, and they need large touch targets on Android tablets and iPad (NFR-001). I recommend React Native's built-in StyleSheet: there's no dependency and no build setup. NativeWind lets you reuse Tailwind classes if you choose Tailwind for the web. Which styling?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-020.tablet-styling": {
+        "key": "QIM-020.tablet-styling",
+        "type": "choice",
+        "label": "Tablet styling",
+        "required": true,
+        "options": {
+          "stylesheet": {"key": "stylesheet", "label": "Built-in StyleSheet (recommended: no dependency)"},
+          "nativewind": {"key": "nativewind", "label": "NativeWind (Tailwind classes in React Native)"},
+          "unistyles": {"key": "unistyles", "label": "react-native-unistyles (themes and breakpoints)"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-021",
+    "prompt": "The tablet app keeps the session token only in the operating system's secure storage, Keychain on iPad and Keystore on Android (ADR-012, security: token storage). AsyncStorage isn't secure, so it's left out. I recommend expo-secure-store: it's part of the Expo SDK and works in managed builds. Which library?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-021.secure-storage": {
+        "key": "QIM-021.secure-storage",
+        "type": "choice",
+        "label": "Tablet secure storage",
+        "required": true,
+        "options": {
+          "expo-secure-store": {"key": "expo-secure-store", "label": "expo-secure-store (recommended: Expo SDK, Keychain and Keystore)"},
+          "react-native-keychain": {"key": "react-native-keychain", "label": "react-native-keychain (needs a development build)"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QIM-022",
+    "prompt": "Tablet tests cover components and the till flow on an Android tablet and an iPad simulator (testing strategy). I recommend jest-expo with React Native Testing Library for components, since it's Expo's supported preset. For end-to-end I recommend Maestro: its flows are simple YAML files and it runs against Expo builds on both platforms. Which tools?",
+    "weight": 0.4,
+    "fields": {
+      "QIM-022.unit": {
+        "key": "QIM-022.unit",
+        "type": "choice",
+        "label": "Tablet component tests",
+        "required": true,
+        "options": {
+          "jest-expo-rntl": {"key": "jest-expo-rntl", "label": "jest-expo with @testing-library/react-native (recommended)"}
+        },
+        "allowOther": true
+      },
+      "QIM-022.e2e": {
+        "key": "QIM-022.e2e",
+        "type": "choice",
+        "label": "Tablet end-to-end tests",
+        "required": true,
+        "options": {
+          "maestro": {"key": "maestro", "label": "Maestro (recommended: YAML flows, Android and iOS)"},
+          "detox": {"key": "detox", "label": "Detox (grey-box, more setup)"}
+        },
+        "allowOther": true
+      }
+    }
+  }
+]

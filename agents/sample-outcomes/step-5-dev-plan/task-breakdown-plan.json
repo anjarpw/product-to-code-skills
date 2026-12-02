@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "inputs": {
+    "prd": {"path": ".aicontext/step-1-req-refinement/S105C-req-refinement-prd.json", "sha256": "173f77118acd864248a111684309d349c4885306d1247b12662b6fba5c575a40"},
+    "design": {"path": ".aicontext/step-2-architecture/S205C-architecture-design.json", "sha256": "f0bc4fc2568273f7e0e19e233c62aee7c8c48eafe8408e7406c087529a0e316f"}
+  },
+  "scope": "all",
+  "epic": {
+    "id": "EPIC-1",
+    "name": "Point of sale (MVP)",
+    "summary": "An MVP point of sale for one café or food counter with one till, operated by the owner: it maintains SKUs and categories, rings up sales with line and sale discounts, records one payment per sale (cash, card or QR / e-wallet), shows the receipt on screen and reports daily sales. Interfaces for receipt printing, ingredients, payment terminal, accounting export and a public API are prepared as contracts only."
+  },
+  "stories": [
+    {
+      "id": "STORY-1",
+      "name": "Setup",
+      "kind": "setup",
+      "story": "As the development team, I want that the project skeleton to be scaffolded with its layers, contracts, sign-in and quality gates in place before any feature so that every feature can be built inside out on a green build.",
+      "requirements": [],
+      "priority": null,
+      "use_cases": ["USC-021", "USC-022", "USC-023"],
+      "also_covered_by": []
+    },
+    {
+      "id": "STORY-2",
+      "name": "Maintain SKUs",
+      "kind": "feature",
+      "story": "As an owner, I want that a SKU to be maintained with a unique code, a name, a selling price in IDR, an optional barcode and a category so that each menu item is rung up under the right name at the right price.",
+      "requirements": ["REQ-001"],
+      "priority": "must",
+      "use_cases": ["USC-001", "USC-002", "USC-004"],
+      "also_covered_by": []
+    },
+    {
+      "id": "STORY-3",
+      "name": "Maintain categories",
+      "kind": "feature",
+      "story": "As an owner, I want that categories to be maintained with unique names so that SKUs are easy to find at the till and sales can be totalled per category.",
+      "requirements": ["REQ-002"],
+      "priority": "must",
+      "use_cases": ["USC-006", "USC-007", "USC-008", "USC-009"],
+      "also_covered_by": []
+    },
+    {
+      "id": "STORY-4",
+      "name": "Hide a SKU from sale",
+      "kind": "feature",
+      "story": "As an owner, I want that a SKU to be marked inactive when it is no longer offered so that it cannot be sold by mistake while its sales history is kept.",
+      "requirements": ["REQ-003"],
+      "priority": "must",
+      "use_cases": ["USC-003", "USC-005", "USC-011"],
+      "also_covered_by": ["USC-004"]
+    },
+    {
+      "id": "STORY-5",
+      "name": "Ring up a sale",
+      "kind": "feature",
+      "story": "As an owner, I want that a sale to be built from active SKUs, found by name, code or barcode, with a whole quantity per line, and to be changeable until payment, so that every item the customer orders is charged correctly.",
+      "requirements": ["REQ-004"],
+      "priority": "must",
+      "use_cases": ["USC-010", "USC-012", "USC-013", "USC-019"],
+      "also_covered_by": ["USC-005", "USC-011"]
+    },
+    {
+      "id": "STORY-6",
+      "name": "Discount an item line",
+      "kind": "feature",
+      "story": "As an owner, I want that a sale line to be discounted by a percentage or a fixed amount I type in at checkout so that I can give a price reduction on a single item.",
+      "requirements": ["REQ-005"],
+      "priority": "must",
+      "use_cases": ["USC-014"],
+      "also_covered_by": []
+    },
+    {
+      "id": "STORY-7",
+      "name": "Discount the whole sale",
+      "kind": "feature",
+      "story": "As an owner, I want that a sale to be discounted as a whole by a percentage or a fixed amount I type in at checkout, after any line discounts, so that I can give a reduction on the whole order.",
+      "requirements": ["REQ-006"],
+      "priority": "must",
+      "use_cases": ["USC-015"],
+      "also_covered_by": []
+    },
+    {
+      "id": "STORY-8",
+      "name": "Record payment",
+      "kind": "feature",
+      "story": "As an owner, I expect that a sale to be paid in full by exactly one method, cash, card or QR / e-wallet, before it counts as paid so that the money taken is accounted for per method.",
+      "requirements": ["REQ-007"],
+      "priority": "must",
+      "use_cases": ["USC-016"],
+      "also_covered_by": []
+    },
+    {
+      "id": "STORY-9",
+      "name": "Cancel before payment, final after payment",
+      "kind": "feature",
+      "story": "As an owner, I avoid that a paid sale to be changed or cancelled after payment so that the sales report always matches the money taken.",
+      "requirements": ["REQ-008"],
+      "priority": "must",
+      "use_cases": ["USC-017"],
+      "also_covered_by": ["USC-011", "USC-012", "USC-013", "USC-014", "USC-015", "USC-016"]
+    },
+    {
+      "id": "STORY-10",
+      "name": "Show the receipt on screen",
+      "kind": "feature",
+      "story": "As an owner, I want that the receipt of a paid sale to be shown on screen right after payment so that the customer can see proof of the sale without a printer.",
+      "requirements": ["REQ-009"],
+      "priority": "must",
+      "use_cases": ["USC-018"],
+      "also_covered_by": ["USC-016", "USC-019"]
+    },
+    {
+      "id": "STORY-11",
+      "name": "Daily sales report",
+      "kind": "feature",
+      "story": "As an owner, I want that the paid sales of a chosen day to be totalled overall, per payment method, per SKU, per category and by discount given so that I know what the shop sold and took that day.",
+      "requirements": ["REQ-010"],
+      "priority": "must",
+      "use_cases": ["USC-020"],
+      "also_covered_by": []
+    },
+    {
+      "id": "STORY-12",
+      "name": "Release readiness",
+      "kind": "release",
+      "story": "As the development team, I want that the application to be verified against its non-functional requirements and definition of done, with every quality gate passing in CI, so that the owner can use the till in production.",
+      "requirements": [],
+      "priority": null,
+      "use_cases": [],
+      "also_covered_by": []
+    }
+  ],
+  "open_issues": [
+    {
+      "id": "OI-1",
+      "issue": "The design has no screen-level specification for the web app or the tablet app (step 2 lists only the feature folders and the API). The frontend tasks of the feature stories, and the tablet app (ADR-002) in particular, cannot name their screens, fields or layouts until a screen design exists.",
+      "blocks": ["STORY-2", "STORY-3", "STORY-4", "STORY-5", "STORY-6", "STORY-7", "STORY-8", "STORY-9", "STORY-10", "STORY-11"]
+    }
+  ],
+  "not_planned": []
+}

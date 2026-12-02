@@ -1,0 +1,652 @@
+{
+  "schema_version": "1.0",
+  "input": {"path": ".aicontext/S205C-architecture-design.json", "sha256": "f0bc4fc2568273f7e0e19e233c62aee7c8c48eafe8408e7406c087529a0e316f"},
+  "assessmentResults": [
+    {
+      "round": 1, "key": "QIM-001",
+      "prompt": "These are the library aspects the design needs, per app, with what drives each one. S205C has no external managed services, so there are no service aspects. Untick an aspect you don't want decided now, or add one you're missing. A question follows for each aspect below. The `cleancode` server has presets for the NestJS and React aspects. It has none for React Native, migrations, monorepo tooling or lint, so those options come from my own knowledge.",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-001.aspects": {
+          "key": "QIM-001.aspects", "type": "checklist", "label": "Aspects to decide", "required": true,
+          "options": {
+            "monorepo-tooling": {"key": "monorepo-tooling", "label": "All: monorepo workspaces and task running (ADR-001)"},
+            "lint-format-boundaries": {"key": "lint-format-boundaries", "label": "All: lint, format and layer-boundary checks (ADR-010, baseline)"},
+            "validation": {"key": "validation", "label": "All: shared validation schemas in api-contract, plus env config validation (ADR-003, security: input validation)"},
+            "date": {"key": "date", "label": "All: dates and the WIB report day (ADR-016, REQ-010)"},
+            "orm-migrations": {"key": "orm-migrations", "label": "Backend: ORM and migrations on PostgreSQL (ADR-006, ADR-008, ADR-020)"},
+            "auth-security": {"key": "auth-security", "label": "Backend: password hash, session guard, sign-in rate limit (ADR-012, ADR-013, NFR-005)"},
+            "http-platform": {"key": "http-platform", "label": "Backend: NestJS HTTP platform, cookies and security headers (ADR-004, security: transport and CSRF)"},
+            "logging": {"key": "logging", "label": "Backend: structured JSON logging with requestId (cross-cutting: logging)"},
+            "backend-testing": {"key": "backend-testing", "label": "Backend: unit and integration tests on real PostgreSQL (testing strategy)"},
+            "web-routing": {"key": "web-routing", "label": "Web: routing (ADR-005)"},
+            "server-state": {"key": "server-state", "label": "Web and tablet: server state and cache (ADR-019)"},
+            "client-state": {"key": "client-state", "label": "Web and tablet: client state (ADR-005)"},
+            "forms": {"key": "forms", "label": "Web and tablet: forms (REQ-001, REQ-002, REQ-005 to REQ-007)"},
+            "http-client": {"key": "http-client", "label": "Web and tablet: HTTP client in the api-client layers (ADR-012, ADR-019)"},
+            "web-styling": {"key": "web-styling", "label": "Web: styling, touch-friendly (NFR-001)"},
+            "web-testing": {"key": "web-testing", "label": "Web: component and end-to-end tests (testing strategy)"},
+            "tablet-navigation": {"key": "tablet-navigation", "label": "Tablet: navigation (ADR-002)"},
+            "tablet-styling": {"key": "tablet-styling", "label": "Tablet: styling (ADR-002, NFR-001)"},
+            "tablet-secure-storage": {"key": "tablet-secure-storage", "label": "Tablet: secure storage of the session token (ADR-012)"},
+            "tablet-testing": {"key": "tablet-testing", "label": "Tablet: component and end-to-end tests (testing strategy)"}
+          },
+          "allowAdd": true,
+          "values": ["monorepo-tooling", "lint-format-boundaries", "validation", "date", "auth-security", "orm-migrations", "http-platform", "logging", "backend-testing", "web-routing", "server-state", "client-state", "forms", "http-client", "web-styling", "web-testing", "tablet-navigation", "tablet-styling", "tablet-secure-storage", "tablet-testing"],
+          "added": []
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-002",
+      "prompt": "`Monorepo-ReactVite-NestJS-CleanArchitecture` matches the React (Vite) web app, the NestJS API in Clean Architecture layers, the shared schema package and the feature folders. It doesn't cover the Expo tablet app, PostgreSQL, the session auth (cookie and bearer), the Catalogue and Sales domain modules or the extension ports, so I'll add those from S205C. I recommend it, because it matches the most layers. The other matches are much weaker. Use it?",
+      "weight": 1, "status": "CONCLUDED",
+      "answers": {
+        "QIM-002.scaffold": {
+          "key": "QIM-002.scaffold", "type": "choice", "label": "Scaffold", "required": true,
+          "options": {
+            "Monorepo-ReactVite-NestJS-CleanArchitecture": {"key": "Monorepo-ReactVite-NestJS-CleanArchitecture", "label": "Monorepo-ReactVite-NestJS-CleanArchitecture (recommended: same apps and backend layers; the tablet app is added next to it)"},
+            "ReactVite-SPA-FeatureFolders": {"key": "ReactVite-SPA-FeatureFolders", "label": "ReactVite-SPA-FeatureFolders for the web app only; the backend, tablet app and monorepo layout come from S205C"},
+            "none": {"key": "none", "label": "None, derive from S205C-architecture-design.json"}
+          },
+          "allowOther": true,
+          "value": "Monorepo-ReactVite-NestJS-CleanArchitecture"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-003",
+      "prompt": "Every sale command locks the sale row (SELECT ... FOR UPDATE, ADR-008). Amounts are bigint columns (ADR-007), sale numbers come from a sequence (ADR-020), and the schema has CHECK constraints and partial unique indexes. I recommend Drizzle with drizzle-kit: it has row locks (`.for('update')`) and bigint mode in its typed query builder, and it reads like SQL. Its migrations are plain SQL files you can edit for the checks. Sequelize is also on the list. Which ORM, and which migration tool?",
+      "weight": 0.8, "status": "CONCLUDED",
+      "answers": {
+        "QIM-003.orm": {
+          "key": "QIM-003.orm", "type": "choice", "label": "ORM", "required": true,
+          "options": {
+            "drizzle": {"key": "drizzle", "label": "Drizzle (recommended: row locks, bigint mode and sequences in the typed query builder)"},
+            "typeorm": {"key": "typeorm", "label": "TypeORM (pessimistic_write locks; decorator entities must stay out of the domain)"},
+            "prisma": {"key": "prisma", "label": "Prisma (needs raw SQL for FOR UPDATE)"},
+            "mikro-orm": {"key": "mikro-orm", "label": "MikroORM (unit of work; locks supported)"}
+          },
+          "allowOther": true,
+          "value": "drizzle"
+        },
+        "QIM-003.migrations": {
+          "key": "QIM-003.migrations", "type": "choice", "label": "Migration tool", "required": true,
+          "options": {
+            "orm-tool": {"key": "orm-tool", "label": "The chosen ORM's own tool, for example drizzle-kit (recommended: schema and migrations stay in step)"},
+            "node-pg-migrate": {"key": "node-pg-migrate", "label": "node-pg-migrate (PostgreSQL-only, independent of the ORM)"},
+            "dbmate": {"key": "dbmate", "label": "dbmate (plain SQL up and down files, language-independent)"}
+          },
+          "allowOther": true,
+          "value": "orm-tool"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-004",
+      "prompt": "The api-contract package holds the request and response schemas, which the NestJS API, the React web app and the React Native tablet app all use (ADR-003). Start-up config also has to be validated. I recommend Zod: it runs in Node, the browser and React Native, it gives you the TypeScript types for free, and a small Nest pipe can use it. class-validator depends on decorators and reflect-metadata, which is awkward in React Native. Joi is also on the list. Which validation library?",
+      "weight": 0.8, "status": "CONCLUDED",
+      "answers": {
+        "QIM-004.validation": {
+          "key": "QIM-004.validation", "type": "choice", "label": "Validation library", "required": true,
+          "options": {
+            "zod": {"key": "zod", "label": "Zod (recommended: one schema for all three apps and the env config, types inferred)"},
+            "valibot": {"key": "valibot", "label": "Valibot (smaller bundles, similar API)"},
+            "class-validator": {"key": "class-validator", "label": "class-validator with class-transformer (Nest default, poor fit for React Native)"},
+            "yup": {"key": "yup", "label": "Yup"}
+          },
+          "allowOther": true,
+          "value": "zod"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-005",
+      "prompt": "Sign-in checks one password against OWNER_PASSWORD_HASH and creates an opaque session in PostgreSQL (ADR-012, ADR-013). Failed sign-ins are limited to 5 per 15 minutes (security: brute force). I recommend argon2id through `@node-rs/argon2`, which ships prebuilt binaries and needs no compiler on the PaaS. I also recommend our own global guard over a SessionStore port, because Passport adds nothing for one password and opaque tokens. Better-auth is left out: it brings its own user tables, which ADR-013 rules out. How should these work?",
+      "weight": 0.8, "status": "CONCLUDED",
+      "answers": {
+        "QIM-005.password-hash": {
+          "key": "QIM-005.password-hash", "type": "choice", "label": "Password hash", "required": true,
+          "options": {
+            "node-rs-argon2": {"key": "node-rs-argon2", "label": "@node-rs/argon2, argon2id (recommended: prebuilt binaries)"},
+            "argon2": {"key": "argon2", "label": "argon2 (node-argon2, argon2id)"},
+            "node-crypto-scrypt": {"key": "node-crypto-scrypt", "label": "Built-in node:crypto scrypt (no dependency)"},
+            "bcrypt": {"key": "bcrypt", "label": "bcrypt"}
+          },
+          "allowOther": true,
+          "value": "node-rs-argon2"
+        },
+        "QIM-005.guard": {
+          "key": "QIM-005.guard", "type": "choice", "label": "Session guard", "required": true,
+          "options": {
+            "own-guard": {"key": "own-guard", "label": "Own global NestJS guard reading the cookie or the bearer token, backed by the SessionStore port (recommended)"},
+            "nestjs-passport": {"key": "nestjs-passport", "label": "@nestjs/passport with custom strategies"}
+          },
+          "allowOther": true,
+          "value": "own-guard"
+        },
+        "QIM-005.rate-limit": {
+          "key": "QIM-005.rate-limit", "type": "choice", "label": "Sign-in rate limit", "required": true,
+          "options": {
+            "nestjs-throttler": {"key": "nestjs-throttler", "label": "@nestjs/throttler on the sign-in routes (recommended: Nest-native, in-memory is enough for one instance)"},
+            "own-counter": {"key": "own-counter", "label": "Own counter of failed attempts in PostgreSQL (survives restarts)"}
+          },
+          "allowOther": true,
+          "value": "nestjs-throttler"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-006",
+      "prompt": "NestJS runs on Express or Fastify. The web app needs to read and set an HTTP-only cookie, and the API should send HSTS and security headers (security: transport, CSRF). I recommend the default Express platform with `cookie-parser` and `helmet`: they're the most widely used and documented with Nest, and one user doesn't need Fastify's speed. Which platform and middleware?",
+      "weight": 0.6, "status": "CONCLUDED",
+      "answers": {
+        "QIM-006.platform": {
+          "key": "QIM-006.platform", "type": "choice", "label": "NestJS HTTP platform", "required": true,
+          "options": {
+            "express": {"key": "express", "label": "@nestjs/platform-express with cookie-parser (recommended)"},
+            "fastify": {"key": "fastify", "label": "@nestjs/platform-fastify with @fastify/cookie"}
+          },
+          "allowOther": true,
+          "value": "express"
+        },
+        "QIM-006.headers": {
+          "key": "QIM-006.headers", "type": "choice", "label": "Security headers", "required": true,
+          "options": {
+            "helmet": {"key": "helmet", "label": "helmet (or @fastify/helmet), including HSTS (recommended)"},
+            "platform": {"key": "platform", "label": "Leave headers to the hosting platform"}
+          },
+          "allowOther": true,
+          "value": "helmet"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-007",
+      "prompt": "Logs must be structured JSON with a requestId, method, path, status and duration, and must never hold passwords, tokens or cookies (cross-cutting: logging). I recommend nestjs-pino: it logs every request with an id and redacts paths such as `req.headers.cookie`. Nest's built-in ConsoleLogger can also write JSON, but it doesn't log requests by itself. Which logger?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-007.logging": {
+          "key": "QIM-007.logging", "type": "choice", "label": "Logging", "required": true,
+          "options": {
+            "nestjs-pino": {"key": "nestjs-pino", "label": "nestjs-pino (recommended: request logging, requestId, redaction)"},
+            "nest-console-json": {"key": "nest-console-json", "label": "Built-in Nest ConsoleLogger in JSON mode plus our own request interceptor"},
+            "pino": {"key": "pino", "label": "pino directly, behind our own Logger port"},
+            "winston": {"key": "winston", "label": "winston (nest-winston)"}
+          },
+          "allowOther": true,
+          "value": "nestjs-pino"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-008",
+      "prompt": "Unit tests cover the Sale aggregate and use cases against fakes. Integration tests need a real PostgreSQL, for the row locks, the constraints and the WIB day boundaries (testing strategy). I recommend Vitest, which is also the web app's runner, with unplugin-swc for Nest decorators. For the database, I recommend Testcontainers, which starts a fresh PostgreSQL per test run. HTTP tests use supertest either way. Which runner and test database?",
+      "weight": 0.6, "status": "CONCLUDED",
+      "answers": {
+        "QIM-008.runner": {
+          "key": "QIM-008.runner", "type": "choice", "label": "Backend test runner", "required": true,
+          "options": {
+            "vitest": {"key": "vitest", "label": "Vitest (recommended: fast, same runner as the web app)"},
+            "jest": {"key": "jest", "label": "Jest (Nest CLI default)"}
+          },
+          "allowOther": true,
+          "value": "vitest"
+        },
+        "QIM-008.database": {
+          "key": "QIM-008.database", "type": "choice", "label": "Integration test database", "required": true,
+          "options": {
+            "testcontainers": {"key": "testcontainers", "label": "@testcontainers/postgresql (recommended: a clean PostgreSQL per run, same in CI)"},
+            "docker-compose": {"key": "docker-compose", "label": "A PostgreSQL started by docker compose, reset between tests"}
+          },
+          "allowOther": true,
+          "value": "testcontainers"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-009",
+      "prompt": "The report day is always WIB (Asia/Jakarta, ADR-016). WIB is a fixed UTC+7 with no daylight saving, so a day runs from `<date>T00:00:00+07:00` to the next midnight. The clients show times with `Intl.DateTimeFormat` and `timeZone: 'Asia/Jakarta'`. I recommend the built-in Date and Intl APIs with no library, because there's no DST to handle. Pick a library if you'd rather have helpers. Which approach?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-009.date": {
+          "key": "QIM-009.date", "type": "choice", "label": "Date and time zone handling", "required": true,
+          "options": {
+            "builtin": {"key": "builtin", "label": "Built-in Date and Intl, with a fixed +07:00 offset in one domain constant (recommended: no dependency)"},
+            "date-fns": {"key": "date-fns", "label": "date-fns with @date-fns/tz"},
+            "luxon": {"key": "luxon", "label": "Luxon"},
+            "dayjs": {"key": "dayjs", "label": "Day.js with the utc and timezone plugins"}
+          },
+          "allowOther": true,
+          "value": "builtin"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-010",
+      "prompt": "The monorepo holds the API, the web app, the Expo tablet app and the api-contract package (ADR-001). I recommend npm workspaces: they're what the recommended scaffold uses, they need no extra tool, and current Expo SDKs detect a workspace setup on their own. Turborepo can be added later to cache builds. Which workspace tooling?",
+      "weight": 0.6, "status": "CONCLUDED",
+      "answers": {
+        "QIM-010.monorepo": {
+          "key": "QIM-010.monorepo", "type": "choice", "label": "Monorepo tooling", "required": true,
+          "options": {
+            "npm-workspaces": {"key": "npm-workspaces", "label": "npm workspaces (recommended: matches the scaffold, nothing extra)"},
+            "pnpm-workspaces": {"key": "pnpm-workspaces", "label": "pnpm workspaces (strict dependencies, faster installs)"},
+            "turborepo": {"key": "turborepo", "label": "npm or pnpm workspaces plus Turborepo (cached tasks)"},
+            "nx": {"key": "nx", "label": "Nx"}
+          },
+          "allowOther": true,
+          "value": "npm-workspaces"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-011",
+      "prompt": "The layer rules in S205C must be checked by a tool. For example, domain imports nothing, application imports only domain, and the clients import only api-contract from the backend side. I recommend ESLint with typescript-eslint and Prettier, because Nest, Vite and Expo all ship ESLint presets. For the layer rules I recommend dependency-cruiser, which checks the whole import graph and catches cycles. Which tools?",
+      "weight": 0.6, "status": "CONCLUDED",
+      "answers": {
+        "QIM-011.lint-format": {
+          "key": "QIM-011.lint-format", "type": "choice", "label": "Lint and format", "required": true,
+          "options": {
+            "eslint-prettier": {"key": "eslint-prettier", "label": "ESLint (flat config) with typescript-eslint, plus Prettier (recommended)"},
+            "biome": {"key": "biome", "label": "Biome (lint and format in one fast tool, fewer plugins)"}
+          },
+          "allowOther": true,
+          "value": "eslint-prettier"
+        },
+        "QIM-011.boundaries": {
+          "key": "QIM-011.boundaries", "type": "choice", "label": "Layer-boundary check", "required": true,
+          "options": {
+            "dependency-cruiser": {"key": "dependency-cruiser", "label": "dependency-cruiser (recommended: whole-graph rules and cycle detection, runs in CI)"},
+            "eslint-plugin-boundaries": {"key": "eslint-plugin-boundaries", "label": "eslint-plugin-boundaries (shows errors in the editor; ESLint only)"}
+          },
+          "allowOther": true,
+          "value": "dependency-cruiser"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-012",
+      "prompt": "The web app has five areas: sign-in, till, catalogue, report and receipt, all behind one sign-in check (ADR-005). I recommend React Router: it's simple, widely known, and protects routes with a single layout route. TanStack Router adds type-safe search params, which only the SKU list filters would use. Which router?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-012.routing": {
+          "key": "QIM-012.routing", "type": "choice", "label": "Web routing", "required": true,
+          "options": {
+            "react-router": {"key": "react-router", "label": "React Router (recommended: few screens, one protected layout)"},
+            "tanstack-router": {"key": "tanstack-router", "label": "TanStack Router (type-safe routes and search params)"}
+          },
+          "allowOther": true,
+          "value": "tanstack-router"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-013",
+      "prompt": "Every sale command returns the whole sale, and after a failed payment the client has to reload the sale before it offers a retry (ADR-019). I recommend TanStack Query in both the web and tablet apps: you set the cache from each response, and switching off automatic retries for writes is one setting. Both apps then use the same hook patterns. Which server-state library?",
+      "weight": 0.6, "status": "CONCLUDED",
+      "answers": {
+        "QIM-013.server-state": {
+          "key": "QIM-013.server-state", "type": "choice", "label": "Server state (web and tablet)", "required": true,
+          "options": {
+            "tanstack-query": {"key": "tanstack-query", "label": "@tanstack/react-query (recommended: mutations, cache updates, works in React Native)"},
+            "swr": {"key": "swr", "label": "SWR (lighter, fewer mutation helpers)"}
+          },
+          "allowOther": true,
+          "value": "tanstack-query"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-014",
+      "prompt": "The open sale, the catalogue and the report all live on the server, so the clients hold almost no state of their own: the sign-in status and some UI choices. I recommend no client-state library, just React state and context next to the query cache, and adding Zustand only if a real need shows up. Which approach?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-014.client-state": {
+          "key": "QIM-014.client-state", "type": "choice", "label": "Client state (web and tablet)", "required": true,
+          "options": {
+            "none": {"key": "none", "label": "None: React state and context (recommended: server state covers the rest)"},
+            "zustand": {"key": "zustand", "label": "Zustand"},
+            "jotai": {"key": "jotai", "label": "Jotai"},
+            "redux-toolkit": {"key": "redux-toolkit", "label": "Redux Toolkit"}
+          },
+          "allowOther": true,
+          "value": "none"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-015",
+      "prompt": "The forms are the SKU and category forms, plus the discount and payment entries at the till (REQ-001, REQ-002, REQ-005 to REQ-007). They should check input against the shared api-contract schemas before sending. I recommend React Hook Form with its schema resolver, because it works in both React and React Native and gets the same schema on both. Which forms library?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-015.forms": {
+          "key": "QIM-015.forms", "type": "choice", "label": "Forms (web and tablet)", "required": true,
+          "options": {
+            "react-hook-form": {"key": "react-hook-form", "label": "react-hook-form with @hookform/resolvers (recommended: same schemas, web and native)"},
+            "tanstack-form": {"key": "tanstack-form", "label": "@tanstack/react-form"},
+            "plain": {"key": "plain", "label": "Plain controlled inputs with a schema check on submit"}
+          },
+          "allowOther": true,
+          "value": "tanstack-form"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-016",
+      "prompt": "The api-client layers make typed JSON calls. The web app sends the cookie and the tablet app sends a bearer token, and both turn a network failure into 'not recorded' (ADR-012, ADR-019). I recommend the built-in `fetch` with a small typed wrapper in each api-client: it runs in the browser and in React Native with no dependency. Which HTTP client?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-016.http-client": {
+          "key": "QIM-016.http-client", "type": "choice", "label": "HTTP client (web and tablet)", "required": true,
+          "options": {
+            "fetch": {"key": "fetch", "label": "Built-in fetch with a typed wrapper (recommended: no dependency, works on both)"},
+            "ky": {"key": "ky", "label": "ky (small fetch wrapper with hooks)"},
+            "axios": {"key": "axios", "label": "axios"}
+          },
+          "allowOther": true,
+          "value": "fetch"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-017",
+      "prompt": "The web app has to be responsive and touch-friendly on desktop and in a tablet browser (NFR-001). I recommend Tailwind CSS, because responsive and touch sizes are quick to write with its utility classes. CSS Modules come with Vite and need no dependency. styled-components is in maintenance mode, so it's left out. Which styling?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-017.web-styling": {
+          "key": "QIM-017.web-styling", "type": "choice", "label": "Web styling", "required": true,
+          "options": {
+            "tailwindcss": {"key": "tailwindcss", "label": "Tailwind CSS (recommended: fast responsive, touch-sized layouts)"},
+            "css-modules": {"key": "css-modules", "label": "CSS Modules (built into Vite, no dependency)"}
+          },
+          "allowOther": true,
+          "value": "tailwindcss"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-018",
+      "prompt": "Web tests cover components and the browser flow end to end (sign in, ring up, discount, pay in cash, receipt, report). I recommend Vitest with Testing Library for components, because it shares Vite's config. For end-to-end I recommend Playwright. Which tools?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-018.unit": {
+          "key": "QIM-018.unit", "type": "choice", "label": "Web component tests", "required": true,
+          "options": {
+            "vitest-rtl": {"key": "vitest-rtl", "label": "Vitest with @testing-library/react (recommended)"},
+            "jest-rtl": {"key": "jest-rtl", "label": "Jest with @testing-library/react"}
+          },
+          "allowOther": true,
+          "value": "vitest-rtl"
+        },
+        "QIM-018.e2e": {
+          "key": "QIM-018.e2e", "type": "choice", "label": "Web end-to-end tests", "required": true,
+          "options": {
+            "playwright": {"key": "playwright", "label": "Playwright (recommended: can also emulate a tablet viewport)"},
+            "cypress": {"key": "cypress", "label": "Cypress"}
+          },
+          "allowOther": true,
+          "value": "playwright"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-019",
+      "prompt": "The tablet app has the same areas as the web app, behind a sign-in (ADR-002, QAR-015). I recommend Expo Router: it's the default in new Expo projects, routes are files, and it can protect screens until the user signs in. React Navigation, which Expo Router is built on, is the code-configured alternative. Which navigation?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-019.navigation": {
+          "key": "QIM-019.navigation", "type": "choice", "label": "Tablet navigation", "required": true,
+          "options": {
+            "expo-router": {"key": "expo-router", "label": "Expo Router (recommended: Expo default, file-based, protected routes)"},
+            "react-navigation": {"key": "react-navigation", "label": "React Navigation, configured in code"}
+          },
+          "allowOther": true,
+          "value": "expo-router"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-020",
+      "prompt": "The tablet-ui components are separate from the web components, and they need large touch targets on Android tablets and iPad (NFR-001). I recommend React Native's built-in StyleSheet: there's no dependency and no build setup. NativeWind lets you reuse Tailwind classes if you choose Tailwind for the web. Which styling?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-020.tablet-styling": {
+          "key": "QIM-020.tablet-styling", "type": "choice", "label": "Tablet styling", "required": true,
+          "options": {
+            "stylesheet": {"key": "stylesheet", "label": "Built-in StyleSheet (recommended: no dependency)"},
+            "nativewind": {"key": "nativewind", "label": "NativeWind (Tailwind classes in React Native)"},
+            "unistyles": {"key": "unistyles", "label": "react-native-unistyles (themes and breakpoints)"}
+          },
+          "allowOther": true,
+          "value": "stylesheet"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-021",
+      "prompt": "The tablet app keeps the session token only in the operating system's secure storage, Keychain on iPad and Keystore on Android (ADR-012, security: token storage). AsyncStorage isn't secure, so it's left out. I recommend expo-secure-store: it's part of the Expo SDK and works in managed builds. Which library?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-021.secure-storage": {
+          "key": "QIM-021.secure-storage", "type": "choice", "label": "Tablet secure storage", "required": true,
+          "options": {
+            "expo-secure-store": {"key": "expo-secure-store", "label": "expo-secure-store (recommended: Expo SDK, Keychain and Keystore)"},
+            "react-native-keychain": {"key": "react-native-keychain", "label": "react-native-keychain (needs a development build)"}
+          },
+          "allowOther": true,
+          "value": "expo-secure-store"
+        }
+      }
+    },
+    {
+      "round": 1, "key": "QIM-022",
+      "prompt": "Tablet tests cover components and the till flow on an Android tablet and an iPad simulator (testing strategy). I recommend jest-expo with React Native Testing Library for components, since it's Expo's supported preset. For end-to-end I recommend Maestro: its flows are simple YAML files and it runs against Expo builds on both platforms. Which tools?",
+      "weight": 0.4, "status": "CONCLUDED",
+      "answers": {
+        "QIM-022.unit": {
+          "key": "QIM-022.unit", "type": "choice", "label": "Tablet component tests", "required": true,
+          "options": {
+            "jest-expo-rntl": {"key": "jest-expo-rntl", "label": "jest-expo with @testing-library/react-native (recommended)"}
+          },
+          "allowOther": true,
+          "value": "jest-expo-rntl"
+        },
+        "QIM-022.e2e": {
+          "key": "QIM-022.e2e", "type": "choice", "label": "Tablet end-to-end tests", "required": true,
+          "options": {
+            "maestro": {"key": "maestro", "label": "Maestro (recommended: YAML flows, Android and iOS)"},
+            "detox": {"key": "detox", "label": "Detox (grey-box, more setup)"}
+          },
+          "allowOther": true,
+          "value": "maestro"
+        }
+      }
+    }
+  ],
+  "openQuestions": [],
+  "scaffold": {
+    "key": "Monorepo-ReactVite-NestJS-CleanArchitecture",
+    "missing": ["Expo tablet app (React Native)", "PostgreSQL", "Drizzle ORM and drizzle-kit migrations", "session auth with cookie and bearer token", "Catalogue and Sales domain modules", "extension ports (ReceiptPrinter, IngredientUsage, PaymentTerminal, AccountingExport)", "TanStack Router file routes", "TanStack Query and TanStack Form", "Tailwind CSS"]
+  },
+  "apps": [
+    {"app": "backend", "language": "TypeScript 6.0 (strict) for apps/api and packages/api-contract", "runtime_version": "Node.js 24 LTS (>=24.0; NestJS 11, Vite 8 and ESLint 10 all need >=20.19)", "package_manager": "npm 11 with npm workspaces"},
+    {"app": "frontend", "language": "TypeScript 6.0 (strict), React 19.2, web app apps/web", "runtime_version": "Evergreen browsers; built with Vite 8 on Node.js 24 LTS", "package_manager": "npm 11 with npm workspaces"},
+    {"app": "frontend", "language": "TypeScript 6.0 (strict), React 19.2 with React Native 0.88, tablet app apps/tablet", "runtime_version": "Expo SDK 58 (Hermes) on Android tablets and iPad", "package_manager": "npm 11 with npm workspaces; Expo-managed native versions installed with npx expo install"}
+  ],
+  "libraries": [
+    {"app": "backend", "concern": "framework", "name": "@nestjs/core, @nestjs/common", "version": "11.1.x", "layer": "adapters, infrastructure", "license": "MIT", "reason": "ADR-004. NestJS 12 shipped in August 2026, moved to ESM, and is now the latest major. But @nestjs/throttler 6.5.0 declares peers only up to ^11 and nestjs-pino 4.6.1 claims no v12 support yet, so we stay on 11.1.x, which still gets critical and security fixes. Upgrade to 12 once both declare support. Sources: docs.nestjs.com/migration-guide, infoq.com/news/2026/10/nestjs-12-observability, cdn.jsdelivr.net/npm/@nestjs/throttler@6.5.0/package.json; checked 2026-12-02", "alternatives": ["NestJS 12.x (once its plugins catch up)"], "verified": true, "service": null},
+    {"app": "backend", "concern": "http-platform", "name": "@nestjs/platform-express (Express 5)", "version": "11.1.x", "layer": "infrastructure", "license": "MIT", "reason": "QIM-006: Nest's default platform, so the cookie and helmet middleware are documented with it. Behind the PaaS proxy, set `app.set('trust proxy', 1)` so the client address and HTTPS detection are correct (security: transport, brute force). Checked on docs.nestjs.com, 2026-12-02", "alternatives": ["@nestjs/platform-fastify with @fastify/cookie"], "verified": true, "service": null},
+    {"app": "backend", "concern": "http-platform", "name": "cookie-parser", "version": "1.4.7", "layer": "infrastructure", "license": "MIT", "reason": "QIM-006: reads the pos_session cookie (ADR-012). Accepted risk: the last release was October 2024, and Snyk calls the package quiet. It is a tiny expressjs-team package whose fixed cookie dependency closes the 2024 advisory, and no open advisory was found. Sources: npmjs.com/package/cookie-parser, security.snyk.io/package/npm/cookie-parser; checked 2026-12-02", "alternatives": ["Parse the Cookie header in the session guard with the `cookie` package"], "verified": true, "service": null},
+    {"app": "backend", "concern": "http-platform", "name": "helmet", "version": "8.3.x", "layer": "infrastructure", "license": "MIT", "reason": "QIM-006: security headers including HSTS (security: transport). 8.3.0 was released 2026-07-11 and is actively maintained. Sources: cdn.jsdelivr.net/npm/helmet@8.3.0/CHANGELOG.md, socket.dev/npm/package/helmet; checked 2026-12-02", "alternatives": ["Headers set by the hosting platform"], "verified": true, "service": null},
+    {"app": "backend", "concern": "orm", "name": "drizzle-orm", "version": "0.45.x", "layer": "adapters, infrastructure", "license": "Apache-2.0", "reason": "QIM-003: `.for('update')` row locks for ADR-008, bigint columns for ADR-007 (use mode 'number' and check Number.isSafeInteger in the mappers; caps keep amounts far below 2^53), and sequences for ADR-020. 1.0 is still at release candidate (1.0.0-rc.x) with a redesigned migration engine, so we pin the stable 0.45 line and plan the 1.0 upgrade as its own task. Sources: orm.drizzle.team/docs/latest-releases, orm.drizzle.team/docs/v0-v1-changes, socket.dev/npm/package/drizzle-orm/overview/0.45.3; checked 2026-12-02", "alternatives": ["drizzle-orm 1.0 once GA", "TypeORM", "MikroORM", "Prisma"], "verified": true, "service": null},
+    {"app": "backend", "concern": "migrations", "name": "drizzle-kit", "version": "the 0.x release paired with drizzle-orm 0.45.x (check `npm view drizzle-kit version`)", "layer": "infrastructure", "license": "MIT", "reason": "QIM-003: `drizzle-kit generate` writes SQL migrations into apps/api/migrations, and they are applied with `drizzle-kit migrate`. Hand-edit the generated SQL for anything the schema DSL can't express, such as CHECK constraints across columns and partial unique indexes, then commit it. Never use `push` against shared databases. The exact current 0.x number wasn't confirmed by the web check (the search results only showed the 1.0 RCs), so verified is false. Checked 2026-12-02", "alternatives": ["node-pg-migrate", "dbmate"], "verified": false, "service": null},
+    {"app": "backend", "concern": "orm", "name": "pg (node-postgres)", "version": "8.x", "layer": "infrastructure", "license": "MIT", "reason": "The PostgreSQL driver under drizzle-orm (drizzle-orm/node-postgres) for transactions and FOR UPDATE on one pooled connection. Not checked on the web in this round, so verified is false. Confirm the latest 8.x and any advisories before installing", "alternatives": ["postgres (postgres.js)"], "verified": false, "service": null},
+    {"app": "backend", "concern": "validation", "name": "zod", "version": "4.x (4.6.x at check time)", "layer": "api-contract, adapters, infrastructure", "license": "MIT", "reason": "QIM-004: one schema set in api-contract for the API, web and tablet (ADR-003), plus start-up env validation (cross-cutting: configuration). Zod 4 implements Standard Schema, so TanStack Form takes the schemas directly. Snyk lists no vulnerability in the latest version. Sources: zod.dev/v4, security.snyk.io/package/npm/zod; checked 2026-12-02", "alternatives": ["valibot", "class-validator", "yup"], "verified": true, "service": null},
+    {"app": "backend", "concern": "auth-security", "name": "@node-rs/argon2", "version": "2.0.x", "layer": "infrastructure", "license": "MIT", "reason": "QIM-005: argon2id verify against OWNER_PASSWORD_HASH (ADR-013) with prebuilt N-API binaries, so no compiler is needed on the PaaS. It sits behind the PasswordVerifier port. Accepted risk: sources disagree on whether there has been a release in the last 12 months. No known vulnerabilities, and Snyk rates maintenance healthy. Sources: npmjs.com/package/@node-rs/argon2, security.snyk.io/package/npm/%40node-rs%2Fargon2; checked 2026-12-02", "alternatives": ["argon2 (node-argon2)", "node:crypto scrypt"], "verified": true, "service": null},
+    {"app": "backend", "concern": "auth-security", "name": "@nestjs/throttler", "version": "6.5.x", "layer": "infrastructure", "license": "MIT", "reason": "QIM-005: a named throttler 'sign-in' (limit 5, ttl 15 minutes, in-memory storage, one instance) applied only to API-001 and API-002, answering 429 too_many_attempts. It counts every sign-in attempt, not only failed ones, which is stricter than the security measure and fine for one owner. Peer range covers Nest ^11, released 2025-12-02, no vulnerabilities. Sources: cdn.jsdelivr.net/npm/@nestjs/throttler@6.5.0/package.json, docs.nestjs.com/security/rate-limiting; checked 2026-12-02", "alternatives": ["Own failed-attempt counter in PostgreSQL"], "verified": true, "service": null},
+    {"app": "backend", "concern": "logging", "name": "nestjs-pino (with pino and pino-http)", "version": "4.6.x", "layer": "infrastructure", "license": "MIT", "reason": "QIM-007: JSON request logs with requestId, method, path, status and duration. It redacts req.headers.cookie, req.headers.authorization, res.headers[\"set-cookie\"], req.body.password and *.token (cross-cutting: logging, security: personal data). 4.6.1 was released 2026-03-13 and supports NestJS 11. Sources: github.com/iamolegga/nestjs-pino, cdn.jsdelivr.net/npm/nestjs-pino@4.6.1/README.md; checked 2026-12-02", "alternatives": ["Nest ConsoleLogger in JSON mode", "pino behind an own port", "nest-winston"], "verified": true, "service": null},
+    {"app": "backend", "concern": "testing", "name": "vitest", "version": "4.x", "layer": "domain, application, adapters, infrastructure", "license": "MIT", "reason": "QIM-008: one runner for the API, api-contract and web. Vitest 4.1 supports Vite 8. Sources: main.vitest.dev/blog/vitest-4, cn.vitest.dev/blog/vitest-4-1; checked 2026-12-02", "alternatives": ["jest"], "verified": true, "service": null},
+    {"app": "backend", "concern": "testing", "name": "unplugin-swc with @swc/core", "version": "latest 1.x", "layer": "adapters, infrastructure", "license": "MIT", "reason": "QIM-008: emits decorator metadata for Nest classes under Vitest, as in the NestJS SWC recipe (docs.nestjs.com/recipes/swc). No source confirmed Vitest 4 compatibility, so verified is false. Run the first Nest integration test as a smoke check. Checked 2026-12-02", "alternatives": ["Jest with ts-jest"], "verified": false, "service": null},
+    {"app": "backend", "concern": "testing", "name": "@testcontainers/postgresql", "version": "11.x (11.14 at check time)", "layer": "adapters", "license": "MIT", "reason": "QIM-008: a fresh PostgreSQL per integration run, for row locks, constraints and WIB boundaries (testing strategy). Actively maintained, with about 1M downloads a week. Needs Docker locally and in CI. Sources: packages.ecosyste.ms/registries/npmjs.org/packages/@testcontainers%2Fpostgresql, security.snyk.io/package/npm/%40testcontainers%2Fpostgresql; checked 2026-12-02", "alternatives": ["docker compose PostgreSQL reset between tests"], "verified": true, "service": null},
+    {"app": "backend", "concern": "testing", "name": "supertest", "version": "7.x", "layer": "adapters", "license": "MIT", "reason": "QIM-008: HTTP endpoint tests for both security schemes and the error codes. Not checked on the web in this round, so verified is false", "alternatives": ["Native fetch against app.listen(0)"], "verified": false, "service": null},
+    {"app": "backend", "concern": "lint-format-boundaries", "name": "typescript", "version": "6.0.x", "layer": "domain, application, adapters, infrastructure, api-contract", "license": "Apache-2.0", "reason": "Repo-wide, used by every workspace. TypeScript 7.0 (the Go native port, July 2026) is out, but its tool API changes again in 7.1. typescript-eslint, dependency-cruiser and the Nest CLI use the JS compiler API, so we pin 6.0 (the last JS-based release). tsgo may run as an extra fast type-check later. Sources: devblogs.microsoft.com/typescript/announcing-typescript-6-0/, devblogs.microsoft.com/typescript/announcing-typescript-7-0/; checked 2026-12-02", "alternatives": ["TypeScript 7.x"], "verified": true, "service": null},
+    {"app": "backend", "concern": "lint-format-boundaries", "name": "eslint with typescript-eslint", "version": "eslint 10.x, typescript-eslint 8.65+", "layer": "domain, application, adapters, infrastructure, api-contract", "license": "MIT", "reason": "QIM-011: one flat config at the root with per-workspace blocks. ESLint 9 reached end of life on 2026-08-06, so we use 10, and typescript-eslint 8.56+ supports it. Sources: eslint.org/blog/2026/02/eslint-v10.0.0-released/, infoq.com/news/2026/04/eslint-10-release; checked 2026-12-02", "alternatives": ["Biome"], "verified": true, "service": null},
+    {"app": "backend", "concern": "lint-format-boundaries", "name": "prettier", "version": "3.9.x", "layer": "domain, application, adapters, infrastructure, api-contract", "license": "MIT", "reason": "QIM-011: repo-wide formatting. 3.9.0 was released 2026-06-27, and 4.0 is still alpha. Formatting runs separately from lint and is committed separately from logic. Sources: prettier.io/blog/2026/06/27/3.9.0, unpkg.com/prettier/; checked 2026-12-02", "alternatives": ["Biome formatter"], "verified": true, "service": null},
+    {"app": "backend", "concern": "lint-format-boundaries", "name": "dependency-cruiser", "version": "18.x", "layer": "domain, application, adapters, infrastructure, api-contract", "license": "MIT", "reason": "QIM-011: enforces every layer rule in S205C and finds cycles across all workspaces in CI (see boundary_enforcement). Sources: github.com/sverweij/dependency-cruiser, unpkg.com/dependency-cruiser@18.1.0/README.md; checked 2026-12-02", "alternatives": ["eslint-plugin-boundaries"], "verified": true, "service": null},
+    {"app": "backend", "concern": "monorepo-tooling", "name": "npm workspaces", "version": "npm 11 (bundled with Node.js 24)", "layer": "infrastructure", "license": "Artistic-2.0", "reason": "QIM-010: workspaces apps/api, apps/web, apps/tablet and packages/api-contract, matching the scaffold base. Expo SDK 58 detects the workspace for Metro. Built into npm, so no separate web check was made; verified is false", "alternatives": ["pnpm workspaces", "Turborepo", "Nx"], "verified": false, "service": null},
+    {"app": "backend", "concern": "date", "name": "Built-in Date and Intl (no library)", "version": "ECMAScript on Node.js 24, browsers and Hermes", "layer": "domain, adapters", "license": "n/a", "reason": "QIM-009: WIB is fixed UTC+7 without DST (ADR-016). The domain constant REPORT_TIME_ZONE = 'Asia/Jakarta' with offset +07:00 gives the day range [<date>T00:00:00+07:00, next day). Clients format with Intl.DateTimeFormat and timeZone 'Asia/Jakarta'. Hermes support for Intl time zones on both tablet platforms wasn't web-checked, so verified is false. A tablet unit test must show a paidAt in WIB", "alternatives": ["date-fns with @date-fns/tz", "Luxon", "Day.js"], "verified": false, "service": null},
+    {"app": "frontend", "concern": "framework", "name": "react, react-dom", "version": "19.2.x", "layer": "web-features, web-ui", "license": "MIT", "reason": "ADR-005: the same React version as Expo SDK 58 (React 19.2), so hooks and libraries behave the same in both clients. Sources: expo.dev/changelog/sdk-57, expo.dev/blog/how-to-upgrade-to-sdk-58; checked 2026-12-02", "alternatives": [], "verified": true, "service": null},
+    {"app": "frontend", "concern": "build", "name": "vite with @vitejs/plugin-react", "version": "vite 8.1.x, @vitejs/plugin-react 6.x", "layer": "web-features", "license": "MIT", "reason": "ADR-005: Vite 8 (Rolldown) has been stable since 2026-03-12, and plugin-react 6 uses Oxc. The dev server proxies /api to the API, so the cookie stays first-party (ADR-018). Sources: vite.dev/blog/announcing-vite8, main.vitejs.dev/blog/announcing-vite8-1; checked 2026-12-02", "alternatives": [], "verified": true, "service": null},
+    {"app": "frontend", "concern": "web-routing", "name": "@tanstack/react-router with @tanstack/router-plugin", "version": "1.x", "layer": "web-features", "license": "MIT", "reason": "QIM-012 (the user's choice over the recommended React Router): file-based routes in apps/web/src/routes with a generated routeTree.gen.ts. A pathless `_authenticated` layout checks the session in `beforeLoad` (API-003) and redirects to /sign-in. Validated search params cover the SKU list filters (API-009) and the report date (API-028). The router plugin must come before the React plugin in vite.config. Sources: tanstack.com/router/latest/docs/framework/react/guide/file-based-routing, tanstack.com/router/latest/docs/installation/with-vite; checked 2026-12-02", "alternatives": ["react-router"], "verified": true, "service": null},
+    {"app": "frontend", "concern": "server-state", "name": "@tanstack/react-query", "version": "5.x", "layer": "web-features, tablet-features", "license": "MIT", "reason": "QIM-013: used in both clients. Mutations have `retry: 0`, and every sale command writes the returned SaleDto into the cache with setQueryData. On a network failure the client invalidates and refetches the sale before it offers a retry (ADR-019). The tablet wires onlineManager to NetInfo and focusManager to AppState as documented. Sources: tanstack.com/query/v5/docs/react/react-native, tanstack.com/query/latest/docs/framework/react/guides/migrating-to-v5; checked 2026-12-02", "alternatives": ["swr"], "verified": true, "service": null},
+    {"app": "frontend", "concern": "client-state", "name": "None: React state and context", "version": "n/a (React 19.2)", "layer": "web-features, tablet-features", "license": "n/a", "reason": "QIM-014: server state covers the sale, catalogue and report. Only the session status and UI choices live in context. Add Zustand only for a real need. No library, so nothing to check", "alternatives": ["zustand", "jotai", "@reduxjs/toolkit"], "verified": true, "service": null},
+    {"app": "frontend", "concern": "forms", "name": "@tanstack/react-form", "version": "1.x", "layer": "web-features, tablet-features", "license": "MIT", "reason": "QIM-015 (the user's choice over the recommended react-hook-form): headless, so it works in React and React Native without extra setup. It takes the api-contract Zod 4 schemas directly as Standard Schema validators. Server fieldErrors (422 validation_failed) are mapped onto fields. v1 has been stable since May 2025, and the docs include an Expo example. Sources: tanstack.com/form/latest/docs/framework/react/guides/react-native, tanstack.com/form/latest/docs/framework/react/examples/expo, infoq.com/news/2025/05/tanstack-form-v1-released; checked 2026-12-02", "alternatives": ["react-hook-form with @hookform/resolvers", "plain controlled inputs"], "verified": true, "service": null},
+    {"app": "frontend", "concern": "http-client", "name": "Built-in fetch with a typed wrapper", "version": "n/a (browser and React Native fetch)", "layer": "web-api-client, tablet-api-client", "license": "n/a", "reason": "QIM-016: one `request<T>()` per client. The web sends `credentials: 'same-origin'`, and the tablet adds `Authorization: Bearer <token>` from secure storage. A thrown TypeError or AbortError becomes NetworkError ('not recorded', ADR-019), and an error body becomes ApiError(code, fieldErrors, requestId). Part of the verified React and React Native platforms, with no extra dependency", "alternatives": ["ky", "axios"], "verified": true, "service": null},
+    {"app": "frontend", "concern": "web-styling", "name": "tailwindcss with @tailwindcss/vite", "version": "4.2.x", "layer": "web-ui, web-features", "license": "MIT", "reason": "QIM-017: responsive, touch-sized layouts (NFR-001). A March 2026 discussion said @tailwindcss/vite had no stable release declaring Vite 8 support. No later confirmation was found, so verified is false. If the peer range still excludes Vite 8 at install time, use @tailwindcss/postcss instead; the classes and the CSS-first config stay the same. Sources: tailwindcss.com/docs/upgrade-guide, github.com/tailwindlabs/tailwindcss/discussions/19624; checked 2026-12-02", "alternatives": ["CSS Modules"], "verified": false, "service": null},
+    {"app": "frontend", "concern": "web-testing", "name": "@testing-library/react with jsdom under vitest", "version": "@testing-library/react 16.x", "layer": "web-features, web-ui", "license": "MIT", "reason": "QIM-018: component tests share the Vite config. Vitest 4 was verified above. The Testing Library and jsdom versions weren't web-checked in this round, so verified is false", "alternatives": ["jest with @testing-library/react"], "verified": false, "service": null},
+    {"app": "frontend", "concern": "web-testing", "name": "@playwright/test", "version": "1.65.x", "layer": "web-features", "license": "Apache-2.0", "reason": "QIM-018: the browser end-to-end flow from the testing strategy, with a desktop project and an iPad-landscape device project (NFR-001). 1.65.0 was released 2026-11-05. Read its 11 breaking changes before pinning. Sources: playwright.dev/docs/release-notes, testdino.com/blog/playwright-1-65-release; checked 2026-12-02", "alternatives": ["cypress"], "verified": true, "service": null},
+    {"app": "frontend", "concern": "framework", "name": "expo (with react-native)", "version": "Expo SDK 58 (react-native 0.88, React 19.2)", "layer": "tablet-features, tablet-ui, tablet-api-client", "license": "MIT", "reason": "ADR-002: the current SDK, released October 2026, with iOS 27 support and the New Architecture only. Builds and internal distribution go through EAS Build (ADR-018). Sources: expo.dev/changelog/sdk-58, expo.dev/blog/how-to-upgrade-to-sdk-58; checked 2026-12-02", "alternatives": [], "verified": true, "service": null},
+    {"app": "frontend", "concern": "tablet-navigation", "name": "expo-router", "version": "the version bundled with Expo SDK 58 (install with npx expo install)", "layer": "tablet-features", "license": "MIT", "reason": "QIM-019: file routes in apps/tablet/app. The (authenticated) group is wrapped in Stack.Protected guard={signedIn}, so screens stay hidden until sign-in. It is part of SDK 58, whose upgrade guide has an Expo Router section to read. Sources: expo.dev/blog/how-to-upgrade-to-sdk-58, docs.expo.dev/versions/latest/sdk/router/; checked 2026-12-02", "alternatives": ["@react-navigation/native"], "verified": true, "service": null},
+    {"app": "frontend", "concern": "tablet-styling", "name": "React Native StyleSheet (built-in)", "version": "react-native 0.88", "layer": "tablet-ui", "license": "MIT", "reason": "QIM-020: no dependency. Shared tokens live in tablet-ui/theme.ts (spacing, min touch target 48 dp, font sizes) for NFR-001. Part of the verified React Native 0.88", "alternatives": ["nativewind", "react-native-unistyles"], "verified": true, "service": null},
+    {"app": "frontend", "concern": "tablet-secure-storage", "name": "expo-secure-store", "version": "the version bundled with Expo SDK 58 (install with npx expo install)", "layer": "tablet-api-client", "license": "MIT", "reason": "QIM-021: Keychain and Keystore storage for the session token (ADR-012, security: token storage). Works in managed builds. Sign-out deletes the key. Part of the SDK 58 checked above. Source: docs.expo.dev/versions/latest/sdk/securestore/; checked 2026-12-02", "alternatives": ["react-native-keychain"], "verified": true, "service": null},
+    {"app": "frontend", "concern": "tablet-testing", "name": "jest-expo with @testing-library/react-native", "version": "jest-expo ~58.x (matches the SDK), @testing-library/react-native 14+", "layer": "tablet-features, tablet-ui", "license": "MIT", "reason": "QIM-022: Expo's supported unit-test preset. Expo's docs say to use RNTL 14 or later with Expo Router (13.x hit a peer conflict), so we pin 14+. Install with `npx expo install jest-expo jest @types/jest --dev`. Sources: docs.expo.dev/develop/unit-testing/, oss.callstack.com/react-native-testing-library/docs/migration/v13; checked 2026-12-02", "alternatives": [], "verified": true, "service": null},
+    {"app": "frontend", "concern": "tablet-testing", "name": "Maestro CLI", "version": "latest 1.x/2.x CLI, pinned in CI with `maestro --version` (current number not confirmed)", "layer": "tablet-features", "license": "Apache-2.0", "reason": "QIM-022: YAML flows in apps/tablet/.maestro for the till flow on an Android tablet emulator and an iPad simulator. Expo supports Maestro in EAS Workflows (December 2025), and the project is active. The current version number wasn't confirmed, so verified is false. Sources: expo.dev/blog/expo-now-supports-maestro-cloud-testing-in-your-ci-workflow, github.com/mobile-dev-inc/maestro; checked 2026-12-02", "alternatives": ["detox"], "verified": false, "service": null}
+  ],
+  "service_integrations": [],
+  "folder_structure": [
+    {"path": "package.json", "layer": "repository root (tooling)", "contains": "npm workspaces [apps/api, apps/web, apps/tablet, packages/api-contract]; root scripts lint, format, format:check, depcruise, typecheck, test, test:integration, e2e:web, build"},
+    {"path": "eslint.config.js", "layer": "repository root (tooling)", "contains": "ESLint 10 flat config with typescript-eslint and per-workspace blocks (Nest, React and Expo rules) plus the size warnings from the conventions"},
+    {"path": ".prettierrc.json", "layer": "repository root (tooling)", "contains": "Prettier settings shared by all workspaces"},
+    {"path": ".dependency-cruiser.cjs", "layer": "repository root (tooling)", "contains": "Layer rules from boundary_enforcement and no-circular, run over apps/* and packages/*"},
+    {"path": "tsconfig.base.json", "layer": "repository root (tooling)", "contains": "Strict TypeScript 6.0 settings extended by every workspace"},
+    {"path": "packages/api-contract/src/common/", "layer": "api-contract", "contains": "ErrorBody and FieldError schemas, pagination schemas (offset, limit 1-200, default 50), shared primitives such as wholeRupiah = z.number().int().min(0), uuid and isoDate"},
+    {"path": "packages/api-contract/src/catalogue/", "layer": "api-contract", "contains": "schemas.ts (NewCategoryRequest, CategoryPatchRequest, NewSkuRequest, SkuPatchRequest, SkuAvailabilityRequest, SKU list and sellable-SKU query schemas) and dtos.ts (CategoryDto, CategoryList, SkuDto, SkuPage, SellableSkuDto, SellableSkuList) as z.infer types"},
+    {"path": "packages/api-contract/src/sales/", "layer": "api-contract", "contains": "schemas.ts (AddLineRequest, LineQuantityRequest, DiscountRequest, RecordPaymentRequest, sales list and daily report query schemas) and dtos.ts (SaleDto, SaleLineDto, DiscountDto, PaymentDto, SaleSummaryDto, SaleSummaryPage, ReceiptDto, DailySalesReportDto and its parts)"},
+    {"path": "packages/api-contract/src/session/", "layer": "api-contract", "contains": "SignInRequest schema, SessionDto and SessionTokenDto"},
+    {"path": "packages/api-contract/src/index.ts", "layer": "api-contract", "contains": "Public exports of the package; it imports only zod"},
+    {"path": "apps/api/", "layer": "infrastructure", "contains": "NestJS app generated by `nest new` (nest-cli.json, tsconfig.json, tsconfig.build.json) plus vitest.config.ts with unplugin-swc and drizzle.config.ts"},
+    {"path": "apps/api/src/main.ts", "layer": "infrastructure", "contains": "Bootstrap: trust proxy, helmet with HSTS, cookie-parser, nestjs-pino logger, global prefix /api, serves the built web app from the same origin (ADR-018)"},
+    {"path": "apps/api/src/app.module.ts", "layer": "infrastructure", "contains": "Composition root: imports ConfigModule, DatabaseModule, LoggingModule, ThrottlerModule, SessionModule, CatalogueModule and SalesModule; registers the global SessionGuard, OriginCheckGuard and DomainErrorFilter"},
+    {"path": "apps/api/src/infrastructure/config/", "layer": "infrastructure", "contains": "env.schema.ts (Zod schema of the environment_variables), load-config.ts that fails start-up on an invalid value, config.module.ts that provides the typed AppConfig"},
+    {"path": "apps/api/src/infrastructure/database/", "layer": "infrastructure", "contains": "Drizzle client over a pg Pool, DrizzleTransactionRunner implementing TransactionRunner, database.module.ts, health check query"},
+    {"path": "apps/api/src/infrastructure/logging/", "layer": "infrastructure", "contains": "nestjs-pino LoggerModule options: genReqId, redact paths, custom props (use case and sale number)"},
+    {"path": "apps/api/src/infrastructure/security/", "layer": "infrastructure", "contains": "Argon2PasswordVerifier (@node-rs/argon2) implementing PasswordVerifier, throttler options (named throttler sign-in: 5 per 15 minutes)"},
+    {"path": "apps/api/src/infrastructure/clock/", "layer": "infrastructure", "contains": "SystemClock implementing the Clock port"},
+    {"path": "apps/api/migrations/", "layer": "infrastructure", "contains": "drizzle-kit SQL migrations and the meta journal, hand-edited for CHECK constraints, partial unique indexes and sale_number_seq where the schema DSL cannot express them"},
+    {"path": "apps/api/src/shared/domain/", "layer": "domain", "contains": "DomainError base class with a stable code; no imports"},
+    {"path": "apps/api/src/shared/application/ports/", "layer": "application", "contains": "Clock and TransactionRunner contracts used by every module"},
+    {"path": "apps/api/src/shared/adapters/http/", "layer": "adapters", "contains": "domain-error.filter.ts (maps each DomainError code to the documented status, 422 validation_failed with fieldErrors, 500 internal_error with requestId), zod-validation.pipe.ts using the api-contract schemas, health.controller.ts"},
+    {"path": "apps/api/src/domains/catalogue/domain/", "layer": "domain", "contains": "sku.ts and category.ts entities with their invariants; value-objects/ (sku-code.ts, sku-name.ts, selling-price.ts, barcode.ts, category-name.ts); errors.ts (SkuCodeTaken, BarcodeTaken, CategoryNameTaken, CategoryHasSkus, SkuNotFound, CategoryNotFound)"},
+    {"path": "apps/api/src/domains/catalogue/application/ports/", "layer": "application", "contains": "sku.repository.ts, category.repository.ts"},
+    {"path": "apps/api/src/domains/catalogue/application/use-cases/", "layer": "application", "contains": "One file per use case: create-sku (USC-001), change-sku (USC-002), change-sku-availability (USC-003), browse-skus (USC-004), find-sku-to-sell (USC-005), create-category (USC-006), rename-category (USC-007), remove-category (USC-008), list-categories (USC-009)"},
+    {"path": "apps/api/src/domains/catalogue/adapters/http/", "layer": "adapters", "contains": "category.controller.ts (API-005 to API-008), sku.controller.ts (API-009 to API-013), sellable-sku.controller.ts (API-014), presenters mapping models to api-contract DTOs"},
+    {"path": "apps/api/src/domains/catalogue/adapters/persistence/", "layer": "adapters", "contains": "schema.ts (Drizzle tables categories and skus), drizzle-sku.repository.ts, drizzle-category.repository.ts, sku.mapper.ts, category.mapper.ts"},
+    {"path": "apps/api/src/domains/catalogue/catalogue.module.ts", "layer": "infrastructure", "contains": "NestJS module binding the catalogue ports to their Drizzle adapters and the use cases via factories"},
+    {"path": "apps/api/src/domains/catalogue/index.ts", "layer": "application", "contains": "Public exports of the module: the find-sku-to-sell query used by the CatalogueLookup adapter; nothing else crosses into sales"},
+    {"path": "apps/api/src/domains/sales/domain/", "layer": "domain", "contains": "sale.ts (aggregate root), sale-line.ts, payment.ts, value-objects/ (money.ts, discount.ts, basis-points.ts, quantity.ts, payment-method.ts, sale-number.ts, sku-snapshot.ts), sale-discount-allocation.ts (largest remainder, ADR-017), report-day.ts (REPORT_TIME_ZONE Asia/Jakarta, WIB day range), errors.ts (SaleNotOpen, SaleHasNoLines, SaleNotPaid, DiscountExceedsAmount, InsufficientTendered, SkuInactive, SaleNotFound, LineNotFound)"},
+    {"path": "apps/api/src/domains/sales/application/ports/", "layer": "application", "contains": "sale.repository.ts (getForUpdate, save, findById), catalogue-lookup.ts, daily-sales-report.query.ts, sale-number-generator.ts"},
+    {"path": "apps/api/src/domains/sales/application/ports/extensions/", "layer": "application", "contains": "receipt-printer.ts, ingredient-usage.ts, payment-terminal.ts, accounting-export.ts; called by no MVP use case (ADR-011)"},
+    {"path": "apps/api/src/domains/sales/application/use-cases/", "layer": "application", "contains": "start-sale (USC-010), add-sku-to-sale (USC-011), change-line-quantity (USC-012), remove-line (USC-013), discount-line (USC-014), discount-sale (USC-015), record-payment (USC-016), cancel-sale (USC-017), show-receipt (USC-018), find-sales (USC-019), report-daily-sales (USC-020)"},
+    {"path": "apps/api/src/domains/sales/adapters/http/", "layer": "adapters", "contains": "sale.controller.ts (API-015 to API-017, API-023, API-024, API-026), sale-line.controller.ts (API-018 to API-022), payment.controller.ts (API-025), receipt.controller.ts (API-027), daily-sales-report.controller.ts (API-028), presenters"},
+    {"path": "apps/api/src/domains/sales/adapters/persistence/", "layer": "adapters", "contains": "schema.ts (sales, sale_lines, payments, sale_number_seq), drizzle-sale.repository.ts (SELECT ... FOR UPDATE via .for('update')), sale.mapper.ts, drizzle-daily-sales-report.query.ts (WIB day range on paid_at), sequence-sale-number.generator.ts"},
+    {"path": "apps/api/src/domains/sales/adapters/catalogue-lookup/", "layer": "adapters", "contains": "CatalogueLookup adapter that calls the catalogue module's public index and returns a SKU snapshot (ADR-009)"},
+    {"path": "apps/api/src/domains/sales/adapters/extensions/", "layer": "adapters", "contains": "NotImplementedReceiptPrinter, NotImplementedIngredientUsage, NotImplementedPaymentTerminal, NotImplementedAccountingExport, each throwing a NotImplemented error"},
+    {"path": "apps/api/src/domains/sales/sales.module.ts", "layer": "infrastructure", "contains": "NestJS module binding the sales ports (including the four extension ports) to their adapters"},
+    {"path": "apps/api/src/domains/sales/index.ts", "layer": "application", "contains": "Public exports of the sales module (module class only; no other module imports sales internals)"},
+    {"path": "apps/api/src/session/application/", "layer": "application", "contains": "ports/password-verifier.ts, ports/session-store.ts; use-cases sign-in (USC-021), sign-out (USC-022), check-session (USC-023); no domain folder because there is no auth entity (ADR-013)"},
+    {"path": "apps/api/src/session/adapters/http/", "layer": "adapters", "contains": "session.controller.ts (API-001 to API-004, cookie pos_session HttpOnly Secure SameSite=Strict Path=/api), session.guard.ts (global; reads the cookie or the Bearer token), public.decorator.ts, origin-check.guard.ts (403 origin_rejected for cookie requests with a foreign Origin)"},
+    {"path": "apps/api/src/session/adapters/persistence/", "layer": "adapters", "contains": "schema.ts (sessions table owned by the session adapter: token hash, created_at, last_seen_at, expires_at), drizzle-session.store.ts (12-hour idle timeout, 30-day absolute lifetime)"},
+    {"path": "apps/api/src/session/session.module.ts", "layer": "infrastructure", "contains": "NestJS module binding PasswordVerifier and SessionStore; applies the sign-in throttler to the session controller"},
+    {"path": "apps/api/test/support/", "layer": "adapters", "contains": "In-memory fakes of every port (FakeSaleRepository, FakeClock, ...), the Testcontainers PostgreSQL setup that runs the migrations, and an app factory for supertest"},
+    {"path": "apps/api/test/catalogue/", "layer": "application", "contains": "Unit tests of catalogue entities and use cases (*.spec.ts) and integration tests on PostgreSQL (*.int-spec.ts)"},
+    {"path": "apps/api/test/sales/", "layer": "domain", "contains": "Unit tests of the Sale aggregate, Money, discounts and allocation; use-case tests with fakes; integration tests for row locks, constraints, WIB boundaries around 17:00 UTC and report totals"},
+    {"path": "apps/api/test/session/", "layer": "adapters", "contains": "HTTP tests of API-001 to API-004 with both security schemes, the origin check and the 429 limit"},
+    {"path": "apps/web/", "layer": "web-features", "contains": "Vite react-ts app from `npm create vite` (index.html, vite.config.ts with the TanStack Router plugin, the React plugin, Tailwind and a /api dev proxy; vitest config; playwright.config.ts)"},
+    {"path": "apps/web/src/main.tsx", "layer": "web-features", "contains": "Entry point: renders the app providers and the router"},
+    {"path": "apps/web/src/app/", "layer": "web-features", "contains": "Composition root: router.tsx (createRouter with routeTree.gen.ts), providers.tsx (QueryClient with mutation retry 0), session-context.tsx"},
+    {"path": "apps/web/src/routes/", "layer": "web-features", "contains": "TanStack Router file routes: __root.tsx, sign-in.tsx, _authenticated.tsx (beforeLoad checks the session), _authenticated/till.tsx, _authenticated/sales.$saleId.receipt.tsx, _authenticated/catalogue/skus.tsx (validated search params), _authenticated/catalogue/categories.tsx, _authenticated/report.tsx (date search param). Route files only render feature screens"},
+    {"path": "apps/web/src/features/sign-in/", "layer": "web-features", "contains": "Sign-in screen, its form (TanStack Form with SignInRequest) and the useSignIn and useSignOut hooks"},
+    {"path": "apps/web/src/features/till/", "layer": "web-features", "contains": "Till screen (sale lines, SKU search and barcode entry, line and sale discounts, payment, cancel), receipt screen, query and mutation hooks per sale command, discount and payment forms"},
+    {"path": "apps/web/src/features/catalogue/", "layer": "web-features", "contains": "SKU list with filters, SKU form, availability toggle, category list and form, their hooks"},
+    {"path": "apps/web/src/features/report/", "layer": "web-features", "contains": "Daily sales report screen with date picker and the useDailySalesReport hook"},
+    {"path": "apps/web/src/ui/", "layer": "web-ui", "contains": "Touch-friendly presentational components (Button, NumberPad, Money, DateTime, Dialog, Field, Table) styled with Tailwind; no API or api-contract imports"},
+    {"path": "apps/web/src/api-client/", "layer": "web-api-client", "contains": "request.ts (fetch wrapper, same-origin credentials, ApiError and NetworkError), session.ts, catalogue.ts, sales.ts, reports.ts returning api-contract DTO types"},
+    {"path": "apps/web/e2e/", "layer": "web-features", "contains": "Playwright specs for the end-to-end flow, run against the API with a Testcontainers or CI PostgreSQL; desktop and iPad projects"},
+    {"path": "apps/tablet/", "layer": "tablet-features", "contains": "Expo app from create-expo-app (app.config.ts, eas.json build profiles for internal distribution, metro config for the workspace, jest config with the jest-expo preset)"},
+    {"path": "apps/tablet/app/", "layer": "tablet-features", "contains": "Expo Router routes: _layout.tsx (QueryClient and session providers, Stack.Protected), sign-in.tsx, (authenticated)/till.tsx, (authenticated)/sales/[saleId]/receipt.tsx, (authenticated)/catalogue/skus.tsx, (authenticated)/catalogue/categories.tsx, (authenticated)/report.tsx. Route files only render feature screens"},
+    {"path": "apps/tablet/src/features/", "layer": "tablet-features", "contains": "sign-in/, till/, catalogue/, report/: screens, hooks and forms mirroring the web features"},
+    {"path": "apps/tablet/src/ui/", "layer": "tablet-ui", "contains": "Presentational components and theme.ts (StyleSheet tokens, 48 dp minimum touch target)"},
+    {"path": "apps/tablet/src/api-client/", "layer": "tablet-api-client", "contains": "request.ts (fetch wrapper adding Authorization: Bearer, ApiError and NetworkError), session-token-store.ts (expo-secure-store), session.ts, catalogue.ts, sales.ts, reports.ts"},
+    {"path": "apps/tablet/.maestro/", "layer": "tablet-features", "contains": "Maestro YAML flows: sign-in, ring up a sale, discount, pay in cash, receipt, report"}
+  ],
+  "conventions": [
+    {"id": "CONV-001", "app": "backend", "topic": "naming", "rule": "Use the ubiquitous language of S105C and S205C: Sku, Category, Sale, SaleLine, Payment, Discount, Money, SaleNumber. Name use cases after the business action (RecordPayment, DiscountLine), not CRUD. Classes are PascalCase, files are kebab-case with a role suffix (record-payment.use-case.ts, sale.repository.ts, drizzle-sale.repository.ts) (1.1, 1.2)", "good_example": "export class RecordPayment { execute(input: RecordPaymentInput): Promise<Receipt> }", "enforced_by": "review"},
+    {"id": "CONV-002", "app": "backend", "topic": "value objects", "rule": "Value objects are immutable classes with a private constructor, a static factory that checks the rule, and equals(). Money holds whole rupiah, does all arithmetic with BigInt intermediates, and rounds percentage discounts half up from basis points (ADR-007) (3.10)", "good_example": "const discount = Money.of(25_000).percentageOf(BasisPoints.of(1000)); // 2_500, round half up", "enforced_by": "test"},
+    {"id": "CONV-003", "app": "backend", "topic": "aggregates", "rule": "Sale is the only entry point to its lines and payment: callers use sale.addLine(), sale.discountLine(), sale.recordPayment(), never a line's setters. Getters return readonly copies. One use case loads one Sale with getForUpdate, changes it once and saves it in one transaction (ADR-008) (3.11)", "good_example": "await this.transactions.run(async () => { const sale = await this.sales.getForUpdate(saleId); sale.recordPayment(method, tendered, this.clock.now()); await this.sales.save(sale); });", "enforced_by": "review"},
+    {"id": "CONV-004", "app": "backend", "topic": "repositories", "rule": "Ports live in application/ports, one repository per aggregate root, taking and returning domain objects only. Drizzle rows, schema.ts types and SQL stay in adapters/persistence, with a mapper per aggregate (3.14, 2.9, 2.10)", "good_example": "export interface SaleRepository { getForUpdate(id: SaleId): Promise<Sale>; save(sale: Sale): Promise<void>; }", "enforced_by": "lint"},
+    {"id": "CONV-005", "app": "backend", "topic": "error handling", "rule": "Business failures are DomainError subclasses carrying a stable code from the API errors (sale_not_open, discount_exceeds_amount) and the ids involved. Only the global DomainErrorFilter maps them to HTTP. Never return error codes, booleans or magic values for failures (1.13, 1.15)", "good_example": "throw new SaleNotOpen(this.number, this.status); // code 'sale_not_open', mapped to 409", "enforced_by": "test"},
+    {"id": "CONV-006", "app": "backend", "topic": "null handling", "rule": "Domain and application code never return or accept null. A lookup that may find nothing returns T | undefined inside the adapter, and the use case turns it into a NotFound DomainError. null appears only in api-contract DTOs where the contract defines it (1.14)", "good_example": "const sku = await this.skus.findById(id); if (!sku) throw new SkuNotFound(id);", "enforced_by": "review"},
+    {"id": "CONV-007", "app": "backend", "topic": "function size", "rule": "A function does one thing at one level of abstraction. ESLint warns at max-lines-per-function 40, max-params 3 (pass an input object instead) and complexity 10. These are warnings, not laws (1.3, 1.4, 1.5)", "good_example": "execute({ saleId, lineId, discount }: DiscountLineInput)", "enforced_by": "lint"},
+    {"id": "CONV-008", "app": "backend", "topic": "controllers", "rule": "Controllers are humble: parse params and body with the ZodValidationPipe and the api-contract schema, call exactly one use case, and map the result with a presenter. No business rules, repositories or Drizzle in controllers (2.4, 2.19)", "good_example": "@Post(':saleId/payment') record(@Param('saleId', UuidPipe) id: string, @Body(new ZodValidationPipe(recordPaymentRequest)) body: RecordPaymentRequest) { return this.recordPayment.execute({ saleId: id, ...body }).then(toReceiptDto); }", "enforced_by": "review"},
+    {"id": "CONV-009", "app": "backend", "topic": "dependency injection", "rule": "Domain and application classes are plain TypeScript with constructor-injected ports, with no @nestjs imports or decorators. Each module file binds ports to adapters with Symbol injection tokens and useFactory. No other place constructs an adapter (2.5, 2.12)", "good_example": "{ provide: RecordPayment, useFactory: (sales, tx, clock) => new RecordPayment(sales, tx, clock), inject: [SALE_REPOSITORY, TRANSACTION_RUNNER, CLOCK] }", "enforced_by": "lint"},
+    {"id": "CONV-010", "app": "backend", "topic": "third-party code", "rule": "Wrap every third-party package behind a port or inside an adapter: drizzle-orm and pg only in adapters/persistence and infrastructure/database, @node-rs/argon2 only in infrastructure/security, pino only through Nest's Logger (1.16)", "good_example": "export class Argon2PasswordVerifier implements PasswordVerifier { verify(password: string): Promise<boolean> { return verify(this.hash, password); } }", "enforced_by": "lint"},
+    {"id": "CONV-011", "app": "backend", "topic": "time", "rule": "Read the current time only through the Clock port. REPORT_TIME_ZONE = 'Asia/Jakarta' and the WIB day range live in sales/domain/report-day.ts. Store every timestamp as UTC timestamptz (ADR-016). No `new Date()` without arguments and no Date.now() in domain or application (1.6)", "good_example": "const { start, end } = ReportDay.of('2026-12-02').utcRange(); // 2026-12-01T17:00Z .. 2026-12-02T17:00Z", "enforced_by": "lint"},
+    {"id": "CONV-012", "app": "backend", "topic": "configuration", "rule": "Read process.env only in infrastructure/config, parse it with the Zod env schema at start-up, and refuse to start on an invalid value. Inject the typed AppConfig everywhere else. Never log configuration values (1.15)", "good_example": "export const envSchema = z.object({ DATABASE_URL: z.url(), OWNER_PASSWORD_HASH: z.string().startsWith('$argon2id$'), SESSION_SECRET: z.string().min(32), APP_ORIGIN: z.url() });", "enforced_by": "test"},
+    {"id": "CONV-013", "app": "backend", "topic": "logging", "rule": "Log through nestjs-pino only. Redact cookies, Authorization headers, Set-Cookie, passwords and tokens. Sale commands add the use case name and sale number. Log refused payments and failed sign-ins at warn level (cross-cutting: logging, observability) (1.15)", "good_example": "this.logger.warn({ useCase: 'RecordPayment', saleNumber, code: 'sale_not_open' }, 'payment refused');", "enforced_by": "test"},
+    {"id": "CONV-014", "app": "backend", "topic": "tests", "rule": "Vitest tests are fast, independent, repeatable, self-checking and timely, with one behaviour per test named in business words. Unit tests use in-memory fakes of the ports and never a database. Integration tests (*.int-spec.ts) use Testcontainers PostgreSQL and run the migrations first (1.17, 2.8)", "good_example": "it('refuses a second payment on a paid sale', () => { const sale = aPaidSale(); expect(() => sale.recordPayment(cash(50_000), now)).toThrow(SaleNotOpen); });", "enforced_by": "test"},
+    {"id": "CONV-015", "app": "backend", "topic": "api-contract", "rule": "packages/api-contract holds only Zod schemas and z.infer types, with no domain rules and no imports other than zod. Amounts are z.number().int(), and percentages are numbers with at most 2 decimals, converted to basis points by the API. Plain data crosses every boundary (2.10, ADR-003)", "good_example": "export const recordPaymentRequest = z.object({ method: z.enum(['cash', 'card', 'qr_ewallet']), amountTendered: wholeRupiah.optional() }); export type RecordPaymentRequest = z.infer<typeof recordPaymentRequest>;", "enforced_by": "lint"},
+    {"id": "CONV-016", "app": "backend", "topic": "comments and formatting", "rule": "Comments explain why, such as the reason for a rounding rule or a hand-edited migration, never what. Prettier formats everything, and formatting or renames go in their own commit (1.9, 1.10)", "good_example": "// Largest remainder so the shares add up to the sale discount exactly (ADR-017).", "enforced_by": "review"},
+    {"id": "CONV-017", "app": "frontend", "topic": "naming and structure", "rule": "Group by feature (sign-in, till, catalogue, report). Components are PascalCase .tsx, hooks are useXxx, and route files only render a feature screen. Use the same domain words as the API (Sku, Sale, SaleLine) (1.1, 2.13)", "good_example": "features/till/components/SaleLineList.tsx, features/till/hooks/useRecordPayment.ts", "enforced_by": "review"},
+    {"id": "CONV-018", "app": "frontend", "topic": "business rules", "rule": "Clients never compute totals, discounts or change. They show the amounts the API returns and validate input only with api-contract schemas. ui components hold no API calls or business rules (ADR-003, 2.7)", "good_example": "<Money amount={sale.total} /> // not lines.reduce(...)", "enforced_by": "review"},
+    {"id": "CONV-019", "app": "frontend", "topic": "server state", "rule": "One query-key factory per feature. Mutations have retry: 0 and write the returned SaleDto into the cache with setQueryData. On NetworkError, show 'not recorded', then invalidate and refetch the sale before offering a retry (ADR-019) (1.7)", "good_example": "onSuccess: (sale) => queryClient.setQueryData(saleKeys.detail(sale.id), sale), onError: (e) => { if (e instanceof NetworkError) queryClient.invalidateQueries({ queryKey: saleKeys.detail(saleId) }); }", "enforced_by": "test"},
+    {"id": "CONV-020", "app": "frontend", "topic": "forms", "rule": "Forms use @tanstack/react-form with the api-contract Zod schema as the Standard Schema validator. A 422 response's fieldErrors are set on the matching fields, and the form keeps the user's input (1.8)", "good_example": "const form = useForm({ defaultValues, validators: { onSubmit: newSkuRequest }, onSubmit: ({ value }) => createSku.mutateAsync(value) });", "enforced_by": "test"},
+    {"id": "CONV-021", "app": "frontend", "topic": "error handling", "rule": "api-client functions return typed DTOs or throw ApiError(code, message, fieldErrors, requestId) or NetworkError, never a null or status-code result. Screens show ApiError.message and say 'not recorded' on NetworkError (1.13, 1.15)", "good_example": "try { await api.sales.recordPayment(id, body) } catch (e) { if (e instanceof ApiError && e.code === 'insufficient_tendered') ... }", "enforced_by": "test"},
+    {"id": "CONV-022", "app": "frontend", "topic": "money and time display", "rule": "Format rupiah with Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }) and times with Intl.DateTimeFormat and timeZone 'Asia/Jakarta', in one formatter module per app (ADR-016) (1.8)", "good_example": "formatRupiah(45000) // 'Rp 45.000'", "enforced_by": "test"},
+    {"id": "CONV-023", "app": "frontend", "topic": "token storage", "rule": "The tablet session token lives only in expo-secure-store under one key, read only by tablet-api-client/session-token-store.ts. AsyncStorage and logging the token are forbidden. Sign-out deletes the key after DELETE /api/session (ADR-012, security: token storage)", "good_example": "await SecureStore.setItemAsync(SESSION_TOKEN_KEY, token);", "enforced_by": "lint"},
+    {"id": "CONV-024", "app": "frontend", "topic": "touch layout", "rule": "Interactive elements are at least 44 CSS px on the web and 48 dp on the tablet, and screens work from 768 px wide in portrait and landscape (NFR-001) (1.19)", "good_example": "<button className=\"min-h-11 min-w-11 px-4\">Pay</button>", "enforced_by": "review"},
+    {"id": "CONV-025", "app": "frontend", "topic": "tests", "rule": "Component tests query by role and label, one behaviour each, with the api-client faked at the module boundary. Playwright and Maestro cover the end-to-end flow from the testing strategy (1.17)", "good_example": "await user.click(screen.getByRole('button', { name: 'Pay' })); expect(screen.getByText('Not recorded')).toBeVisible();", "enforced_by": "test"},
+    {"id": "CONV-026", "app": "frontend", "topic": "component size", "rule": "ESLint warns when a component file passes 200 lines or a function passes 50. Split screens into smaller components and hooks. These are warnings, not laws (1.3, 1.18)", "good_example": "TillScreen renders SaleLineList, SkuSearch, SaleTotals and PaymentPanel", "enforced_by": "lint"}
+  ],
+  "boundary_enforcement": [
+    {"app": "backend", "rule": "domain depends on nothing: no imports from application, adapters, infrastructure, api-contract or any npm package", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'domain-imports-nothing', from: { path: '^apps/api/src/(domains/[^/]+|shared)/domain/' }, to: { pathNot: '^apps/api/src/(domains/[^/]+|shared)/domain/' } } plus { from same, to: { dependencyTypes: ['npm', 'npm-dev', 'core'] } }"},
+    {"app": "backend", "rule": "application depends only on domain (its own module's domain and shared/domain); no @nestjs, drizzle-orm, pg or api-contract", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'application-only-domain', from: { path: '^apps/api/src/(domains/[^/]+|shared|session)/application/' }, to: { pathNot: ['^apps/api/src/(domains/[^/]+|shared|session)/(application|domain)/'] } }"},
+    {"app": "backend", "rule": "adapters depend only on application, domain and api-contract (plus their own framework and driver packages); never on infrastructure or module files", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'adapters-not-infrastructure', from: { path: '/adapters/' }, to: { path: ['^apps/api/src/infrastructure/', '\\.module\\.ts$', '^apps/api/src/(app\\.module|main)\\.ts$'] } }"},
+    {"app": "backend", "rule": "infrastructure may depend on adapters, application and domain; it is the only place that builds adapters (composition root)", "tool": "dependency-cruiser", "config_hint": "allowed by default; add forbidden: { name: 'only-infrastructure-imports-modules', from: { pathNot: ['^apps/api/src/infrastructure/', '\\.module\\.ts$', '^apps/api/src/main\\.ts$'] }, to: { path: '\\.module\\.ts$' } }"},
+    {"app": "backend", "rule": "api-contract depends on nothing but zod, and nothing in api-contract imports apps/*", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'api-contract-standalone', from: { path: '^packages/api-contract/' }, to: { pathNot: ['^packages/api-contract/', 'node_modules/zod/'] } }"},
+    {"app": "backend", "rule": "Sales reaches Catalogue only through the CatalogueLookup adapter and catalogue/index.ts; module internals never import each other (ADR-009)", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'module-public-api-only', from: { path: '^apps/api/src/domains/([^/]+)/' }, to: { path: '^apps/api/src/domains/([^/]+)/', pathNot: ['^apps/api/src/domains/$1/', '^apps/api/src/domains/[^/]+/index\\.ts$'] } } and only sales/adapters/catalogue-lookup may import catalogue/index.ts"},
+    {"app": "backend", "rule": "No dependency cycles in any workspace (2.17)", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'no-circular', severity: 'error', from: {}, to: { circular: true } }"},
+    {"app": "frontend", "rule": "web-features depends only on web-ui, web-api-client and api-contract (plus React and TanStack packages); never on apps/api, apps/tablet or another feature's internals", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'web-features-allowed', from: { path: '^apps/web/src/(features|routes|app)/' }, to: { path: ['^apps/api/', '^apps/tablet/'] } } plus feature isolation: from '^apps/web/src/features/([^/]+)/' to '^apps/web/src/features/', pathNot '^apps/web/src/features/$1/'"},
+    {"app": "frontend", "rule": "web-ui depends on nothing in the app: no features, api-client or api-contract", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'web-ui-pure', from: { path: '^apps/web/src/ui/' }, to: { path: ['^apps/web/src/(features|routes|app|api-client)/', '^packages/api-contract/'] } }"},
+    {"app": "frontend", "rule": "web-api-client depends only on api-contract", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'web-api-client-only-contract', from: { path: '^apps/web/src/api-client/' }, to: { path: '^apps/', pathNot: '^apps/web/src/api-client/' } }"},
+    {"app": "frontend", "rule": "tablet-features depends only on tablet-ui, tablet-api-client and api-contract; never on apps/api, apps/web or another feature's internals", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'tablet-features-allowed', from: { path: '^apps/tablet/(app|src/features)/' }, to: { path: ['^apps/api/', '^apps/web/'] } } plus feature isolation as for web"},
+    {"app": "frontend", "rule": "tablet-ui depends on nothing in the app: no features, api-client or api-contract", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'tablet-ui-pure', from: { path: '^apps/tablet/src/ui/' }, to: { path: ['^apps/tablet/(app|src/features|src/api-client)/', '^packages/api-contract/'] } }"},
+    {"app": "frontend", "rule": "tablet-api-client depends only on api-contract (and expo-secure-store); it is the only importer of expo-secure-store", "tool": "dependency-cruiser", "config_hint": "forbidden: { name: 'tablet-api-client-only-contract', from: { path: '^apps/tablet/src/api-client/' }, to: { path: '^apps/', pathNot: '^apps/tablet/src/api-client/' } } and { name: 'secure-store-only-in-api-client', from: { pathNot: '^apps/tablet/src/api-client/' }, to: { path: 'node_modules/expo-secure-store/' } }"}
+  ],
+  "quality_gates": [
+    {"stage": "pre-commit", "command": "npx prettier --check $(git diff --cached --name-only --diff-filter=ACM)", "blocks_on_failure": true},
+    {"stage": "pre-commit", "command": "npx eslint --max-warnings=-1 $(git diff --cached --name-only --diff-filter=ACM -- '*.ts' '*.tsx')", "blocks_on_failure": true},
+    {"stage": "ci", "command": "npm ci", "blocks_on_failure": true},
+    {"stage": "ci", "command": "npm run format:check", "blocks_on_failure": true},
+    {"stage": "ci", "command": "npm run lint", "blocks_on_failure": true},
+    {"stage": "ci", "command": "npm run typecheck", "blocks_on_failure": true},
+    {"stage": "ci", "command": "npx depcruise apps packages --config .dependency-cruiser.cjs", "blocks_on_failure": true},
+    {"stage": "ci", "command": "npm run test --workspaces --if-present", "blocks_on_failure": true},
+    {"stage": "ci", "command": "npm run test:integration --workspace apps/api", "blocks_on_failure": true},
+    {"stage": "ci", "command": "npm run build --workspaces --if-present", "blocks_on_failure": true},
+    {"stage": "ci", "command": "npm run e2e --workspace apps/web", "blocks_on_failure": true},
+    {"stage": "ci", "command": "maestro test apps/tablet/.maestro (on an EAS or emulator build, before a tablet release)", "blocks_on_failure": false},
+    {"stage": "ci", "command": "npm audit --omit=dev --audit-level=high", "blocks_on_failure": true}
+  ],
+  "environment_variables": [
+    {"name": "DATABASE_URL", "purpose": "PostgreSQL connection string for the API and drizzle-kit migrate; set on the PaaS, and a local or Testcontainers value in development", "secret": true, "client_visible": false},
+    {"name": "OWNER_PASSWORD_HASH", "purpose": "argon2id hash of the owner's password (ADR-013); generated once and set on the PaaS", "secret": true, "client_visible": false},
+    {"name": "SESSION_SECRET", "purpose": "Key used to hash session tokens before they are stored; rotating it revokes every session", "secret": true, "client_visible": false},
+    {"name": "APP_ORIGIN", "purpose": "The web app origin checked against the Origin header on cookie requests (CSRF) and used for the cookie settings", "secret": false, "client_visible": false},
+    {"name": "PORT", "purpose": "HTTP port the API listens on, given by the PaaS", "secret": false, "client_visible": false},
+    {"name": "NODE_ENV", "purpose": "production, development or test; turns on Secure cookies and HSTS in production", "secret": false, "client_visible": false},
+    {"name": "LOG_LEVEL", "purpose": "pino log level, default info", "secret": false, "client_visible": false},
+    {"name": "VITE_API_BASE_URL", "purpose": "API base path for the web app at build time; '/api' because the web app is served from the API origin (ADR-018)", "secret": false, "client_visible": true},
+    {"name": "EXPO_PUBLIC_API_BASE_URL", "purpose": "HTTPS base URL of the API for the tablet app, set per EAS build profile", "secret": false, "client_visible": true}
+  ]
+}

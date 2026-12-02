@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Till prototype - overview</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body data-page="index">
+<div class="banner" role="note">Prototype: sample data, no requests are sent.</div>
+<header class="top">
+  <a class="brand" href="index.html">Till prototype</a>
+  <nav aria-label="Screens">
+    <a href="till.html">Till</a>
+    <a href="sales.html">Sales</a>
+    <a href="receipt.html">Receipt</a>
+    <a href="skus.html">SKUs</a>
+    <a href="categories.html">Categories</a>
+    <a href="report.html">Daily report</a>
+    <a href="sign-in.html">Sign in</a>
+  </nav>
+  <label class="role">View as
+    <select id="role-switcher">
+      <option value="owner-web">Owner, web app (session cookie)</option>
+      <option value="owner-tablet">Owner, tablet app (bearer token)</option>
+      <option value="signed-out">Signed out (public)</option>
+    </select>
+  </label>
+</header>
+<div id="role-note" class="role-note"></div>
+<div class="layout">
+<main>
+  <section class="card">
+    <h1>What this prototype covers</h1>
+    <p>A clickable sketch of the point-of-sale app for one shop owner: ring up a sale with discounts and one payment, look up sales and receipts, keep the SKU catalogue and categories, and read the daily sales report. The web app and the tablet app share these screens and the same API.</p>
+    <p>Every button or link that would call the server shows a tooltip on hover or keyboard focus: what it does, the call, who may do it, the success status and the main errors. Submitting a form shows the request that would be sent, an example response, and a "Simulate error" control.</p>
+    <p class="hint">Amounts are whole rupiah. Times are shown in Western Indonesia Time (WIB, Asia/Jakarta). Sample day: 2026-12-02.</p>
+  </section>
+
+  <section class="card">
+    <h2>Role switcher</h2>
+    <p>Use "View as" at the top of every page. There is one user, the owner, and no roles beyond being signed in:</p>
+    <ul>
+      <li><strong>Owner, web app</strong>: everything works; requests carry the session cookie.</li>
+      <li><strong>Owner, tablet app</strong>: everything works; requests carry a bearer session token. Web sign-in is disabled.</li>
+      <li><strong>Signed out</strong>: only sign-in works; other actions are disabled and the tooltip says why.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Screens</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Screen</th><th>What the owner does</th><th>Use cases</th><th>Endpoints</th></tr></thead>
+      <tbody>
+        <tr><td><a href="till.html">Till</a></td><td>Start a sale, find SKUs, add lines, change quantities, give line and sale discounts, record the payment, cancel</td><td>USC-005, USC-010 to USC-017, USC-019</td><td>API-014, API-015, API-017 to API-026</td></tr>
+        <tr><td><a href="sales.html">Sales</a></td><td>Find sales by status, day or number and open one</td><td>USC-019</td><td>API-016, API-017, API-027 (link)</td></tr>
+        <tr><td><a href="receipt.html">Receipt</a></td><td>Show the receipt of a paid sale again</td><td>USC-018</td><td>API-027</td></tr>
+        <tr><td><a href="skus.html">SKUs</a></td><td>Browse, create and change SKUs, hide them from sale or offer them again</td><td>USC-001 to USC-004</td><td>API-009 to API-013</td></tr>
+        <tr><td><a href="categories.html">Categories</a></td><td>List, create, rename and remove categories</td><td>USC-006 to USC-009</td><td>API-005 to API-008</td></tr>
+        <tr><td><a href="report.html">Daily report</a></td><td>Totals of the sales paid on one WIB day, by method, SKU and category</td><td>USC-020</td><td>API-028</td></tr>
+        <tr><td><a href="sign-in.html">Sign in</a></td><td>Sign in on the web or tablet app, check the session, sign out</td><td>USC-021 to USC-023</td><td>API-001 to API-004</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Endpoints not shown</h2>
+    <p>None. All 28 endpoints (API-001 to API-028) appear on at least one screen.</p>
+    <p class="hint">Out of scope here: the future extension ports (receipt printer, ingredient usage, payment terminal, accounting export) and the future public API have no endpoints in the design.</p>
+  </section>
+</main>
+<aside id="call-panel" class="call-panel" aria-live="polite" aria-label="Request panel">
+  <h2>Request panel</h2>
+  <p class="muted">On every screen, this panel shows the request that would be sent and the example response. Nothing is sent.</p>
+</aside>
+</div>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

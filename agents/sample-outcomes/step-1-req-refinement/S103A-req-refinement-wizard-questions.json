@@ -1,0 +1,117 @@
+[
+  {
+    "key": "QRQ-011",
+    "prompt": "Two of your answers point different ways on stock. 'Track stock levels per SKU' was left out of the MVP capabilities, but for selling with insufficient stock you chose 'Warn, but allow it', which needs stock levels. This decides whether the MVP has stock quantities (and an inventory part) or not. Which do you mean?",
+    "weight": 1,
+    "fields": {
+      "stock-scope": {
+        "key": "stock-scope",
+        "label": "Stock in the MVP",
+        "type": "choice",
+        "required": true,
+        "allowOther": true,
+        "options": {
+          "not-tracked": { "key": "not-tracked", "label": "No stock tracking in the MVP; the warning rule applies only when stock is added later" },
+          "tracked-warn": { "key": "tracked-warn", "label": "Track a stock quantity per SKU in the MVP, reduce it on each sale, and warn (but allow) when it would drop below zero" }
+        }
+      },
+      "stock-entry": {
+        "key": "stock-entry",
+        "label": "If stock is tracked: how does stock come in?",
+        "type": "choice",
+        "required": false,
+        "allowOther": true,
+        "options": {
+          "set-quantity": { "key": "set-quantity", "label": "The owner sets or corrects the quantity on the SKU directly" },
+          "receive-stock": { "key": "receive-stock", "label": "The owner records stock received, which adds to the quantity" }
+        }
+      }
+    }
+  },
+  {
+    "key": "QRQ-012",
+    "prompt": "You chose discounts for the MVP, but how a discount works changes the sale and its totals. How should discounts work?",
+    "weight": 0.8,
+    "fields": {
+      "discount-level": {
+        "key": "discount-level",
+        "label": "Where can a discount be given?",
+        "type": "checklist",
+        "required": true,
+        "allowAdd": true,
+        "options": {
+          "line": { "key": "line", "label": "On one item line of the sale" },
+          "sale": { "key": "sale", "label": "On the whole sale" }
+        }
+      },
+      "discount-kind": {
+        "key": "discount-kind",
+        "label": "Kind of discount",
+        "type": "checklist",
+        "required": true,
+        "allowAdd": true,
+        "options": {
+          "percentage": { "key": "percentage", "label": "Percentage (for example 10%)" },
+          "amount": { "key": "amount", "label": "Fixed amount off" }
+        }
+      },
+      "discount-source": {
+        "key": "discount-source",
+        "label": "How is a discount chosen?",
+        "type": "choice",
+        "required": true,
+        "allowOther": true,
+        "options": {
+          "manual": { "key": "manual", "label": "Typed in at checkout, any value" },
+          "predefined": { "key": "predefined", "label": "Picked from discounts the owner set up beforehand" }
+        }
+      }
+    }
+  },
+  {
+    "key": "QRQ-013",
+    "prompt": "Void and refund were left out of the MVP. Once a sale is paid it would then be final. Is that right, and what should happen when the cashier makes a mistake?",
+    "weight": 0.6,
+    "fields": {
+      "correction": {
+        "key": "correction",
+        "label": "Correcting mistakes",
+        "type": "choice",
+        "required": true,
+        "allowOther": true,
+        "options": {
+          "before-payment-only": { "key": "before-payment-only", "label": "Items can be changed or the sale cancelled only before payment; a paid sale is final" },
+          "cancel-paid": { "key": "cancel-paid", "label": "A paid sale can also be cancelled, and is then left out of the sales report" }
+        }
+      }
+    }
+  },
+  {
+    "key": "QRQ-014",
+    "prompt": "You chose a sales report. What must it show, and which currency do prices use? (The currency was left empty in the last round.)",
+    "weight": 0.6,
+    "fields": {
+      "report-content": {
+        "key": "report-content",
+        "label": "Report content",
+        "type": "checklist",
+        "required": true,
+        "allowAdd": true,
+        "options": {
+          "daily-total": { "key": "daily-total", "label": "Total sales per day" },
+          "by-payment-method": { "key": "by-payment-method", "label": "Totals per payment method" },
+          "by-sku": { "key": "by-sku", "label": "Quantity and amount sold per SKU" },
+          "by-category": { "key": "by-category", "label": "Totals per category" },
+          "discount-total": { "key": "discount-total", "label": "Total discount given" },
+          "date-range": { "key": "date-range", "label": "Choose any date range" }
+        }
+      },
+      "currency": {
+        "key": "currency",
+        "label": "Currency (one currency only, for example IDR)",
+        "type": "text",
+        "required": true
+      }
+    }
+  }
+]

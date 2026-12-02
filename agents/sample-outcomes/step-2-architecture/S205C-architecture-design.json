@@ -1,0 +1,904 @@
+{
+  "schema_version": "1.0",
+  "input": {"path": ".aicontext/S105C-req-refinement-prd.json", "sha256": "173f77118acd864248a111684309d349c4885306d1247b12662b6fba5c575a40"},
+  "scope": "fullstack",
+  "assessmentResults": [
+    {
+      "round": 1,
+      "key": "QAR-001",
+      "prompt": "The owner needs till, catalogue and report screens, and the sale rules (paid sales are final, one payment per sale, exact rupiah totals) must hold on the server (REQ-007, REQ-008, NFR-003). No code exists yet. Is this a full-stack build?",
+      "weight": 1,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-001.scope": {
+          "key": "QAR-001.scope", "type": "choice", "label": "Scope", "required": true,
+          "options": {
+            "fullstack": {"key": "fullstack", "label": "Full stack: browser frontend and backend (recommended: screens plus server-side rules, REQ-004 to REQ-010, NFR-005)"},
+            "frontend": {"key": "frontend", "label": "Frontend only, against an existing backend"},
+            "backend": {"key": "backend", "label": "Backend only, the screens are built elsewhere"}
+          },
+          "allowOther": true,
+          "value": "fullstack"
+        }
+      },
+      "tag": ["fullstack"]
+    },
+    {
+      "round": 1,
+      "key": "QRQ-010",
+      "prompt": "Step 1 left the device answer as 'web and tablet' (NFR-001). This decides whether we build one responsive web app or a native tablet app as well. Selling offline is already ruled out (NFR-002). How should the till run on the tablet?",
+      "weight": 0.8,
+      "status": "CONCLUDED",
+      "answers": {
+        "QRQ-010.client": {
+          "key": "QRQ-010.client", "type": "choice", "label": "Client on desktop and tablet", "required": true,
+          "options": {
+            "responsive-web": {"key": "responsive-web", "label": "One responsive web app in the browser, touch-friendly (recommended: covers desktop and tablet with one codebase, NFR-001)"},
+            "pwa": {"key": "pwa", "label": "The same web app, installable on the tablet home screen (PWA), still online only"},
+            "native-tablet": {"key": "native-tablet", "label": "A separate native tablet app next to the web app"}
+          },
+          "allowOther": true,
+          "value": "other",
+          "other": "separate project sharing the model base, the backend cater for both"
+        }
+      },
+      "tag": ["native-tablet-app", "shared-backend"]
+    },
+    {
+      "round": 1,
+      "key": "QAR-002",
+      "prompt": "The screens are an owner-only till, forms and a daily report behind a sign-in, with no search-engine needs and a touch layout for tablets (NFR-001). Which frontend framework? Options from `getFrontEndStackOptions`; Laravel and Ruby on Rails are also available as full-stack frameworks.",
+      "weight": 0.8,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-002.frontend": {
+          "key": "QAR-002.frontend", "type": "choice", "label": "Frontend framework", "required": true,
+          "options": {
+            "react": {"key": "react", "label": "React (recommended: single-page app built with Vite, no server rendering needed, NFR-001)"},
+            "nextjs": {"key": "nextjs", "label": "Next.js (full stack: can also serve the backend)"},
+            "vue": {"key": "vue", "label": "Vue"},
+            "angular": {"key": "angular", "label": "Angular"}
+          },
+          "allowOther": true,
+          "value": "react"
+        }
+      },
+      "tag": ["react", "vite", "spa"]
+    },
+    {
+      "round": 1,
+      "key": "QAR-003",
+      "prompt": "The backend holds the Sale aggregate rules and must calculate rupiah amounts exactly (NFR-003). Which backend language? Options from `getBackendStackOptions`; Ruby is also available.",
+      "weight": 1,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-003.backend-language": {
+          "key": "QAR-003.backend-language", "type": "choice", "label": "Backend language", "required": true,
+          "options": {
+            "nodejs": {"key": "nodejs", "label": "NodeJS with TypeScript (recommended: same language as a JavaScript frontend, small one-user app, NFR-004)"},
+            "golang": {"key": "golang", "label": "Golang"},
+            "csharp": {"key": "csharp", "label": "C#"},
+            "php": {"key": "php", "label": "PHP"}
+          },
+          "allowOther": true,
+          "value": "nodejs"
+        }
+      },
+      "tag": ["nodejs", "typescript", "backend-frontend-same-language"]
+    },
+    {
+      "round": 1,
+      "key": "QAR-006",
+      "prompt": "Recording a payment must change the sale and store its payment in one transaction, and the daily report sums paid sales per method, SKU and category to the rupiah (REQ-007, REQ-010, NFR-003). That favours a relational database with transactions and exact integer arithmetic. Which database? Options from `getStorageOptions`.",
+      "weight": 1,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-006.database": {
+          "key": "QAR-006.database", "type": "choice", "label": "Database", "required": true,
+          "options": {
+            "postgresql": {"key": "postgresql", "label": "PostgreSQL (recommended: transactions, exact integer amounts and grouped report queries, REQ-010, NFR-003)"},
+            "mysql": {"key": "mysql", "label": "MySQL"},
+            "sqlite": {"key": "sqlite", "label": "SQLite (enough for one till, NFR-004, but tied to a single server's disk)"},
+            "mongodb": {"key": "mongodb", "label": "MongoDB"}
+          },
+          "allowOther": true,
+          "value": "postgresql"
+        }
+      },
+      "tag": ["postgresql", "relational"]
+    },
+    {
+      "round": 1,
+      "key": "QAR-007",
+      "prompt": "Only the owner may use the till, change the catalogue and see reports (NFR-005), and there is a sign-in but no roles. How should the owner sign in?",
+      "weight": 0.8,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-007.auth": {
+          "key": "QAR-007.auth", "type": "choice", "label": "Authentication", "required": true,
+          "options": {
+            "session": {"key": "session", "label": "Password sign-in with a server session in an HTTP-only cookie (recommended: one user, one browser app, easy sign-out, NFR-005)"},
+            "jwt": {"key": "jwt", "label": "Password sign-in with JWT access and refresh tokens"},
+            "external-idp": {"key": "external-idp", "label": "External identity provider (for example Google sign-in or a hosted auth service)"}
+          },
+          "allowOther": true,
+          "value": "session"
+        }
+      },
+      "tag": ["server-session", "cookie-session", "password-sign-in"]
+    },
+    {
+      "round": 1,
+      "key": "QAR-004",
+      "prompt": "There is one till and one user (NFR-004), so no other screen needs live updates, and the public API and payment gateway are contracts only for now. Is any communication beyond plain HTTP(S) requests needed?",
+      "weight": 0.4,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-004.communication": {
+          "key": "QAR-004.communication", "type": "choice", "label": "Communication beyond HTTP(S)", "required": true,
+          "options": {
+            "none": {"key": "none", "label": "None, request and response only (recommended: one till and one user, NFR-004)"},
+            "websocket": {"key": "websocket", "label": "WebSocket for live updates"},
+            "sse": {"key": "sse", "label": "Server-Sent Events for live updates"},
+            "webhooks": {"key": "webhooks", "label": "Webhooks, for the later payment gateway or public API"}
+          },
+          "allowOther": true,
+          "value": "none"
+        }
+      },
+      "tag": ["rest", "https-only"]
+    },
+    {
+      "round": 1,
+      "key": "QAR-005",
+      "prompt": "The load is one user at one till (NFR-004), and the daily report reads one day of sales. A backend cache adds a moving part and invalidation work. Is a cache needed?",
+      "weight": 0.4,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-005.cache": {
+          "key": "QAR-005.cache", "type": "choice", "label": "Backend cache", "required": true,
+          "options": {
+            "none": {"key": "none", "label": "No cache (recommended: one user, the database is fast enough, NFR-004)"},
+            "redis": {"key": "redis", "label": "Redis"},
+            "memcached": {"key": "memcached", "label": "Memcached"}
+          },
+          "allowOther": true,
+          "value": "none"
+        }
+      },
+      "tag": ["no-cache"]
+    },
+    {
+      "round": 1,
+      "key": "QAR-008",
+      "prompt": "The domain has real rules (the Sale aggregate with its lines, discounts and single payment) and the constraints ask for contracts now for receipt printing, ingredients, a payment gateway, accounting export and a public API. Which code structure?",
+      "weight": 0.8,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-008.structure": {
+          "key": "QAR-008.structure", "type": "choice", "label": "Code structure", "required": true,
+          "options": {
+            "clean": {"key": "clean", "label": "Clean Architecture with a domain layer and ports (recommended: the five future extensions become ports, Sale invariants live in the domain, REQ-004 to REQ-008)"},
+            "hexagonal": {"key": "hexagonal", "label": "Hexagonal (ports and adapters)"},
+            "layered": {"key": "layered", "label": "Simple layers (controller, service, repository)"}
+          },
+          "allowOther": true,
+          "value": "clean"
+        }
+      },
+      "tag": ["clean-architecture", "ddd-tactical", "ports-and-adapters", "domain-modules"]
+    },
+    {
+      "round": 1,
+      "key": "QAR-009",
+      "prompt": "A sale belongs to the day on which it was paid (REQ-010), so 'a day' needs a time zone. Indonesia has three (WIB, WITA, WIT). How should the report day be decided?",
+      "weight": 0.6,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-009.report-day": {
+          "key": "QAR-009.report-day", "type": "choice", "label": "Report day time zone", "required": true,
+          "options": {
+            "shop-setting": {"key": "shop-setting", "label": "Store times in UTC and use one configured shop time zone for the report day (recommended: one shop, NFR-004)"},
+            "fixed-wib": {"key": "fixed-wib", "label": "Always Western Indonesia Time (WIB, UTC+7)"},
+            "device": {"key": "device", "label": "The time zone of the browser that opens the report"}
+          },
+          "allowOther": true,
+          "value": "fixed-wib"
+        }
+      },
+      "tag": ["fixed-report-time-zone"]
+    },
+    {
+      "round": 1,
+      "key": "QAR-010",
+      "prompt": "An internet connection is required (NFR-002), so the app must be hosted, not only on a computer in the shop. It serves one user (NFR-004). Where will it be deployed?",
+      "weight": 0.6,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-010.target": {
+          "key": "QAR-010.target", "type": "choice", "label": "Deployment target", "required": true,
+          "options": {
+            "paas": {"key": "paas", "label": "A managed app platform with a managed database (recommended: least operations for one owner, NFR-004)"},
+            "containers": {"key": "containers", "label": "Containers on a managed container service"},
+            "cloud-vm": {"key": "cloud-vm", "label": "A single cloud virtual machine"},
+            "on-prem": {"key": "on-prem", "label": "A computer in the shop, reached over the internet"}
+          },
+          "allowOther": true,
+          "value": "paas"
+        }
+      },
+      "tag": ["paas", "managed-database"]
+    },
+    {
+      "round": 2,
+      "key": "QAR-012",
+      "prompt": "For the tablet you answered 'separate project sharing the model base, the backend cater for both'. We read this as a second, native tablet app next to the React web app, with one backend serving both. Note that NFR-001 only asks for a browser on desktop and tablet, and a second client roughly doubles the screen work for a one-owner MVP (NFR-004), so the responsive web app alone remains a valid choice. If you keep the tablet app: which technology? The `cleancode` server lists no mobile frameworks, so these options come from our own knowledge.",
+      "weight": 1,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-012.tablet-technology": {
+          "key": "QAR-012.tablet-technology", "type": "choice", "label": "Tablet app technology", "required": true,
+          "options": {
+            "react-native": {"key": "react-native", "label": "React Native with Expo (recommended: same TypeScript and React as the web app, so API types can be shared, NFR-001)"},
+            "flutter": {"key": "flutter", "label": "Flutter (Dart; shares nothing with the TypeScript code, types come from the API contract)"},
+            "native": {"key": "native", "label": "Fully native: Kotlin for Android and/or Swift for iPad"},
+            "web-only": {"key": "web-only", "label": "No separate tablet app in the MVP: the responsive web app runs on the tablet, a native app comes later"}
+          },
+          "allowOther": true,
+          "value": "react-native"
+        },
+        "QAR-012.tablet-platform": {
+          "key": "QAR-012.tablet-platform", "type": "choice", "label": "Tablet platform, if there is a tablet app", "required": false,
+          "options": {
+            "android": {"key": "android", "label": "Android tablets"},
+            "ipad": {"key": "ipad", "label": "iPad"},
+            "both": {"key": "both", "label": "Both Android and iPad"}
+          },
+          "allowOther": true,
+          "value": "both"
+        }
+      },
+      "tag": ["react-native", "expo", "android-and-ipad"]
+    },
+    {
+      "round": 2,
+      "key": "QAR-013",
+      "prompt": "You want the web and tablet apps to share 'the model base'. The sale rules (one payment, paid sales are final, exact rupiah totals) must stay on the backend (REQ-007, REQ-008, NFR-003); copying the domain model into the clients would let the rules drift apart. What should be shared, and how should the code be laid out? The backend (Node.js) and the web app (React) already share TypeScript.",
+      "weight": 0.8,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-013.shared": {
+          "key": "QAR-013.shared", "type": "choice", "label": "What the clients share", "required": true,
+          "options": {
+            "api-types": {"key": "api-types", "label": "API contract types (request and response DTOs) and input validation schemas; the domain model stays on the backend (recommended: one source of the sale rules, REQ-007, REQ-008, NFR-003)"},
+            "api-types-and-ui-logic": {"key": "api-types-and-ui-logic", "label": "API contract types plus shared client logic (API client, formatting rupiah, screen state)"},
+            "domain-model": {"key": "domain-model", "label": "The domain model itself (Sale, SKU and their rules), used by backend and both clients"}
+          },
+          "allowOther": true,
+          "value": "api-types"
+        },
+        "QAR-013.layout": {
+          "key": "QAR-013.layout", "type": "choice", "label": "Repository layout", "required": true,
+          "options": {
+            "monorepo": {"key": "monorepo", "label": "One monorepo with the backend, the web app, the tablet app and a shared package (recommended: shared TypeScript types change in one commit)"},
+            "two-repos": {"key": "two-repos", "label": "Backend and web app in one repository, the tablet app in its own repository using the published shared package or generated API client"},
+            "separate": {"key": "separate", "label": "Separate repositories for backend, web and tablet, with types generated from an OpenAPI contract"}
+          },
+          "allowOther": true,
+          "value": "monorepo"
+        }
+      },
+      "tag": ["monorepo", "shared-api-contract", "backend-frontend-same-language"]
+    },
+    {
+      "round": 2,
+      "key": "QAR-011",
+      "prompt": "You chose Node.js with TypeScript for the backend, React for the web app and Clean Architecture with ports for the five future extensions. Which Node.js backend framework? Options from `getFrameworkOptions(\"javascript\", \"backend\")`, without Next.js, because React with Vite was chosen for the web app.",
+      "weight": 0.8,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-011.backend-framework": {
+          "key": "QAR-011.backend-framework", "type": "choice", "label": "Backend framework", "required": true,
+          "options": {
+            "nestjs": {"key": "nestjs", "label": "NestJS (recommended: modules and dependency injection give one composition root for the ports of the five future extensions)"},
+            "express": {"key": "express", "label": "Express"},
+            "fastify": {"key": "fastify", "label": "Fastify"}
+          },
+          "allowOther": true,
+          "value": "nestjs"
+        }
+      },
+      "tag": ["nestjs", "ioc"]
+    },
+    {
+      "round": 2,
+      "key": "QAR-014",
+      "prompt": "You chose a password sign-in with a server session in an HTTP-only cookie (NFR-005). Cookies suit the browser, but a native tablet app usually sends a token in a header instead. If there is a tablet app, how should it sign in?",
+      "weight": 0.6,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-014.tablet-auth": {
+          "key": "QAR-014.tablet-auth", "type": "choice", "label": "Tablet app sign-in", "required": true,
+          "options": {
+            "session-bearer": {"key": "session-bearer", "label": "The same server session: the web app keeps the HTTP-only cookie, the tablet app sends the session token in an Authorization header from secure storage (recommended: one session store, sign-out works everywhere, NFR-005)"},
+            "session-cookie": {"key": "session-cookie", "label": "The same session cookie in both apps"},
+            "jwt-tablet": {"key": "jwt-tablet", "label": "JWT access and refresh tokens for the tablet app, session cookie for the web app"},
+            "not-applicable": {"key": "not-applicable", "label": "No tablet app in the MVP"}
+          },
+          "allowOther": true,
+          "value": "session-bearer"
+        }
+      },
+      "tag": ["server-session", "bearer-session-token"]
+    },
+    {
+      "round": 2,
+      "key": "QAR-015",
+      "prompt": "The owner rings up sales, maintains the catalogue and reads the daily report (ACT-001). If there is a tablet app, which of these does it need? The web app keeps all of them.",
+      "weight": 0.4,
+      "status": "CONCLUDED",
+      "answers": {
+        "QAR-015.tablet-features": {
+          "key": "QAR-015.tablet-features", "type": "checklist", "label": "Features in the tablet app", "required": false,
+          "options": {
+            "till": {"key": "till", "label": "Till: ring up a sale, discounts, payment and on-screen receipt (REQ-004 to REQ-009)"},
+            "catalogue": {"key": "catalogue", "label": "Maintain SKUs and categories (REQ-001 to REQ-003)"},
+            "report": {"key": "report", "label": "Daily sales report (REQ-010)"}
+          },
+          "allowAdd": true,
+          "values": ["till", "report", "catalogue"],
+          "added": []
+        }
+      },
+      "tag": ["tablet-feature-parity", "feature-folders"]
+    }
+  ],
+  "openQuestions": [],
+  "decisions": [
+    {"id": "ADR-001", "topic": "Application shape and repository layout", "choice": "One monorepo with four parts: a NestJS API, a React web app, a React Native (Expo) tablet app and a shared api-contract package. One backend serves both clients over the same HTTPS API", "reason": "The user wants one backend for both clients and shared TypeScript types that change in one commit with the API", "alternatives": ["Backend and web in one repository, tablet app in its own", "Separate repositories with types generated from OpenAPI"], "drivers": ["NFR-001", "NFR-004", "ADR-002", "ADR-003"], "decided_by": "user"},
+    {"id": "ADR-002", "topic": "Tablet client", "choice": "A separate tablet app built with React Native and Expo, for Android tablets and iPad, with all features of the web app: till, catalogue and daily report", "reason": "Chosen by the user. Flagged: NFR-001 only requires a browser on desktop and tablet, so this app is a scope increase that roughly doubles the screen work for a one-owner MVP (NFR-004); accepted as the user's decision and listed under risks", "alternatives": ["Responsive web app only on the tablet", "Flutter", "Fully native Kotlin and Swift"], "drivers": ["NFR-001", "NFR-004"], "decided_by": "user"},
+    {"id": "ADR-003", "topic": "What the clients share", "choice": "The api-contract package holds only request and response DTO types and their input validation schemas. The domain model (SKU, Category, Sale and their rules) lives only in the backend", "reason": "One source of the sale rules; clients validate input for quick feedback, the backend enforces every invariant", "alternatives": ["Also share client logic (API client, rupiah formatting, screen state)", "Share the domain model with both clients"], "drivers": ["REQ-007", "REQ-008", "NFR-003"], "decided_by": "user"},
+    {"id": "ADR-004", "topic": "Backend", "choice": "NestJS on Node.js with TypeScript. NestJS is used only in the adapters and infrastructure layers; domain and application code is plain TypeScript with no framework imports. NestJS modules form the single composition root", "reason": "Same language as both clients; dependency injection binds each port to its adapter in one place, including the five extension ports", "alternatives": ["Express", "Fastify"], "drivers": ["NFR-004", "ADR-010", "ADR-011"], "decided_by": "user"},
+    {"id": "ADR-005", "topic": "Web frontend", "choice": "React single-page app built with Vite, responsive and touch-friendly, organized by feature (sign-in, till, catalogue, report)", "reason": "Owner-only screens behind a sign-in need no server rendering; one layout works on desktop and in a tablet browser", "alternatives": ["Next.js", "Vue", "Angular"], "drivers": ["NFR-001", "NFR-005"], "decided_by": "user"},
+    {"id": "ADR-006", "topic": "Database", "choice": "PostgreSQL, one database for both modules", "reason": "Transactions for payment, unique and check constraints for the catalogue and sale invariants, and grouped report queries", "alternatives": ["MySQL", "SQLite", "MongoDB"], "drivers": ["REQ-007", "REQ-010", "NFR-003"], "decided_by": "user"},
+    {"id": "ADR-007", "topic": "Money arithmetic", "choice": "Every amount is a whole number of rupiah: bigint columns in PostgreSQL and integers in JSON. A Money value object in the domain does all arithmetic; percentages are kept as basis points (10% = 1000) and a percentage discount is round-half-up(base x basisPoints / 10000), computed with BigInt intermediates so no product loses precision. Derived amounts (line discount, line total, subtotal, sale discount, total) are computed by the domain and stored", "reason": "Totals never drift and the report sums stored values to the rupiah (ACC-021)", "alternatives": ["Decimal library with fractional amounts", "Recompute amounts on every read"], "drivers": ["NFR-003", "REQ-005", "REQ-006", "REQ-010"], "decided_by": "proposed"},
+    {"id": "ADR-008", "topic": "Sale aggregate and transactions", "choice": "Sale is the aggregate root that owns its lines and its payment. Every command loads the sale with a row lock (SELECT ... FOR UPDATE), applies one change through the root and saves the sale, its lines and its payment in one transaction", "reason": "Invariants such as 'a paid sale is final' and 'exactly one payment' hold even if the web and tablet apps act on the same sale at once; one transaction changes one aggregate", "alternatives": ["Optimistic locking with a version column", "Separate payment aggregate"], "drivers": ["REQ-004", "REQ-007", "REQ-008", "NFR-003"], "decided_by": "proposed"},
+    {"id": "ADR-009", "topic": "Catalogue and Sales boundary", "choice": "Two modules, Catalogue (DOM-001) and Sales (DOM-002). Sales reads SKUs only through a CatalogueLookup port whose adapter returns a SKU snapshot (id, code, name, category name, selling price, active); the snapshot is copied into the sale line. Sales references a SKU only by id", "reason": "Catalogue changes never alter recorded sales (ACC-005, ACC-011), and Sales does not depend on Catalogue internals", "alternatives": ["One shared module", "Sales reading the SKU table directly"], "drivers": ["REQ-001", "REQ-003", "REQ-004", "REQ-010"], "decided_by": "proposed"},
+    {"id": "ADR-010", "topic": "Code structure", "choice": "Clean Architecture in the backend: domain, application (use cases and ports), adapters, infrastructure, with the domain split into the Catalogue and Sales modules", "reason": "Sale invariants are tested without a database or framework, and the future extensions become ports", "alternatives": ["Hexagonal", "Simple layers (controller, service, repository)"], "drivers": ["REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-008"], "decided_by": "user"},
+    {"id": "ADR-011", "topic": "Contracts for future extensions", "choice": "The application layer defines four outbound ports: ReceiptPrinter, IngredientUsage, PaymentTerminal and AccountingExport, each with a not-implemented adapter bound in the composition root. No MVP use case calls them. The public API for other systems is a future inbound adapter: it will call the same use cases under its own base path and security scheme; no endpoint or key is built now", "reason": "The constraints ask for contracts without working implementations; keeping them out of MVP flows means a missing implementation can never block a sale", "alternatives": ["No contracts until needed", "Call the ports from use cases with no-op adapters"], "drivers": ["REQ-007", "REQ-009", "REQ-010"], "decided_by": "proposed"},
+    {"id": "ADR-012", "topic": "Authentication", "choice": "Password sign-in of the single owner creates one opaque server session stored in PostgreSQL. The web app receives it in an HTTP-only, Secure, SameSite=Strict cookie; the tablet app receives the token in the response body, keeps it in the operating system's secure storage and sends it as 'Authorization: Bearer <token>'. Both look up the same session store, so signing out revokes it everywhere. No roles", "reason": "One user, one session store, easy revocation (NFR-005); cookies suit the browser, a header suits the native app", "alternatives": ["JWT access and refresh tokens", "External identity provider", "The same cookie in both apps"], "drivers": ["NFR-005"], "decided_by": "user"},
+    {"id": "ADR-013", "topic": "Owner credential and session storage", "choice": "The owner's password hash is configuration (environment variable OWNER_PASSWORD_HASH), set when deploying; there is no user table because the PRD has no user entity. Sessions are kept in a session-store table owned by the session adapter (infrastructure), outside the domain data model, with an idle timeout of 12 hours and an absolute lifetime of 30 days", "reason": "One owner and no roles (NFR-004, NFR-005); no domain entity is invented for authentication", "alternatives": ["Owner table with password change screens", "Stateless signed tokens"], "drivers": ["NFR-004", "NFR-005", "ADR-012"], "decided_by": "proposed"},
+    {"id": "ADR-014", "topic": "Communication", "choice": "HTTPS request and response with JSON only. No WebSocket, Server-Sent Events, queue or webhooks", "reason": "One user at one till needs no live updates; the payment gateway and public API are contracts only", "alternatives": ["WebSocket", "Server-Sent Events", "Webhooks"], "drivers": ["NFR-004"], "decided_by": "user"},
+    {"id": "ADR-015", "topic": "Backend cache", "choice": "No cache", "reason": "One user; PostgreSQL answers one day of sales directly", "alternatives": ["Redis", "Memcached"], "drivers": ["NFR-004"], "decided_by": "user"},
+    {"id": "ADR-016", "topic": "Report day", "choice": "All times are stored as UTC (timestamptz). A report day is always Western Indonesia Time (Asia/Jakarta, UTC+7): a sale belongs to the day from 00:00 to 24:00 WIB in which it was paid. The time zone is one domain constant used by the report and sale list", "reason": "Chosen by the user; one shop and Indonesia does not use daylight saving time", "alternatives": ["Configured shop time zone", "Time zone of the device opening the report"], "drivers": ["REQ-010", "NFR-004"], "decided_by": "user"},
+    {"id": "ADR-017", "topic": "Sale discount in per-SKU and per-category totals", "choice": "When a sale is paid, the domain allocates the sale discount across its lines in proportion to their line totals, using the largest-remainder method so the shares add up exactly, and stores each line's net amount (line total minus its share). The report sums net amounts per SKU and per category, so those totals add up to the day's total", "reason": "ACC-033 asks for the amount per SKU after discounts, and NFR-003 requires totals that reconcile to the rupiah", "alternatives": ["Per-SKU amounts after line discounts only, with the sale discount shown separately"], "drivers": ["REQ-010", "NFR-003", "ADR-007"], "decided_by": "proposed"},
+    {"id": "ADR-018", "topic": "Deployment", "choice": "A managed app platform (PaaS) runs the API and serves the built web app from the same origin, with a managed PostgreSQL database. The tablet app is built with Expo's build service and distributed to the owner's Android tablet and iPad. The provider and region are chosen when setting up hosting", "reason": "Least operations for one owner; the same origin keeps the session cookie first-party and needs no CORS for the web app", "alternatives": ["Containers on a managed container service", "A single cloud virtual machine", "A computer in the shop"], "drivers": ["NFR-002", "NFR-004", "NFR-005"], "decided_by": "user"},
+    {"id": "ADR-019", "topic": "Lost connection", "choice": "No offline mode. Both clients check connectivity and treat a failed request as not recorded, telling the owner so. After a payment request fails without a response, the client reloads the sale to show its true status before offering to try again", "reason": "NFR-002 requires an internet connection and a clear message; reloading avoids reporting a sale as unpaid when the server already committed it", "alternatives": ["Idempotency keys on every write", "Offline queue with later sync"], "drivers": ["NFR-002", "REQ-007"], "decided_by": "proposed"},
+    {"id": "ADR-020", "topic": "Sale number", "choice": "A PostgreSQL sequence assigns each sale a unique, increasing number when the sale is started; it is shown on screen and on the receipt", "reason": "A short unique number the owner can read out or search for (ACC-029, ACC-030)", "alternatives": ["Per-day counter", "Show the UUID"], "drivers": ["REQ-009"], "decided_by": "proposed"}
+  ],
+  "stack": {
+    "frontend": "React with Vite (responsive web app); React Native with Expo (tablet app for Android and iPad)",
+    "backend": "NestJS on Node.js (TypeScript)",
+    "databases": ["PostgreSQL"],
+    "cache": null,
+    "protocols": ["https"],
+    "deployment": "Managed app platform (PaaS) with managed PostgreSQL; web app served from the API origin; tablet app built with Expo's build service",
+    "repo_layout": "monorepo"
+  },
+  "services": [],
+  "structure": {
+    "style": "clean-architecture",
+    "layers": [
+      {"app": "backend", "name": "domain", "responsibility": "Catalogue module (SKU, Category, their invariants) and Sales module (Sale aggregate with Sale line and Payment, Discount and Money value objects, sale discount allocation). No framework, ORM or HTTP code", "path": null, "may_depend_on": []},
+      {"app": "backend", "name": "application", "responsibility": "Use cases USC-001 to USC-023, transaction boundaries, and the ports they need: SkuRepository, CategoryRepository, SaleRepository, CatalogueLookup, DailySalesReportQuery, SaleNumberGenerator, Clock, PasswordVerifier, SessionStore, plus the extension ports ReceiptPrinter, IngredientUsage, PaymentTerminal and AccountingExport", "path": null, "may_depend_on": ["domain"]},
+      {"app": "backend", "name": "adapters", "responsibility": "HTTP controllers that parse a request, call one use case and map the result to api-contract DTOs; PostgreSQL repositories and the report query; CatalogueLookup adapter; session store; not-implemented extension adapters", "path": null, "may_depend_on": ["application", "domain", "api-contract"]},
+      {"app": "backend", "name": "infrastructure", "responsibility": "NestJS modules as the single composition root, database connection and migrations, configuration loading, password hashing, logging", "path": null, "may_depend_on": ["adapters", "application", "domain"]},
+      {"app": "backend", "name": "api-contract", "responsibility": "Shared package used by the API, the web app and the tablet app: request and response DTO types and their validation schemas. No domain rules", "path": null, "may_depend_on": []},
+      {"app": "frontend", "name": "web-features", "responsibility": "Web app screens and data hooks per feature: sign-in, till (sale, discounts, payment, receipt), catalogue (SKUs, categories), daily report. No business rules beyond input validation from api-contract", "path": null, "may_depend_on": ["web-ui", "web-api-client", "api-contract"]},
+      {"app": "frontend", "name": "web-ui", "responsibility": "Reusable touch-friendly presentational components for the web app, without business rules", "path": null, "may_depend_on": []},
+      {"app": "frontend", "name": "web-api-client", "responsibility": "Typed calls to the API with the session cookie; maps network failures to a 'not recorded' state (ADR-019)", "path": null, "may_depend_on": ["api-contract"]},
+      {"app": "frontend", "name": "tablet-features", "responsibility": "Tablet app screens per feature: sign-in, till, catalogue, daily report", "path": null, "may_depend_on": ["tablet-ui", "tablet-api-client", "api-contract"]},
+      {"app": "frontend", "name": "tablet-ui", "responsibility": "Reusable presentational components for the tablet app, without business rules", "path": null, "may_depend_on": []},
+      {"app": "frontend", "name": "tablet-api-client", "responsibility": "Typed calls to the API with the bearer session token read from secure storage; maps network failures to a 'not recorded' state (ADR-019)", "path": null, "may_depend_on": ["api-contract"]}
+    ]
+  },
+  "use_cases": [
+    {"id": "USC-001", "name": "Create SKU", "requirements": ["REQ-001"], "entities": ["ENT-001", "ENT-002"]},
+    {"id": "USC-002", "name": "Change SKU", "requirements": ["REQ-001"], "entities": ["ENT-001", "ENT-002"]},
+    {"id": "USC-003", "name": "Change SKU availability", "requirements": ["REQ-003"], "entities": ["ENT-001"]},
+    {"id": "USC-004", "name": "Browse SKUs", "requirements": ["REQ-001", "REQ-003"], "entities": ["ENT-001", "ENT-002"]},
+    {"id": "USC-005", "name": "Find SKU to sell", "requirements": ["REQ-003", "REQ-004"], "entities": ["ENT-001", "ENT-002"]},
+    {"id": "USC-006", "name": "Create category", "requirements": ["REQ-002"], "entities": ["ENT-002"]},
+    {"id": "USC-007", "name": "Rename category", "requirements": ["REQ-002"], "entities": ["ENT-002"]},
+    {"id": "USC-008", "name": "Remove category", "requirements": ["REQ-002"], "entities": ["ENT-002", "ENT-001"]},
+    {"id": "USC-009", "name": "List categories", "requirements": ["REQ-002"], "entities": ["ENT-002"]},
+    {"id": "USC-010", "name": "Start sale", "requirements": ["REQ-004"], "entities": ["ENT-003"]},
+    {"id": "USC-011", "name": "Add SKU to sale", "requirements": ["REQ-003", "REQ-004", "REQ-008"], "entities": ["ENT-001", "ENT-003", "ENT-004"]},
+    {"id": "USC-012", "name": "Change line quantity", "requirements": ["REQ-004", "REQ-008"], "entities": ["ENT-003", "ENT-004"]},
+    {"id": "USC-013", "name": "Remove line", "requirements": ["REQ-004", "REQ-008"], "entities": ["ENT-003", "ENT-004"]},
+    {"id": "USC-014", "name": "Discount line", "requirements": ["REQ-005", "REQ-008"], "entities": ["ENT-003", "ENT-004"]},
+    {"id": "USC-015", "name": "Discount sale", "requirements": ["REQ-006", "REQ-008"], "entities": ["ENT-003"]},
+    {"id": "USC-016", "name": "Record payment", "requirements": ["REQ-007", "REQ-008", "REQ-009"], "entities": ["ENT-003", "ENT-004", "ENT-005"]},
+    {"id": "USC-017", "name": "Cancel sale", "requirements": ["REQ-008"], "entities": ["ENT-003"]},
+    {"id": "USC-018", "name": "Show receipt", "requirements": ["REQ-009"], "entities": ["ENT-003", "ENT-004", "ENT-005"]},
+    {"id": "USC-019", "name": "Find sales", "requirements": ["REQ-004", "REQ-009"], "entities": ["ENT-003", "ENT-004", "ENT-005"]},
+    {"id": "USC-020", "name": "Report daily sales", "requirements": ["REQ-010"], "entities": ["ENT-003", "ENT-004", "ENT-005"]},
+    {"id": "USC-021", "name": "Sign in", "requirements": [], "entities": []},
+    {"id": "USC-022", "name": "Sign out", "requirements": [], "entities": []},
+    {"id": "USC-023", "name": "Check session", "requirements": [], "entities": []}
+  ],
+  "data_model": [
+    {"name": "categories", "database": "PostgreSQL", "entity": "ENT-002", "fields": [
+      {"name": "id", "type": "uuid", "nullable": false, "unique": true, "references": null},
+      {"name": "name", "type": "text, 1-50 characters", "nullable": false, "unique": true, "references": null},
+      {"name": "created_at", "type": "timestamptz", "nullable": false, "unique": false, "references": null},
+      {"name": "updated_at", "type": "timestamptz", "nullable": false, "unique": false, "references": null}
+    ], "indexes": ["primary key (id)", "unique (lower(name))"], "access_policies": []},
+    {"name": "skus", "database": "PostgreSQL", "entity": "ENT-001", "fields": [
+      {"name": "id", "type": "uuid", "nullable": false, "unique": true, "references": null},
+      {"name": "code", "type": "text, 1-32 characters", "nullable": false, "unique": true, "references": null},
+      {"name": "name", "type": "text, 1-100 characters", "nullable": false, "unique": false, "references": null},
+      {"name": "selling_price", "type": "bigint, whole IDR, CHECK (selling_price BETWEEN 0 AND 100000000)", "nullable": false, "unique": false, "references": null},
+      {"name": "barcode", "type": "text, 1-64 characters", "nullable": true, "unique": true, "references": null},
+      {"name": "category_id", "type": "uuid", "nullable": true, "unique": false, "references": "categories.id"},
+      {"name": "active", "type": "boolean, default true", "nullable": false, "unique": false, "references": null},
+      {"name": "created_at", "type": "timestamptz", "nullable": false, "unique": false, "references": null},
+      {"name": "updated_at", "type": "timestamptz", "nullable": false, "unique": false, "references": null}
+    ], "indexes": ["primary key (id)", "unique (code)", "unique (barcode) where barcode is not null", "category_id", "lower(name)"], "access_policies": []},
+    {"name": "sales", "database": "PostgreSQL", "entity": "ENT-003", "fields": [
+      {"name": "id", "type": "uuid", "nullable": false, "unique": true, "references": null},
+      {"name": "sale_number", "type": "bigint, from sequence sale_number_seq", "nullable": false, "unique": true, "references": null},
+      {"name": "status", "type": "text (open | paid | cancelled)", "nullable": false, "unique": false, "references": null},
+      {"name": "subtotal", "type": "bigint, whole IDR, CHECK (subtotal >= 0)", "nullable": false, "unique": false, "references": null},
+      {"name": "discount_kind", "type": "text (percentage | amount)", "nullable": true, "unique": false, "references": null},
+      {"name": "discount_value", "type": "bigint: basis points 1-10000 for percentage, whole IDR >= 1 for amount; null when discount_kind is null", "nullable": true, "unique": false, "references": null},
+      {"name": "discount_amount", "type": "bigint, whole IDR, default 0, CHECK (discount_amount BETWEEN 0 AND subtotal)", "nullable": false, "unique": false, "references": null},
+      {"name": "total", "type": "bigint, whole IDR, CHECK (total = subtotal - discount_amount)", "nullable": false, "unique": false, "references": null},
+      {"name": "started_at", "type": "timestamptz", "nullable": false, "unique": false, "references": null},
+      {"name": "paid_at", "type": "timestamptz, set exactly when status = paid", "nullable": true, "unique": false, "references": null},
+      {"name": "cancelled_at", "type": "timestamptz, set exactly when status = cancelled", "nullable": true, "unique": false, "references": null}
+    ], "indexes": ["primary key (id)", "unique (sale_number)", "(status, started_at)", "paid_at where status = 'paid'"], "access_policies": []},
+    {"name": "sale_lines", "database": "PostgreSQL", "entity": "ENT-004", "fields": [
+      {"name": "id", "type": "uuid", "nullable": false, "unique": true, "references": null},
+      {"name": "sale_id", "type": "uuid, on delete restrict", "nullable": false, "unique": false, "references": "sales.id"},
+      {"name": "position", "type": "integer, order of the line on the sale", "nullable": false, "unique": false, "references": null},
+      {"name": "sku_id", "type": "uuid", "nullable": false, "unique": false, "references": "skus.id"},
+      {"name": "sku_code", "type": "text, copied from the SKU", "nullable": false, "unique": false, "references": null},
+      {"name": "sku_name", "type": "text, copied from the SKU", "nullable": false, "unique": false, "references": null},
+      {"name": "category_name", "type": "text, copied from the SKU's category; null when it had none", "nullable": true, "unique": false, "references": null},
+      {"name": "unit_price", "type": "bigint, whole IDR, CHECK (unit_price >= 0)", "nullable": false, "unique": false, "references": null},
+      {"name": "quantity", "type": "integer, CHECK (quantity BETWEEN 1 AND 999)", "nullable": false, "unique": false, "references": null},
+      {"name": "discount_kind", "type": "text (percentage | amount)", "nullable": true, "unique": false, "references": null},
+      {"name": "discount_value", "type": "bigint: basis points 1-10000 for percentage, whole IDR >= 1 for amount; null when discount_kind is null", "nullable": true, "unique": false, "references": null},
+      {"name": "discount_amount", "type": "bigint, whole IDR, default 0, CHECK (discount_amount BETWEEN 0 AND unit_price * quantity)", "nullable": false, "unique": false, "references": null},
+      {"name": "line_total", "type": "bigint, whole IDR, CHECK (line_total = unit_price * quantity - discount_amount)", "nullable": false, "unique": false, "references": null},
+      {"name": "net_amount", "type": "bigint, whole IDR: line total minus its share of the sale discount, set when the sale is paid (ADR-017)", "nullable": true, "unique": false, "references": null}
+    ], "indexes": ["primary key (id)", "unique (sale_id, position)", "sku_id"], "access_policies": []},
+    {"name": "payments", "database": "PostgreSQL", "entity": "ENT-005", "fields": [
+      {"name": "id", "type": "uuid", "nullable": false, "unique": true, "references": null},
+      {"name": "sale_id", "type": "uuid, on delete restrict", "nullable": false, "unique": true, "references": "sales.id"},
+      {"name": "method", "type": "text (cash | card | qr_ewallet)", "nullable": false, "unique": false, "references": null},
+      {"name": "amount_paid", "type": "bigint, whole IDR, equal to the sale total", "nullable": false, "unique": false, "references": null},
+      {"name": "amount_tendered", "type": "bigint, whole IDR; set only for cash, CHECK (amount_tendered >= amount_paid)", "nullable": true, "unique": false, "references": null},
+      {"name": "change_amount", "type": "bigint, whole IDR; set only for cash, CHECK (change_amount = amount_tendered - amount_paid)", "nullable": true, "unique": false, "references": null},
+      {"name": "recorded_at", "type": "timestamptz", "nullable": false, "unique": false, "references": null}
+    ], "indexes": ["primary key (id)", "unique (sale_id)", "method"], "access_policies": []}
+  ],
+  "content_model": [],
+  "api_conventions": {
+    "base_path": "/api",
+    "content_type": "application/json",
+    "error_body": "ErrorBody",
+    "pagination": {"style": "offset", "request_params": ["offset", "limit"], "response_fields": ["items", "total", "offset", "limit"], "default_limit": 50, "max_limit": 200},
+    "security_schemes": [
+      {"name": "sessionCookie", "type": "cookie-session", "description": "Web app: opaque server session created by API-001 (ADR-012). State-changing requests must carry an Origin header matching the app origin", "details": "Cookie pos_session; HttpOnly, Secure, SameSite=Strict, Path=/api"},
+      {"name": "sessionBearer", "type": "bearer-jwt", "description": "Tablet app: the same opaque server session token, returned by API-002 and kept in the operating system's secure storage (ADR-012). It is not a JWT; the server looks it up in the session store", "details": "Header Authorization: Bearer <session token>; bearer format opaque"}
+    ]
+  },
+  "dtos": [
+    {"name": "ErrorBody", "description": "Body of every error response", "fields": [
+      {"name": "code", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "Stable machine-readable code from the endpoint's errors", "example": "sale_not_open"},
+      {"name": "message", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "Human-readable explanation", "example": "Sale 1042 is already paid and cannot be changed"},
+      {"name": "fieldErrors", "type": "FieldError[]", "required": false, "nullable": false, "constraints": [], "description": "Per-field problems for validation errors", "example": null},
+      {"name": "requestId", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "Correlates the error with server logs", "example": "req_7Hk2p9"}
+    ]},
+    {"name": "FieldError", "description": "One invalid field", "fields": [
+      {"name": "field", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "Field path", "example": "sellingPrice"},
+      {"name": "message", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "What is wrong", "example": "Must be a whole number of rupiah, 0 or more"}
+    ]},
+    {"name": "SignInRequest", "description": "The owner's password", "fields": [
+      {"name": "password", "type": "string", "required": true, "nullable": false, "constraints": ["1-200 characters"], "description": "Checked against the configured password hash", "example": "<OWNER_PASSWORD>"}
+    ]},
+    {"name": "SessionDto", "description": "The current session of the web app", "fields": [
+      {"name": "signedIn", "type": "boolean", "required": true, "nullable": false, "constraints": ["always true"], "description": "", "example": true},
+      {"name": "expiresAt", "type": "date-time", "required": true, "nullable": false, "constraints": [], "description": "When the session ends if unused (idle timeout) or at its absolute lifetime, whichever is earlier", "example": "2026-12-02T15:00:00Z"}
+    ]},
+    {"name": "SessionTokenDto", "description": "A new session for the tablet app", "fields": [
+      {"name": "token", "type": "string", "required": true, "nullable": false, "constraints": ["opaque, 43 characters"], "description": "Send as 'Authorization: Bearer <token>'; store only in secure storage", "example": "<SESSION_TOKEN>"},
+      {"name": "expiresAt", "type": "date-time", "required": true, "nullable": false, "constraints": [], "description": "", "example": "2026-12-02T15:00:00Z"}
+    ]},
+    {"name": "CategoryDto", "description": "A category", "fields": [
+      {"name": "id", "type": "uuid", "required": true, "nullable": false, "constraints": [], "description": "", "example": "0f6b2c1a-7d3e-4a59-9b8c-1e2d3f4a5b6c"},
+      {"name": "name", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "", "example": "Drinks"},
+      {"name": "skuCount", "type": "integer", "required": true, "nullable": false, "constraints": ["min 0"], "description": "Number of SKUs in the category, active or not", "example": 12}
+    ]},
+    {"name": "CategoryList", "description": "All categories, sorted by name", "fields": [
+      {"name": "items", "type": "CategoryDto[]", "required": true, "nullable": false, "constraints": [], "description": "", "example": null}
+    ]},
+    {"name": "NewCategoryRequest", "description": "Create a category", "fields": [
+      {"name": "name", "type": "string", "required": true, "nullable": false, "constraints": ["1-50 characters after trimming", "unique, ignoring case"], "description": "", "example": "Drinks"}
+    ]},
+    {"name": "CategoryPatchRequest", "description": "Rename a category; recorded sales keep the old name", "fields": [
+      {"name": "name", "type": "string", "required": true, "nullable": false, "constraints": ["1-50 characters after trimming", "unique, ignoring case"], "description": "", "example": "Cold drinks"}
+    ]},
+    {"name": "SkuDto", "description": "A SKU as returned by the API", "fields": [
+      {"name": "id", "type": "uuid", "required": true, "nullable": false, "constraints": [], "description": "", "example": "8a1f0c2d-3b4e-4c5f-8d6e-7f8091a2b3c4"},
+      {"name": "code", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "Unique code", "example": "DRK-01"},
+      {"name": "name", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "", "example": "Iced Tea"},
+      {"name": "sellingPrice", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "", "example": 12000},
+      {"name": "barcode", "type": "string", "required": true, "nullable": true, "constraints": [], "description": "", "example": "8991234567890"},
+      {"name": "categoryId", "type": "uuid", "required": true, "nullable": true, "constraints": [], "description": "Null when the SKU has no category", "example": "0f6b2c1a-7d3e-4a59-9b8c-1e2d3f4a5b6c"},
+      {"name": "categoryName", "type": "string", "required": true, "nullable": true, "constraints": [], "description": "", "example": "Drinks"},
+      {"name": "active", "type": "boolean", "required": true, "nullable": false, "constraints": [], "description": "Whether it can be added to a sale", "example": true},
+      {"name": "updatedAt", "type": "date-time", "required": true, "nullable": false, "constraints": [], "description": "", "example": "2026-12-01T02:30:00Z"}
+    ]},
+    {"name": "SkuPage", "description": "One page of SKUs, sorted by name", "fields": [
+      {"name": "items", "type": "SkuDto[]", "required": true, "nullable": false, "constraints": [], "description": "", "example": null},
+      {"name": "total", "type": "integer", "required": true, "nullable": false, "constraints": ["min 0"], "description": "Number of SKUs matching the filters", "example": 48},
+      {"name": "offset", "type": "integer", "required": true, "nullable": false, "constraints": ["min 0"], "description": "", "example": 0},
+      {"name": "limit", "type": "integer", "required": true, "nullable": false, "constraints": ["1-200"], "description": "", "example": 50}
+    ]},
+    {"name": "NewSkuRequest", "description": "Create a SKU; it starts active", "fields": [
+      {"name": "code", "type": "string", "required": true, "nullable": false, "constraints": ["1-32 characters", "letters, digits and hyphens", "unique"], "description": "", "example": "DRK-01"},
+      {"name": "name", "type": "string", "required": true, "nullable": false, "constraints": ["1-100 characters after trimming"], "description": "", "example": "Iced Tea"},
+      {"name": "sellingPrice", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "0-100000000"], "description": "", "example": 12000},
+      {"name": "barcode", "type": "string", "required": false, "nullable": true, "constraints": ["1-64 characters", "no spaces", "unique when given"], "description": "", "example": "8991234567890"},
+      {"name": "categoryId", "type": "uuid", "required": false, "nullable": true, "constraints": ["an existing category"], "description": "", "example": "0f6b2c1a-7d3e-4a59-9b8c-1e2d3f4a5b6c"}
+    ]},
+    {"name": "SkuPatchRequest", "description": "Change a SKU; only the fields given change. A new price applies to new sale lines only", "fields": [
+      {"name": "code", "type": "string", "required": false, "nullable": false, "constraints": ["1-32 characters", "letters, digits and hyphens", "unique"], "description": "", "example": "DRK-01"},
+      {"name": "name", "type": "string", "required": false, "nullable": false, "constraints": ["1-100 characters after trimming"], "description": "", "example": "Iced Tea"},
+      {"name": "sellingPrice", "type": "integer", "required": false, "nullable": false, "constraints": ["whole IDR", "0-100000000"], "description": "", "example": 13000},
+      {"name": "barcode", "type": "string", "required": false, "nullable": true, "constraints": ["1-64 characters", "no spaces", "unique when given"], "description": "Null removes the barcode", "example": null},
+      {"name": "categoryId", "type": "uuid", "required": false, "nullable": true, "constraints": ["an existing category"], "description": "Null removes the SKU from its category", "example": null}
+    ]},
+    {"name": "SkuAvailabilityRequest", "description": "Offer a SKU for sale again or hide it from sale", "fields": [
+      {"name": "active", "type": "boolean", "required": true, "nullable": false, "constraints": [], "description": "", "example": false}
+    ]},
+    {"name": "SellableSkuDto", "description": "An active SKU found at the till", "fields": [
+      {"name": "id", "type": "uuid", "required": true, "nullable": false, "constraints": [], "description": "", "example": "8a1f0c2d-3b4e-4c5f-8d6e-7f8091a2b3c4"},
+      {"name": "code", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "", "example": "DRK-01"},
+      {"name": "name", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "", "example": "Iced Tea"},
+      {"name": "sellingPrice", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR"], "description": "", "example": 12000},
+      {"name": "barcode", "type": "string", "required": true, "nullable": true, "constraints": [], "description": "", "example": "8991234567890"},
+      {"name": "categoryName", "type": "string", "required": true, "nullable": true, "constraints": [], "description": "", "example": "Drinks"}
+    ]},
+    {"name": "SellableSkuList", "description": "Active SKUs matching the search, best matches first", "fields": [
+      {"name": "items", "type": "SellableSkuDto[]", "required": true, "nullable": false, "constraints": ["at most 20"], "description": "Empty when nothing matches", "example": null}
+    ]},
+    {"name": "DiscountDto", "description": "A discount as typed in by the owner", "fields": [
+      {"name": "kind", "type": "enum(percentage|amount)", "required": true, "nullable": false, "constraints": [], "description": "", "example": "percentage"},
+      {"name": "value", "type": "number", "required": true, "nullable": false, "constraints": ["percentage: more than 0 and at most 100, at most 2 decimals", "amount: whole IDR, min 1"], "description": "Percent for percentage, rupiah for amount", "example": 10}
+    ]},
+    {"name": "DiscountRequest", "description": "Give or replace a discount on a line or on the whole sale", "fields": [
+      {"name": "kind", "type": "enum(percentage|amount)", "required": true, "nullable": false, "constraints": [], "description": "", "example": "amount"},
+      {"name": "value", "type": "number", "required": true, "nullable": false, "constraints": ["percentage: more than 0 and at most 100, at most 2 decimals", "amount: whole IDR, min 1, not more than the line amount or the subtotal"], "description": "Percent for percentage, rupiah for amount", "example": 5000}
+    ]},
+    {"name": "SaleLineDto", "description": "One line of a sale with the SKU details copied when it was added", "fields": [
+      {"name": "id", "type": "uuid", "required": true, "nullable": false, "constraints": [], "description": "", "example": "c3d4e5f6-0718-4293-a4b5-c6d7e8f90a1b"},
+      {"name": "skuId", "type": "uuid", "required": true, "nullable": false, "constraints": [], "description": "", "example": "8a1f0c2d-3b4e-4c5f-8d6e-7f8091a2b3c4"},
+      {"name": "skuCode", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "", "example": "DRK-01"},
+      {"name": "skuName", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "", "example": "Iced Tea"},
+      {"name": "categoryName", "type": "string", "required": true, "nullable": true, "constraints": [], "description": "", "example": "Drinks"},
+      {"name": "unitPrice", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR"], "description": "Selling price when the line was added", "example": 12000},
+      {"name": "quantity", "type": "integer", "required": true, "nullable": false, "constraints": ["1-999"], "description": "", "example": 2},
+      {"name": "discount", "type": "DiscountDto", "required": true, "nullable": true, "constraints": [], "description": "Null when the line has no discount", "example": null},
+      {"name": "discountAmount", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "", "example": 0},
+      {"name": "lineTotal", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "Unit price times quantity minus the line discount", "example": 24000}
+    ]},
+    {"name": "PaymentDto", "description": "How a sale was paid", "fields": [
+      {"name": "method", "type": "enum(cash|card|qr_ewallet)", "required": true, "nullable": false, "constraints": [], "description": "", "example": "cash"},
+      {"name": "amountPaid", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR"], "description": "Equal to the sale total", "example": 45000},
+      {"name": "amountTendered", "type": "integer", "required": true, "nullable": true, "constraints": ["whole IDR"], "description": "Cash handed over; null for card and QR / e-wallet", "example": 50000},
+      {"name": "change", "type": "integer", "required": true, "nullable": true, "constraints": ["whole IDR", "min 0"], "description": "Cash given back; null for card and QR / e-wallet", "example": 5000}
+    ]},
+    {"name": "SaleDto", "description": "A sale with its lines, discounts and, once paid, its payment", "fields": [
+      {"name": "id", "type": "uuid", "required": true, "nullable": false, "constraints": [], "description": "", "example": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"},
+      {"name": "saleNumber", "type": "integer", "required": true, "nullable": false, "constraints": ["min 1"], "description": "", "example": 1042},
+      {"name": "status", "type": "enum(open|paid|cancelled)", "required": true, "nullable": false, "constraints": [], "description": "", "example": "open"},
+      {"name": "lines", "type": "SaleLineDto[]", "required": true, "nullable": false, "constraints": [], "description": "In the order they were added", "example": null},
+      {"name": "subtotal", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "Sum of the line totals", "example": 50000},
+      {"name": "discount", "type": "DiscountDto", "required": true, "nullable": true, "constraints": [], "description": "Sale discount; null when none", "example": null},
+      {"name": "discountAmount", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "", "example": 5000},
+      {"name": "total", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "Subtotal minus the sale discount", "example": 45000},
+      {"name": "startedAt", "type": "date-time", "required": true, "nullable": false, "constraints": [], "description": "", "example": "2026-12-02T03:10:00Z"},
+      {"name": "paidAt", "type": "date-time", "required": true, "nullable": true, "constraints": [], "description": "", "example": null},
+      {"name": "cancelledAt", "type": "date-time", "required": true, "nullable": true, "constraints": [], "description": "", "example": null},
+      {"name": "payment", "type": "PaymentDto", "required": true, "nullable": true, "constraints": [], "description": "Null until the sale is paid", "example": null}
+    ]},
+    {"name": "SaleSummaryDto", "description": "A sale in a list", "fields": [
+      {"name": "id", "type": "uuid", "required": true, "nullable": false, "constraints": [], "description": "", "example": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"},
+      {"name": "saleNumber", "type": "integer", "required": true, "nullable": false, "constraints": [], "description": "", "example": 1042},
+      {"name": "status", "type": "enum(open|paid|cancelled)", "required": true, "nullable": false, "constraints": [], "description": "", "example": "paid"},
+      {"name": "lineCount", "type": "integer", "required": true, "nullable": false, "constraints": ["min 0"], "description": "", "example": 3},
+      {"name": "total", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR"], "description": "", "example": 45000},
+      {"name": "paymentMethod", "type": "enum(cash|card|qr_ewallet)", "required": true, "nullable": true, "constraints": [], "description": "Null unless paid", "example": "cash"},
+      {"name": "startedAt", "type": "date-time", "required": true, "nullable": false, "constraints": [], "description": "", "example": "2026-12-02T03:10:00Z"},
+      {"name": "paidAt", "type": "date-time", "required": true, "nullable": true, "constraints": [], "description": "", "example": "2026-12-02T03:14:00Z"}
+    ]},
+    {"name": "SaleSummaryPage", "description": "One page of sales, newest first", "fields": [
+      {"name": "items", "type": "SaleSummaryDto[]", "required": true, "nullable": false, "constraints": [], "description": "", "example": null},
+      {"name": "total", "type": "integer", "required": true, "nullable": false, "constraints": ["min 0"], "description": "", "example": 37},
+      {"name": "offset", "type": "integer", "required": true, "nullable": false, "constraints": ["min 0"], "description": "", "example": 0},
+      {"name": "limit", "type": "integer", "required": true, "nullable": false, "constraints": ["1-200"], "description": "", "example": 50}
+    ]},
+    {"name": "AddLineRequest", "description": "Add an active SKU to an open sale", "fields": [
+      {"name": "skuId", "type": "uuid", "required": true, "nullable": false, "constraints": ["an active SKU"], "description": "", "example": "8a1f0c2d-3b4e-4c5f-8d6e-7f8091a2b3c4"},
+      {"name": "quantity", "type": "integer", "required": true, "nullable": false, "constraints": ["whole number", "1-999"], "description": "", "example": 2}
+    ]},
+    {"name": "LineQuantityRequest", "description": "Change the quantity of a line", "fields": [
+      {"name": "quantity", "type": "integer", "required": true, "nullable": false, "constraints": ["whole number", "1-999"], "description": "", "example": 3}
+    ]},
+    {"name": "RecordPaymentRequest", "description": "Pay the whole sale by one method", "fields": [
+      {"name": "method", "type": "enum(cash|card|qr_ewallet)", "required": true, "nullable": false, "constraints": [], "description": "Exactly one method per sale", "example": "cash"},
+      {"name": "amountTendered", "type": "integer", "required": false, "nullable": false, "constraints": ["required for cash, not allowed otherwise", "whole IDR", "at least the sale total"], "description": "Cash handed over by the customer", "example": 50000}
+    ]},
+    {"name": "ReceiptDto", "description": "The on-screen receipt of a paid sale", "fields": [
+      {"name": "saleId", "type": "uuid", "required": true, "nullable": false, "constraints": [], "description": "", "example": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"},
+      {"name": "saleNumber", "type": "integer", "required": true, "nullable": false, "constraints": [], "description": "", "example": 1042},
+      {"name": "paidAt", "type": "date-time", "required": true, "nullable": false, "constraints": [], "description": "Shown in WIB", "example": "2026-12-02T03:14:00Z"},
+      {"name": "timeZone", "type": "string", "required": true, "nullable": false, "constraints": ["always Asia/Jakarta"], "description": "Time zone to show paidAt in (ADR-016)", "example": "Asia/Jakarta"},
+      {"name": "lines", "type": "SaleLineDto[]", "required": true, "nullable": false, "constraints": ["at least 1"], "description": "", "example": null},
+      {"name": "subtotal", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR"], "description": "", "example": 50000},
+      {"name": "discount", "type": "DiscountDto", "required": true, "nullable": true, "constraints": [], "description": "Sale discount; null when none", "example": null},
+      {"name": "discountAmount", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR"], "description": "", "example": 5000},
+      {"name": "total", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR"], "description": "", "example": 45000},
+      {"name": "payment", "type": "PaymentDto", "required": true, "nullable": false, "constraints": [], "description": "", "example": null}
+    ]},
+    {"name": "PaymentMethodTotalDto", "description": "Day total for one payment method", "fields": [
+      {"name": "method", "type": "enum(cash|card|qr_ewallet)", "required": true, "nullable": false, "constraints": [], "description": "", "example": "cash"},
+      {"name": "saleCount", "type": "integer", "required": true, "nullable": false, "constraints": ["min 0"], "description": "", "example": 2},
+      {"name": "amount", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "", "example": 75000}
+    ]},
+    {"name": "SkuSalesDto", "description": "What one SKU sold on the day, by the code and name copied on the sale lines", "fields": [
+      {"name": "skuCode", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "", "example": "DRK-01"},
+      {"name": "skuName", "type": "string", "required": true, "nullable": false, "constraints": [], "description": "Name on the latest line of the day", "example": "Iced Tea"},
+      {"name": "quantity", "type": "integer", "required": true, "nullable": false, "constraints": ["min 1"], "description": "", "example": 6},
+      {"name": "amount", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "After line discounts and the allocated share of sale discounts (ADR-017)", "example": 68400}
+    ]},
+    {"name": "CategorySalesDto", "description": "What one category sold on the day, by the category name copied on the sale lines", "fields": [
+      {"name": "categoryName", "type": "string", "required": true, "nullable": true, "constraints": [], "description": "Null is the group of SKUs without a category", "example": "Drinks"},
+      {"name": "quantity", "type": "integer", "required": true, "nullable": false, "constraints": ["min 1"], "description": "", "example": 9},
+      {"name": "amount", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "After all discounts (ADR-017)", "example": 98400}
+    ]},
+    {"name": "DailySalesReportDto", "description": "Totals of the sales paid on one WIB day; open and cancelled sales are not counted", "fields": [
+      {"name": "date", "type": "date", "required": true, "nullable": false, "constraints": [], "description": "", "example": "2026-12-02"},
+      {"name": "timeZone", "type": "string", "required": true, "nullable": false, "constraints": ["always Asia/Jakarta"], "description": "", "example": "Asia/Jakarta"},
+      {"name": "saleCount", "type": "integer", "required": true, "nullable": false, "constraints": ["min 0"], "description": "", "example": 3},
+      {"name": "totalSales", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0", "equals the sum of byPaymentMethod, of bySku and of byCategory amounts"], "description": "", "example": 120000},
+      {"name": "lineDiscountTotal", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "", "example": 4000},
+      {"name": "saleDiscountTotal", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "min 0"], "description": "", "example": 5000},
+      {"name": "totalDiscount", "type": "integer", "required": true, "nullable": false, "constraints": ["whole IDR", "lineDiscountTotal + saleDiscountTotal"], "description": "", "example": 9000},
+      {"name": "byPaymentMethod", "type": "PaymentMethodTotalDto[]", "required": true, "nullable": false, "constraints": ["one entry per method: cash, card, qr_ewallet, including zeros"], "description": "", "example": null},
+      {"name": "bySku", "type": "SkuSalesDto[]", "required": true, "nullable": false, "constraints": [], "description": "Sorted by amount, highest first; empty on a day with no paid sales", "example": null},
+      {"name": "byCategory", "type": "CategorySalesDto[]", "required": true, "nullable": false, "constraints": [], "description": "Sorted by name, uncategorised last; empty on a day with no paid sales", "example": null}
+    ]}
+  ],
+  "api": [
+    {"id": "API-001", "protocol": "https", "method": "POST", "path": "/api/session", "use_case": "USC-021", "auth": "public; the web app signs in and receives the session cookie", "security": [], "request": {"path_params": [], "query": [], "headers": [], "body": "SignInRequest"}, "success": {"status": 200, "description": "Signed in; Set-Cookie pos_session", "body": "SessionDto"}, "errors": [
+      {"status": 401, "code": "invalid_credentials", "description": "The password is wrong"},
+      {"status": 422, "code": "validation_failed", "description": "The body breaks a rule; see fieldErrors"},
+      {"status": 429, "code": "too_many_attempts", "description": "Too many failed sign-ins; try again later"}
+    ]},
+    {"id": "API-002", "protocol": "https", "method": "POST", "path": "/api/session/token", "use_case": "USC-021", "auth": "public; the tablet app signs in and receives the session token", "security": [], "request": {"path_params": [], "query": [], "headers": [], "body": "SignInRequest"}, "success": {"status": 201, "description": "Signed in; the token is in the body", "body": "SessionTokenDto"}, "errors": [
+      {"status": 401, "code": "invalid_credentials", "description": "The password is wrong"},
+      {"status": 422, "code": "validation_failed", "description": "The body breaks a rule; see fieldErrors"},
+      {"status": 429, "code": "too_many_attempts", "description": "Too many failed sign-ins; try again later"}
+    ]},
+    {"id": "API-003", "protocol": "https", "method": "GET", "path": "/api/session", "use_case": "USC-023", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [], "headers": [], "body": null}, "success": {"status": 200, "description": "The session is valid", "body": "SessionDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"}
+    ]},
+    {"id": "API-004", "protocol": "https", "method": "DELETE", "path": "/api/session", "use_case": "USC-022", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [], "headers": [], "body": null}, "success": {"status": 204, "description": "Session revoked; the cookie is cleared", "body": null}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"}
+    ]},
+    {"id": "API-005", "protocol": "https", "method": "GET", "path": "/api/categories", "use_case": "USC-009", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [], "headers": [], "body": null}, "success": {"status": 200, "description": "All categories", "body": "CategoryList"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"}
+    ]},
+    {"id": "API-006", "protocol": "https", "method": "POST", "path": "/api/categories", "use_case": "USC-006", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [], "headers": [], "body": "NewCategoryRequest"}, "success": {"status": 201, "description": "Category created", "body": "CategoryDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 409, "code": "category_name_taken", "description": "Another category has this name"},
+      {"status": 422, "code": "validation_failed", "description": "The body breaks a rule; see fieldErrors"}
+    ]},
+    {"id": "API-007", "protocol": "https", "method": "PATCH", "path": "/api/categories/{categoryId}", "use_case": "USC-007", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "categoryId", "type": "uuid", "required": true, "description": "The category"}], "query": [], "headers": [], "body": "CategoryPatchRequest"}, "success": {"status": 200, "description": "Category renamed", "body": "CategoryDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "category_not_found", "description": "No category with this id"},
+      {"status": 409, "code": "category_name_taken", "description": "Another category has this name"},
+      {"status": 422, "code": "validation_failed", "description": "The body or parameters break a rule; see fieldErrors"}
+    ]},
+    {"id": "API-008", "protocol": "https", "method": "DELETE", "path": "/api/categories/{categoryId}", "use_case": "USC-008", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "categoryId", "type": "uuid", "required": true, "description": "The category"}], "query": [], "headers": [], "body": null}, "success": {"status": 204, "description": "Category removed", "body": null}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "category_not_found", "description": "No category with this id"},
+      {"status": 409, "code": "category_has_skus", "description": "The category still has SKUs; the message names their codes (ACC-008)"}
+    ]},
+    {"id": "API-009", "protocol": "https", "method": "GET", "path": "/api/skus", "use_case": "USC-004", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [
+      {"name": "search", "type": "string", "required": false, "description": "Part of the name or code, or the exact barcode; 1-100 characters"},
+      {"name": "categoryId", "type": "uuid", "required": false, "description": "Only SKUs in this category"},
+      {"name": "active", "type": "boolean", "required": false, "description": "Only active (true) or only inactive (false) SKUs"},
+      {"name": "offset", "type": "integer", "required": false, "description": "Min 0, default 0"},
+      {"name": "limit", "type": "integer", "required": false, "description": "1-200, default 50"}
+    ], "headers": [], "body": null}, "success": {"status": 200, "description": "One page of SKUs", "body": "SkuPage"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 422, "code": "validation_failed", "description": "A query parameter breaks a rule; see fieldErrors"}
+    ]},
+    {"id": "API-010", "protocol": "https", "method": "POST", "path": "/api/skus", "use_case": "USC-001", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [], "headers": [], "body": "NewSkuRequest"}, "success": {"status": 201, "description": "SKU created, active", "body": "SkuDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 409, "code": "sku_code_taken", "description": "Another SKU has this code (ACC-002)"},
+      {"status": 409, "code": "barcode_taken", "description": "Another SKU has this barcode (ACC-003)"},
+      {"status": 422, "code": "category_not_found", "description": "categoryId names no category"},
+      {"status": 422, "code": "validation_failed", "description": "The body breaks a rule, such as a missing name or a negative or fractional price; see fieldErrors (ACC-004)"}
+    ]},
+    {"id": "API-011", "protocol": "https", "method": "GET", "path": "/api/skus/{skuId}", "use_case": "USC-004", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "skuId", "type": "uuid", "required": true, "description": "The SKU"}], "query": [], "headers": [], "body": null}, "success": {"status": 200, "description": "The SKU", "body": "SkuDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 404, "code": "sku_not_found", "description": "No SKU with this id"}
+    ]},
+    {"id": "API-012", "protocol": "https", "method": "PATCH", "path": "/api/skus/{skuId}", "use_case": "USC-002", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "skuId", "type": "uuid", "required": true, "description": "The SKU"}], "query": [], "headers": [], "body": "SkuPatchRequest"}, "success": {"status": 200, "description": "SKU updated; recorded sale lines are unchanged (ACC-005)", "body": "SkuDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sku_not_found", "description": "No SKU with this id"},
+      {"status": 409, "code": "sku_code_taken", "description": "Another SKU has this code"},
+      {"status": 409, "code": "barcode_taken", "description": "Another SKU has this barcode"},
+      {"status": 422, "code": "category_not_found", "description": "categoryId names no category"},
+      {"status": 422, "code": "validation_failed", "description": "The body or parameters break a rule; see fieldErrors"}
+    ]},
+    {"id": "API-013", "protocol": "https", "method": "PUT", "path": "/api/skus/{skuId}/availability", "use_case": "USC-003", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "skuId", "type": "uuid", "required": true, "description": "The SKU"}], "query": [], "headers": [], "body": "SkuAvailabilityRequest"}, "success": {"status": 200, "description": "SKU is active or inactive as requested; its sales history is kept", "body": "SkuDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sku_not_found", "description": "No SKU with this id"},
+      {"status": 422, "code": "validation_failed", "description": "The body or parameters break a rule; see fieldErrors"}
+    ]},
+    {"id": "API-014", "protocol": "https", "method": "GET", "path": "/api/sellable-skus", "use_case": "USC-005", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [
+      {"name": "search", "type": "string", "required": false, "description": "Part of the name or code; 1-100 characters. Give search or barcode"},
+      {"name": "barcode", "type": "string", "required": false, "description": "Exact barcode, scanned or typed; 1-64 characters"}
+    ], "headers": [], "body": null}, "success": {"status": 200, "description": "Matching active SKUs only; an empty list means no SKU was found (ACC-009, ACC-015)", "body": "SellableSkuList"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 422, "code": "validation_failed", "description": "Neither search nor barcode was given, or one breaks a rule"}
+    ]},
+    {"id": "API-015", "protocol": "https", "method": "POST", "path": "/api/sales", "use_case": "USC-010", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [], "headers": [], "body": null}, "success": {"status": 201, "description": "New open sale with no lines and a sale number", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"}
+    ]},
+    {"id": "API-016", "protocol": "https", "method": "GET", "path": "/api/sales", "use_case": "USC-019", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [
+      {"name": "status", "type": "enum(open|paid|cancelled)", "required": false, "description": "Only sales with this status"},
+      {"name": "date", "type": "date", "required": false, "description": "Only sales started on this WIB day"},
+      {"name": "saleNumber", "type": "integer", "required": false, "description": "Only the sale with this number"},
+      {"name": "offset", "type": "integer", "required": false, "description": "Min 0, default 0"},
+      {"name": "limit", "type": "integer", "required": false, "description": "1-200, default 50"}
+    ], "headers": [], "body": null}, "success": {"status": 200, "description": "One page of sales, newest first", "body": "SaleSummaryPage"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 422, "code": "validation_failed", "description": "A query parameter breaks a rule; see fieldErrors"}
+    ]},
+    {"id": "API-017", "protocol": "https", "method": "GET", "path": "/api/sales/{saleId}", "use_case": "USC-019", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The sale"}], "query": [], "headers": [], "body": null}, "success": {"status": 200, "description": "The sale in its current state", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"}
+    ]},
+    {"id": "API-018", "protocol": "https", "method": "POST", "path": "/api/sales/{saleId}/lines", "use_case": "USC-011", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The open sale"}], "query": [], "headers": [], "body": "AddLineRequest"}, "success": {"status": 201, "description": "Line added with the SKU's current details; returns the whole sale with new totals", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 409, "code": "sale_not_open", "description": "The sale is paid or cancelled and cannot change (ACC-028)"},
+      {"status": 409, "code": "sku_inactive", "description": "The SKU is inactive and cannot be sold (ACC-009)"},
+      {"status": 422, "code": "sku_not_found", "description": "skuId names no SKU"},
+      {"status": 422, "code": "validation_failed", "description": "The quantity is 0, negative or a fraction, or another rule is broken; the sale does not change (ACC-013)"}
+    ]},
+    {"id": "API-019", "protocol": "https", "method": "PATCH", "path": "/api/sales/{saleId}/lines/{lineId}", "use_case": "USC-012", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The open sale"}, {"name": "lineId", "type": "uuid", "required": true, "description": "A line of that sale"}], "query": [], "headers": [], "body": "LineQuantityRequest"}, "success": {"status": 200, "description": "Quantity changed; returns the whole sale with new totals", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 404, "code": "line_not_found", "description": "The sale has no line with this id"},
+      {"status": 409, "code": "sale_not_open", "description": "The sale is paid or cancelled and cannot change (ACC-028)"},
+      {"status": 422, "code": "discount_exceeds_amount", "description": "A fixed line or sale discount would exceed the new amount; nothing changes"},
+      {"status": 422, "code": "validation_failed", "description": "The quantity is 0, negative or a fraction, or another rule is broken (ACC-013)"}
+    ]},
+    {"id": "API-020", "protocol": "https", "method": "DELETE", "path": "/api/sales/{saleId}/lines/{lineId}", "use_case": "USC-013", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The open sale"}, {"name": "lineId", "type": "uuid", "required": true, "description": "A line of that sale"}], "query": [], "headers": [], "body": null}, "success": {"status": 200, "description": "Line removed; returns the whole sale with new totals", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 404, "code": "line_not_found", "description": "The sale has no line with this id"},
+      {"status": 409, "code": "sale_not_open", "description": "The sale is paid or cancelled and cannot change (ACC-028)"},
+      {"status": 422, "code": "discount_exceeds_amount", "description": "A fixed sale discount would exceed the new subtotal; nothing changes"}
+    ]},
+    {"id": "API-021", "protocol": "https", "method": "PUT", "path": "/api/sales/{saleId}/lines/{lineId}/discount", "use_case": "USC-014", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The open sale"}, {"name": "lineId", "type": "uuid", "required": true, "description": "A line of that sale"}], "query": [], "headers": [], "body": "DiscountRequest"}, "success": {"status": 200, "description": "Line discount given or replaced; returns the whole sale (ACC-016, ACC-017)", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 404, "code": "line_not_found", "description": "The sale has no line with this id"},
+      {"status": 409, "code": "sale_not_open", "description": "The sale is paid or cancelled and cannot change (ACC-028)"},
+      {"status": 422, "code": "discount_exceeds_amount", "description": "A fixed discount above the line amount, or a change that would push a fixed sale discount above the subtotal; the line does not change (ACC-018)"},
+      {"status": 422, "code": "validation_failed", "description": "A percentage above 100 or another rule is broken; the line does not change (ACC-018)"}
+    ]},
+    {"id": "API-022", "protocol": "https", "method": "DELETE", "path": "/api/sales/{saleId}/lines/{lineId}/discount", "use_case": "USC-014", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The open sale"}, {"name": "lineId", "type": "uuid", "required": true, "description": "A line of that sale"}], "query": [], "headers": [], "body": null}, "success": {"status": 200, "description": "Line discount removed; returns the whole sale", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 404, "code": "line_not_found", "description": "The sale has no line with this id"},
+      {"status": 409, "code": "sale_not_open", "description": "The sale is paid or cancelled and cannot change (ACC-028)"}
+    ]},
+    {"id": "API-023", "protocol": "https", "method": "PUT", "path": "/api/sales/{saleId}/discount", "use_case": "USC-015", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The open sale"}], "query": [], "headers": [], "body": "DiscountRequest"}, "success": {"status": 200, "description": "Sale discount given or replaced after line discounts, rounded half up to whole rupiah (ACC-019, ACC-021)", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 409, "code": "sale_not_open", "description": "The sale is paid or cancelled and cannot change (ACC-028)"},
+      {"status": 422, "code": "discount_exceeds_amount", "description": "A fixed discount above the subtotal; the total does not change (ACC-020)"},
+      {"status": 422, "code": "validation_failed", "description": "A percentage above 100 or another rule is broken"}
+    ]},
+    {"id": "API-024", "protocol": "https", "method": "DELETE", "path": "/api/sales/{saleId}/discount", "use_case": "USC-015", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The open sale"}], "query": [], "headers": [], "body": null}, "success": {"status": 200, "description": "Sale discount removed; returns the whole sale", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 409, "code": "sale_not_open", "description": "The sale is paid or cancelled and cannot change (ACC-028)"}
+    ]},
+    {"id": "API-025", "protocol": "https", "method": "POST", "path": "/api/sales/{saleId}/payment", "use_case": "USC-016", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The open sale"}], "query": [], "headers": [], "body": "RecordPaymentRequest"}, "success": {"status": 201, "description": "Sale paid in full by one method and now final; returns the receipt to show on screen (ACC-022, ACC-024, ACC-029)", "body": "ReceiptDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 409, "code": "sale_not_open", "description": "The sale is already paid or is cancelled; a second payment is refused (ACC-026, ACC-028)"},
+      {"status": 409, "code": "sale_has_no_lines", "description": "A sale with no lines cannot be paid (ACC-025)"},
+      {"status": 422, "code": "insufficient_tendered", "description": "Cash tendered is below the total; the sale stays open (ACC-023)"},
+      {"status": 422, "code": "validation_failed", "description": "Unknown method, amountTendered missing for cash or given for card or QR / e-wallet; see fieldErrors"}
+    ]},
+    {"id": "API-026", "protocol": "https", "method": "POST", "path": "/api/sales/{saleId}/cancellation", "use_case": "USC-017", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "The open sale"}], "query": [], "headers": [], "body": null}, "success": {"status": 200, "description": "Sale cancelled and left out of the report (ACC-027)", "body": "SaleDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 403, "code": "origin_rejected", "description": "Cookie request from another origin (CSRF protection)"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 409, "code": "sale_not_open", "description": "Only an open sale can be cancelled; a paid sale is final (ACC-028)"}
+    ]},
+    {"id": "API-027", "protocol": "https", "method": "GET", "path": "/api/sales/{saleId}/receipt", "use_case": "USC-018", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [{"name": "saleId", "type": "uuid", "required": true, "description": "A paid sale"}], "query": [], "headers": [], "body": null}, "success": {"status": 200, "description": "The same receipt as shown at payment (ACC-030)", "body": "ReceiptDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 404, "code": "sale_not_found", "description": "No sale with this id"},
+      {"status": 409, "code": "sale_not_paid", "description": "Only a paid sale has a receipt"}
+    ]},
+    {"id": "API-028", "protocol": "https", "method": "GET", "path": "/api/reports/daily-sales", "use_case": "USC-020", "auth": "signed-in owner", "security": ["sessionCookie", "sessionBearer"], "request": {"path_params": [], "query": [
+      {"name": "date", "type": "date", "required": true, "description": "The WIB day to report on, for example 2026-12-02"}
+    ], "headers": [], "body": null}, "success": {"status": 200, "description": "Totals of the sales paid that day; all zeros when there are none (ACC-031 to ACC-037)", "body": "DailySalesReportDto"}, "errors": [
+      {"status": 401, "code": "unauthenticated", "description": "No valid session"},
+      {"status": 422, "code": "validation_failed", "description": "date is missing or not a valid date"}
+    ]}
+  ],
+  "cache": [],
+  "security": [
+    {"concern": "Authentication", "measure": "Password sign-in against the hash in OWNER_PASSWORD_HASH, verified with a slow password hash; opaque random session token (at least 256 bits) stored hashed in the session store; idle timeout 12 hours, absolute lifetime 30 days (ADR-012, ADR-013)"},
+    {"concern": "Authorization", "measure": "Every endpoint except API-001 and API-002 requires a valid session from either scheme; there are no roles, so a valid session is the owner (NFR-005). A global guard enforces it, so a new endpoint is protected by default"},
+    {"concern": "Cross-site request forgery", "measure": "Cookie is SameSite=Strict and first-party (web app on the API origin); state-changing cookie requests must carry a matching Origin header, otherwise 403 origin_rejected. Bearer requests are not affected"},
+    {"concern": "Token storage on the tablet", "measure": "The tablet app keeps the session token only in the operating system's secure storage (Keychain or Keystore), never in plain storage or logs; sign-out deletes it and revokes the server session"},
+    {"concern": "Brute force", "measure": "Sign-in limited to 5 failed attempts per 15 minutes per client address, then 429 too_many_attempts"},
+    {"concern": "Input validation", "measure": "Every request body and query is validated on the server with the shared api-contract schemas; the domain enforces the invariants again (amounts are whole rupiah, quantities 1-999, discounts within range)"},
+    {"concern": "Secrets", "measure": "DATABASE_URL, OWNER_PASSWORD_HASH and SESSION_SECRET are environment variables set on the hosting platform; never committed, logged or sent to the clients. The tablet app holds no secrets"},
+    {"concern": "Transport", "measure": "HTTPS only with HSTS; HTTP redirects to HTTPS"},
+    {"concern": "Personal data", "measure": "None stored: no customer records (out of scope); logs hold no passwords or tokens"}
+  ],
+  "cross_cutting": {
+    "error_handling": "Domain errors (SaleNotOpen, SaleHasNoLines, DiscountExceedsAmount, InsufficientTendered, SkuInactive, SkuCodeTaken, BarcodeTaken, CategoryNameTaken, CategoryHasSkus) are explicit types mapped to the documented status and code in one HTTP exception filter; schema failures become 422 validation_failed with fieldErrors; unexpected errors become 500 internal_error with the requestId and no internals. Both clients show the message and, on a network failure, say the action was not recorded (ADR-019)",
+    "logging": "Structured JSON logs with requestId, method, path, status and duration; sale number and use case name for sale commands; no passwords, tokens or cookie values",
+    "observability": "Health endpoint for the platform's checks (database reachable); counts of refused payments and failed sign-ins in the logs; platform metrics for response time and errors",
+    "configuration": "DATABASE_URL, OWNER_PASSWORD_HASH, SESSION_SECRET and the app origin come from environment variables, validated at start-up so the API refuses to start with a missing or invalid value. The report time zone is the domain constant Asia/Jakarta, not configuration (ADR-016). The clients read the API base URL at build time"
+  },
+  "testing_strategy": [
+    {"level": "unit", "covers": "Sale aggregate rules without a database: totals, line and sale discounts with half-up rounding (ACC-012 to ACC-021), payment rules and change (ACC-022 to ACC-026), finality and cancellation (ACC-027, ACC-028), sale discount allocation that sums exactly (ADR-017); SKU and Category invariants; use cases against in-memory fakes of the ports"},
+    {"level": "integration", "covers": "Repositories, the CatalogueLookup adapter and the daily report query on a real PostgreSQL: unique and check constraints, row lock on concurrent changes to one sale, WIB day boundaries around 17:00 UTC, report totals equal the sum of paid sale totals (ACC-031 to ACC-037, NFR-003); HTTP endpoints with both security schemes and the error codes"},
+    {"level": "e2e", "covers": "Web app in a browser: sign in, create a category and SKU, ring up a sale, discount, pay in cash, see the receipt, open the report. Tablet app: the same till flow on an Android tablet and an iPad simulator"}
+  ],
+  "risks": [
+    {"risk": "The separate tablet app (ADR-002) roughly doubles the screen work and adds app store builds for a one-owner MVP; NFR-001 alone would be met by the responsive web app", "mitigation": "Share the api-contract package; build each feature in the web app first and then in the tablet app; the responsive web app also works on the tablet as a fallback"},
+    {"risk": "Distributing the iPad app needs an Apple developer account and review, and Android needs a signed build", "mitigation": "Set up the developer accounts and Expo build profiles early; use private or internal distribution for the single owner"},
+    {"risk": "A payment response is lost after the server committed it, so the owner thinks the sale is unpaid", "mitigation": "Clients reload the sale before retrying (ADR-019); a second payment is refused with sale_not_open"},
+    {"risk": "The shop is not in the WIB time zone, so report days would be wrong", "mitigation": "Times are stored in UTC and the time zone is one constant (ADR-016); changing it changes no stored data"},
+    {"risk": "The owner password lives in configuration, so changing it means changing an environment variable and restarting", "mitigation": "Document the procedure; sessions can be revoked by rotating SESSION_SECRET. Add an owner table only if a password change screen is required"},
+    {"risk": "ACC-033 could mean per-SKU amounts after line discounts only", "mitigation": "ADR-017 allocates the sale discount; the report also shows line and sale discount totals, so either reading can be checked"},
+    {"risk": "Large intermediate products in percentage calculations exceed JavaScript's safe integer range", "mitigation": "Money arithmetic uses BigInt intermediates and amounts are capped (price 100,000,000 IDR, quantity 999) (ADR-007)"}
+  ]
+}

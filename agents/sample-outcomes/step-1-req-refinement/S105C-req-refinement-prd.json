@@ -1,0 +1,574 @@
+{
+  "schema_version": "1.0",
+  "source": {"path": ".aicontext/S0-requirement.md", "sha256": "9c0924251b3463de2f628c857f438b78d2b28561d23f1d15568091ef8d6ffe2f"},
+  "summary": {
+    "problem": "A single café or food counter needs a simple way to ring up menu items, take payment and see what it sold, without printing, ingredient tracking or complex product set-up.",
+    "goal": "An MVP point of sale for one shop with one till, operated by the owner, that records sales with discounts and payments, shows the receipt on screen and reports daily sales, with contracts in place so printing, ingredients, payment gateways, accounting export and a public API can be added later.",
+    "in_scope": [
+      "Managing SKUs (code, name, selling price, barcode, category, active) and categories",
+      "Ringing up a sale from active SKUs, changing it or cancelling it before payment",
+      "Manual discounts on an item line and on the whole sale, as a percentage or a fixed amount",
+      "Recording payment by exactly one method per sale: cash (with change), card or QR / e-wallet, all recorded manually",
+      "Receipt shown on screen after payment",
+      "Daily sales report: total per day, per payment method, per SKU, per category and total discount",
+      "Interfaces (contracts only) for receipt printing, ingredients, payment terminal or gateway, accounting export and a public API"
+    ],
+    "out_of_scope": [
+      "Receipt printing (interface only)",
+      "Ingredients and recipes (interface only)",
+      "Payment terminal or gateway integration (interface only)",
+      "Export to accounting (interface only)",
+      "Public API for other systems (interface only)",
+      "Stock tracking and stock quantities",
+      "Product variants (each variant is its own SKU)",
+      "Cost price",
+      "Void or refund of a paid sale",
+      "Split payment across several methods",
+      "Tax on sales",
+      "Cash shifts and till counts",
+      "Customer records",
+      "Digital receipts sent to the customer",
+      "Predefined discounts",
+      "Reports over a free date range",
+      "Several shops or several tills",
+      "User roles and permissions",
+      "Selling offline"
+    ]
+  },
+  "actors": [
+    {"id": "ACT-001", "name": "Owner", "goals": ["Maintain the menu of SKUs, prices and categories", "Ring up sales, give discounts and record payment", "Show the customer a receipt on screen", "See daily sales totals"]}
+  ],
+  "domains": [
+    {
+      "id": "DOM-001",
+      "name": "Catalogue",
+      "responsibility": "Keeps the SKUs the shop sells, their selling prices and categories, and which SKUs are available for sale. Does not record sales, payments or stock.",
+      "entities": ["ENT-001", "ENT-002"],
+      "requirements": ["REQ-001", "REQ-002", "REQ-003"],
+      "relations": []
+    },
+    {
+      "id": "DOM-002",
+      "name": "Sales",
+      "responsibility": "Rings up sales, applies discounts, records payment, shows the receipt and reports sales. Does not decide prices or which SKUs exist; it copies what it needs from the catalogue at the moment of sale.",
+      "entities": ["ENT-003", "ENT-004", "ENT-005"],
+      "requirements": ["REQ-004", "REQ-005", "REQ-006", "REQ-007", "REQ-008", "REQ-009", "REQ-010"],
+      "relations": [
+        {"with": "DOM-001", "description": "Looks up active SKUs by name, code or barcode and copies the SKU code, name, category and selling price into the sale line, so later catalogue changes do not alter recorded sales."}
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "ENT-001", "name": "SKU", "description": "A menu item the shop sells, such as one drink or one pastry. Each variant (for example a size) is its own SKU.",
+      "attributes": [
+        {"name": "code", "meaning": "Unique identifier of the SKU", "required": true},
+        {"name": "name", "meaning": "Name shown at the till and on the receipt", "required": true},
+        {"name": "selling price", "meaning": "Price per unit in whole Indonesian rupiah (IDR)", "required": true},
+        {"name": "barcode", "meaning": "Code that can be scanned or typed to find the SKU", "required": false},
+        {"name": "category", "meaning": "Group the SKU belongs to, used for finding it and for the report", "required": false},
+        {"name": "active", "meaning": "Whether the SKU can be added to a sale", "required": true}
+      ],
+      "states": ["active", "inactive"],
+      "invariants": [
+        "The code is unique",
+        "A barcode, when given, is unique",
+        "The selling price is a whole number of rupiah and not below zero",
+        "An inactive SKU cannot be added to a sale"
+      ]
+    },
+    {
+      "id": "ENT-002", "name": "Category", "description": "A group of SKUs, such as drinks or pastries.",
+      "attributes": [
+        {"name": "name", "meaning": "Name of the group", "required": true}
+      ],
+      "states": [],
+      "invariants": ["The name is unique", "A category that still has SKUs cannot be removed"]
+    },
+    {
+      "id": "ENT-003", "name": "Sale", "description": "One customer purchase at the till, from the first item rung up until it is paid or cancelled. The sale is the root that owns its lines and its payment.",
+      "attributes": [
+        {"name": "sale number", "meaning": "Unique number that identifies the sale on the receipt", "required": true},
+        {"name": "status", "meaning": "Open, paid or cancelled", "required": true},
+        {"name": "sale discount", "meaning": "Discount on the whole sale, as a percentage or a fixed amount in IDR, typed in by the owner", "required": false},
+        {"name": "subtotal", "meaning": "Sum of the line totals after line discounts", "required": true},
+        {"name": "total", "meaning": "Subtotal minus the sale discount; the amount the customer pays", "required": true},
+        {"name": "started at", "meaning": "When the sale was started", "required": true},
+        {"name": "paid at", "meaning": "When the payment was recorded; this date decides the report day", "required": false}
+      ],
+      "states": ["open", "paid", "cancelled"],
+      "invariants": [
+        "Lines can be added, changed or removed, and discounts given, only while the sale is open",
+        "A sale with no lines cannot be paid",
+        "The total equals the subtotal minus the sale discount and is never below zero",
+        "A paid sale is final: it cannot be changed or cancelled",
+        "Only an open sale can be cancelled",
+        "A paid sale has exactly one payment"
+      ]
+    },
+    {
+      "id": "ENT-004", "name": "Sale line", "description": "One SKU on a sale with its quantity, price and optional discount.",
+      "attributes": [
+        {"name": "SKU code, name and category", "meaning": "Copied from the SKU when the line is added", "required": true},
+        {"name": "unit price", "meaning": "Selling price of the SKU in IDR when the line was added", "required": true},
+        {"name": "quantity", "meaning": "Whole number of units ordered, at least 1", "required": true},
+        {"name": "line discount", "meaning": "Discount on this line, as a percentage or a fixed amount in IDR, typed in by the owner", "required": false},
+        {"name": "line total", "meaning": "Unit price times quantity minus the line discount", "required": true}
+      ],
+      "states": [],
+      "invariants": [
+        "The quantity is a whole number of at least 1",
+        "A percentage discount is between 0 and 100",
+        "A fixed discount is not more than the line amount, so the line total is never below zero",
+        "Changing the SKU's price in the catalogue does not change an existing line"
+      ]
+    },
+    {
+      "id": "ENT-005", "name": "Payment", "description": "The record of how a sale was paid.",
+      "attributes": [
+        {"name": "method", "meaning": "Cash, card or QR / e-wallet; card and QR / e-wallet are recorded manually", "required": true},
+        {"name": "amount paid", "meaning": "Amount the sale is settled for, equal to the sale total", "required": true},
+        {"name": "amount tendered", "meaning": "Cash handed over by the customer", "required": false},
+        {"name": "change", "meaning": "Cash given back: amount tendered minus the sale total", "required": false}
+      ],
+      "states": [],
+      "invariants": [
+        "One payment pays the whole sale by one method",
+        "For cash, the amount tendered is at least the sale total, and change is the difference",
+        "For card and QR / e-wallet, the amount paid equals the sale total and there is no change"
+      ]
+    }
+  ],
+  "relationships": [
+    {"from": "ENT-002", "to": "ENT-001", "cardinality": "1:N", "description": "A category groups many SKUs; a SKU is in at most one category"},
+    {"from": "ENT-003", "to": "ENT-004", "cardinality": "1:N", "description": "A sale has one or more lines"},
+    {"from": "ENT-001", "to": "ENT-004", "cardinality": "1:N", "description": "A SKU appears on many sale lines, each with its own copy of the SKU details and price"},
+    {"from": "ENT-003", "to": "ENT-005", "cardinality": "1:1", "description": "A paid sale has exactly one payment"}
+  ],
+  "requirements": [
+    {
+      "id": "REQ-001", "title": "Maintain SKUs", "priority": "must",
+      "story": "As an owner, I want that a SKU to be maintained with a unique code, a name, a selling price in IDR, an optional barcode and a category so that each menu item is rung up under the right name at the right price.",
+      "actors": ["ACT-001"], "entities": ["ENT-001", "ENT-002"],
+      "acceptance_criteria": [
+        {"id": "ACC-001", "given": "the owner on the SKU form", "when": "they create a SKU with a new code, the name Iced Tea, a selling price of 12,000 IDR and the category Drinks", "then": "the SKU is active and can be added to a sale", "origin": "stated"},
+        {"id": "ACC-002", "given": "a SKU with code DRK-01", "when": "the owner creates another SKU with code DRK-01", "then": "it is refused and no SKU is created", "origin": "inferred"},
+        {"id": "ACC-003", "given": "a SKU with a barcode", "when": "the owner gives another SKU the same barcode", "then": "it is refused", "origin": "inferred"},
+        {"id": "ACC-004", "given": "the owner on the SKU form", "when": "they save without a name or with a negative or fractional price", "then": "it is refused, saying what is wrong", "origin": "inferred"},
+        {"id": "ACC-005", "given": "Iced Tea at 12,000 IDR that was sold in a paid sale", "when": "the owner changes its price to 13,000 IDR", "then": "new sale lines use 13,000 IDR and the paid sale still shows 12,000 IDR", "origin": "inferred"}
+      ]
+    },
+    {
+      "id": "REQ-002", "title": "Maintain categories", "priority": "must",
+      "story": "As an owner, I want that categories to be maintained with unique names so that SKUs are easy to find at the till and sales can be totalled per category.",
+      "actors": ["ACT-001"], "entities": ["ENT-002"],
+      "acceptance_criteria": [
+        {"id": "ACC-006", "given": "no category named Drinks", "when": "the owner creates the category Drinks", "then": "it can be chosen for a SKU", "origin": "stated"},
+        {"id": "ACC-007", "given": "a category named Drinks", "when": "the owner creates another category named Drinks", "then": "it is refused", "origin": "inferred"},
+        {"id": "ACC-008", "given": "a category that still has SKUs", "when": "the owner removes it", "then": "it is refused, naming the SKUs that still belong to it", "origin": "inferred"}
+      ]
+    },
+    {
+      "id": "REQ-003", "title": "Hide a SKU from sale", "priority": "must",
+      "story": "As an owner, I want that a SKU to be marked inactive when it is no longer offered so that it cannot be sold by mistake while its sales history is kept.",
+      "actors": ["ACT-001"], "entities": ["ENT-001"],
+      "acceptance_criteria": [
+        {"id": "ACC-009", "given": "an inactive SKU", "when": "the owner searches for it or scans its barcode at the till", "then": "it cannot be added to the sale", "origin": "stated"},
+        {"id": "ACC-010", "given": "an inactive SKU", "when": "the owner marks it active again", "then": "it can be added to a sale", "origin": "inferred"},
+        {"id": "ACC-011", "given": "a SKU sold earlier today", "when": "the owner marks it inactive", "then": "today's sales report still includes what it sold", "origin": "inferred"}
+      ]
+    },
+    {
+      "id": "REQ-004", "title": "Ring up a sale", "priority": "must",
+      "story": "As an owner, I want that a sale to be built from active SKUs, found by name, code or barcode, with a whole quantity per line, and to be changeable until payment, so that every item the customer orders is charged correctly.",
+      "actors": ["ACT-001"], "entities": ["ENT-001", "ENT-003", "ENT-004"],
+      "acceptance_criteria": [
+        {"id": "ACC-012", "given": "a new open sale", "when": "the owner adds Iced Tea at 12,000 IDR with quantity 2 and Croissant at 20,000 IDR with quantity 1", "then": "the sale has two lines and a subtotal of 44,000 IDR", "origin": "stated"},
+        {"id": "ACC-013", "given": "an open sale", "when": "the owner enters a quantity of 0, a negative quantity or a fraction", "then": "it is refused and the sale does not change", "origin": "inferred"},
+        {"id": "ACC-014", "given": "an open sale with two lines", "when": "the owner changes a quantity or removes a line", "then": "the lines and totals are updated", "origin": "stated"},
+        {"id": "ACC-015", "given": "an open sale", "when": "the owner scans or types a barcode that matches no SKU", "then": "they are told no SKU was found and the sale does not change", "origin": "inferred"}
+      ]
+    },
+    {
+      "id": "REQ-005", "title": "Discount an item line", "priority": "must",
+      "story": "As an owner, I want that a sale line to be discounted by a percentage or a fixed amount I type in at checkout so that I can give a price reduction on a single item.",
+      "actors": ["ACT-001"], "entities": ["ENT-004"],
+      "acceptance_criteria": [
+        {"id": "ACC-016", "given": "an open sale with a line of 2 x 20,000 IDR", "when": "the owner gives the line a 10% discount", "then": "the line total is 36,000 IDR", "origin": "stated"},
+        {"id": "ACC-017", "given": "an open sale with a line of 1 x 20,000 IDR", "when": "the owner gives the line a discount of 5,000 IDR", "then": "the line total is 15,000 IDR", "origin": "stated"},
+        {"id": "ACC-018", "given": "an open sale with a line of 1 x 20,000 IDR", "when": "the owner enters a discount above 100% or above 20,000 IDR", "then": "it is refused and the line does not change", "origin": "inferred"}
+      ]
+    },
+    {
+      "id": "REQ-006", "title": "Discount the whole sale", "priority": "must",
+      "story": "As an owner, I want that a sale to be discounted as a whole by a percentage or a fixed amount I type in at checkout, after any line discounts, so that I can give a reduction on the whole order.",
+      "actors": ["ACT-001"], "entities": ["ENT-003"],
+      "acceptance_criteria": [
+        {"id": "ACC-019", "given": "an open sale with a subtotal of 50,000 IDR after line discounts", "when": "the owner gives a 10% sale discount", "then": "the total is 45,000 IDR", "origin": "stated"},
+        {"id": "ACC-020", "given": "an open sale with a subtotal of 50,000 IDR", "when": "the owner gives a fixed sale discount of 60,000 IDR", "then": "it is refused and the total stays 50,000 IDR", "origin": "inferred"},
+        {"id": "ACC-021", "given": "an open sale with a subtotal of 12,345 IDR", "when": "the owner gives a 10% sale discount", "then": "the discount is rounded to a whole rupiah (1,235 IDR) and the total is 11,110 IDR", "origin": "inferred"}
+      ]
+    },
+    {
+      "id": "REQ-007", "title": "Record payment", "priority": "must",
+      "story": "As an owner, I expect that a sale to be paid in full by exactly one method, cash, card or QR / e-wallet, before it counts as paid so that the money taken is accounted for per method.",
+      "actors": ["ACT-001"], "entities": ["ENT-003", "ENT-005"],
+      "acceptance_criteria": [
+        {"id": "ACC-022", "given": "an open sale with a total of 45,000 IDR", "when": "the owner records a cash payment with 50,000 IDR tendered", "then": "the sale is paid and the change shown is 5,000 IDR", "origin": "stated"},
+        {"id": "ACC-023", "given": "an open sale with a total of 45,000 IDR", "when": "the owner records a cash payment with 40,000 IDR tendered", "then": "it is refused and the sale stays open", "origin": "inferred"},
+        {"id": "ACC-024", "given": "an open sale with a total of 45,000 IDR", "when": "the owner records a card or QR / e-wallet payment", "then": "the sale is paid for exactly 45,000 IDR with no change", "origin": "stated"},
+        {"id": "ACC-025", "given": "an open sale with no lines", "when": "the owner tries to record a payment", "then": "it is refused", "origin": "inferred"},
+        {"id": "ACC-026", "given": "an open sale with a total of 45,000 IDR", "when": "the owner tries to pay part in cash and the rest by card", "then": "it is refused, because one sale is paid by one method", "origin": "stated"}
+      ]
+    },
+    {
+      "id": "REQ-008", "title": "Cancel before payment, final after payment", "priority": "must",
+      "story": "As an owner, I avoid that a paid sale to be changed or cancelled after payment so that the sales report always matches the money taken.",
+      "actors": ["ACT-001"], "entities": ["ENT-003"],
+      "acceptance_criteria": [
+        {"id": "ACC-027", "given": "an open sale", "when": "the owner cancels it", "then": "the sale is cancelled and is left out of the sales report", "origin": "stated"},
+        {"id": "ACC-028", "given": "a paid sale", "when": "the owner tries to change its lines or discounts, or cancel it", "then": "it is refused and the sale does not change", "origin": "stated"}
+      ]
+    },
+    {
+      "id": "REQ-009", "title": "Show the receipt on screen", "priority": "must",
+      "story": "As an owner, I want that the receipt of a paid sale to be shown on screen right after payment so that the customer can see proof of the sale without a printer.",
+      "actors": ["ACT-001"], "entities": ["ENT-003", "ENT-004", "ENT-005"],
+      "acceptance_criteria": [
+        {"id": "ACC-029", "given": "a sale that was just paid", "when": "the payment is recorded", "then": "the screen shows the sale number, date and time, each line with quantity, unit price, discount and line total, the sale discount, the total, the payment method and, for cash, the amount tendered and the change", "origin": "stated"},
+        {"id": "ACC-030", "given": "a sale paid earlier", "when": "the owner opens it", "then": "the same receipt is shown again", "origin": "inferred"}
+      ]
+    },
+    {
+      "id": "REQ-010", "title": "Daily sales report", "priority": "must",
+      "story": "As an owner, I want that the paid sales of a chosen day to be totalled overall, per payment method, per SKU, per category and by discount given so that I know what the shop sold and took that day.",
+      "actors": ["ACT-001"], "entities": ["ENT-003", "ENT-004", "ENT-005"],
+      "acceptance_criteria": [
+        {"id": "ACC-031", "given": "three sales paid on 2 December totalling 120,000 IDR", "when": "the owner opens the report for 2 December", "then": "the total sales for the day is 120,000 IDR", "origin": "stated"},
+        {"id": "ACC-032", "given": "paid sales on one day by cash, card and QR / e-wallet", "when": "the owner opens the report for that day", "then": "it shows a total per payment method, and these add up to the day's total", "origin": "stated"},
+        {"id": "ACC-033", "given": "paid sales on one day", "when": "the owner opens the report for that day", "then": "it shows, per SKU, the quantity sold and the amount after discounts", "origin": "stated"},
+        {"id": "ACC-034", "given": "paid sales on one day of SKUs in several categories", "when": "the owner opens the report for that day", "then": "it shows a total per category, with SKUs without a category in their own group", "origin": "stated"},
+        {"id": "ACC-035", "given": "paid sales on one day with line and sale discounts", "when": "the owner opens the report for that day", "then": "it shows the total discount given, line and sale discounts together", "origin": "stated"},
+        {"id": "ACC-036", "given": "an open sale and a cancelled sale on the same day", "when": "the owner opens the report for that day", "then": "neither is counted", "origin": "inferred"},
+        {"id": "ACC-037", "given": "a day with no paid sales", "when": "the owner opens the report for that day", "then": "all totals are 0 IDR", "origin": "inferred"}
+      ]
+    }
+  ],
+  "non_functional": [
+    {"id": "NFR-001", "category": "usability", "statement": "The till works in a web browser on a desktop or laptop and on a tablet, including by touch", "measure": null},
+    {"id": "NFR-002", "category": "availability", "statement": "An internet connection is required; selling offline is not supported, and when the connection is lost the owner is told that the sale cannot be recorded", "measure": null},
+    {"id": "NFR-003", "category": "reliability", "statement": "All amounts are in whole Indonesian rupiah and calculated exactly, so totals never drift by rounding", "measure": "The report totals equal the sum of the paid sale totals to the rupiah"},
+    {"id": "NFR-004", "category": "scalability", "statement": "Sized for one shop with one till and one user", "measure": "1 shop, 1 till, 1 user at a time"},
+    {"id": "NFR-005", "category": "security", "statement": "Only the owner can use the till, change the catalogue and see the reports", "measure": null}
+  ],
+  "constraints": [
+    "No printing capability in the MVP",
+    "Simple SKU: no variants (each variant is its own SKU) and no cost price",
+    "No ingredients or recipes in the MVP",
+    "Interfaces (contracts without a working implementation) must be prepared for receipt printing, ingredients / recipes, a payment terminal or gateway, export to accounting and a public API for other systems",
+    "One currency only: Indonesian rupiah (IDR)",
+    "One shop with one till",
+    "One user, the owner, with no roles"
+  ],
+  "definition_of_done": [
+    {"id": "DOD-001", "statement": "SKUs and categories can be maintained with their rules, and inactive SKUs cannot be sold", "verified_by": ["ACC-001", "ACC-002", "ACC-003", "ACC-004", "ACC-005", "ACC-006", "ACC-007", "ACC-008", "ACC-009", "ACC-010", "ACC-011"]},
+    {"id": "DOD-002", "statement": "A sale can be rung up and changed before payment, with correct line and sale discounts", "verified_by": ["ACC-012", "ACC-013", "ACC-014", "ACC-015", "ACC-016", "ACC-017", "ACC-018", "ACC-019", "ACC-020", "ACC-021"]},
+    {"id": "DOD-003", "statement": "A sale is paid in full by one method, with correct change for cash, and is final once paid", "verified_by": ["ACC-022", "ACC-023", "ACC-024", "ACC-025", "ACC-026", "ACC-027", "ACC-028"]},
+    {"id": "DOD-004", "statement": "The receipt of a paid sale is shown on screen", "verified_by": ["ACC-029", "ACC-030"]},
+    {"id": "DOD-005", "statement": "The daily sales report shows correct totals for paid sales only", "verified_by": ["ACC-031", "ACC-032", "ACC-033", "ACC-034", "ACC-035", "ACC-036", "ACC-037"]}
+  ],
+  "assumptions": [
+    "Ringing up a sale (cart and checkout) is in scope even though it was not ticked, because payment, discounts and the sales report all need a sale",
+    "The PRD states no business goal; the problem and the reasons in the stories are derived from the answers (a single café or food counter MVP)",
+    "Stock is not tracked in the MVP; if stock tracking is added later, selling with insufficient stock should warn but still allow the sale",
+    "The owner signs in to protect access, but there are no user accounts with different roles",
+    "A SKU's category is optional; SKUs without a category are reported in their own group",
+    "Prices are final prices with no tax added, because tax on sales is out of scope",
+    "A line and the whole sale can both be discounted on the same sale; the sale discount applies after line discounts",
+    "Percentage discounts are rounded to the nearest whole rupiah, half up",
+    "A sale belongs to the report day on which it was paid; the owner views one day at a time",
+    "Sale lines keep a copy of the SKU name, category and price at the time of sale, so reports by SKU and category use those copied values",
+    "The currency question left open in round 1 (QRQ-010) was settled in round 2 (QRQ-014) as IDR"
+  ],
+  "assessmentResults": [
+    {
+      "round": 1, "key": "QRQ-001",
+      "prompt": "The PRD asks for a simple point of sale for an MVP but does not say what kind of business will use it. This decides the products, the checkout flow and the words we use everywhere. What kind of business is it for?",
+      "weight": 1, "status": "CONCLUDED",
+      "answers": {
+        "business-type": {"key": "business-type", "label": "Type of business", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "retail": {"key": "retail", "label": "Retail shop (goods sold off the shelf)"},
+            "food-counter": {"key": "food-counter", "label": "Café or food counter (menu items, no ingredient tracking)"},
+            "services": {"key": "services", "label": "Services (for example salon or repair)"},
+            "mixed": {"key": "mixed", "label": "Mixed goods and services"}
+          },
+          "value": "food-counter"},
+        "outlets": {"key": "outlets", "label": "How many shops or outlets for the MVP?", "type": "choice", "required": true,
+          "options": {
+            "one": {"key": "one", "label": "One shop, one till"},
+            "one-many-tills": {"key": "one-many-tills", "label": "One shop, several tills"},
+            "many": {"key": "many", "label": "Several shops"}
+          },
+          "value": "one"}
+      }
+    },
+    {
+      "round": 1, "key": "QRQ-002",
+      "prompt": "The PRD names no features beyond selling. Which capabilities must the MVP include? This sets the scope and the entity model.",
+      "weight": 1, "status": "CONCLUDED",
+      "answers": {
+        "capabilities": {"key": "capabilities", "label": "Capabilities in the MVP", "type": "checklist", "required": true, "allowAdd": true,
+          "options": {
+            "catalogue": {"key": "catalogue", "label": "Manage products (SKUs) and prices"},
+            "checkout": {"key": "checkout", "label": "Ring up a sale (cart and checkout)"},
+            "payment": {"key": "payment", "label": "Record payment"},
+            "stock": {"key": "stock", "label": "Track stock levels per SKU"},
+            "void-refund": {"key": "void-refund", "label": "Void a sale or refund"},
+            "discount": {"key": "discount", "label": "Discounts"},
+            "tax": {"key": "tax", "label": "Tax on sales"},
+            "cash-shift": {"key": "cash-shift", "label": "Open and close a cash shift (till count)"},
+            "sales-report": {"key": "sales-report", "label": "Sales report (for example daily totals)"},
+            "customers": {"key": "customers", "label": "Customer records"}
+          },
+          "values": ["catalogue", "discount", "sales-report", "payment"], "added": []}
+      }
+    },
+    {
+      "round": 1, "key": "QRQ-003",
+      "prompt": "The PRD does not say who uses the system. Roles decide permissions, for example who may change prices or refund a sale. Who uses it?",
+      "weight": 0.8, "status": "CONCLUDED",
+      "answers": {
+        "roles": {"key": "roles", "label": "Users of the system", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "single": {"key": "single", "label": "One user (the owner does everything), no login roles"},
+            "cashier-manager": {"key": "cashier-manager", "label": "Cashier and manager, with different permissions"},
+            "cashier-manager-admin": {"key": "cashier-manager-admin", "label": "Cashier, manager and administrator"}
+          },
+          "value": "single"}
+      }
+    },
+    {
+      "round": 1, "key": "QRQ-004",
+      "prompt": "Domains: I see possible areas with their own words and rules: catalogue (SKUs, prices), sales (cart, sale, payment) and, if stock is tracked, inventory. The split shapes the module and layer structure in step 2. For a small MVP one domain is a valid answer. How should the product be split?",
+      "weight": 0.8, "status": "CONCLUDED",
+      "answers": {
+        "domains": {"key": "domains", "label": "Domain split", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "one": {"key": "one", "label": "One domain: point of sale"},
+            "two": {"key": "two", "label": "Two: catalogue and sales"},
+            "three": {"key": "three", "label": "Three: catalogue, sales and inventory"}
+          },
+          "value": "two"}
+      }
+    },
+    {
+      "round": 1, "key": "QRQ-005",
+      "prompt": "The PRD says 'simple SKU' but not what a SKU holds. Which attributes does a SKU have in the MVP? This shapes the product entity.",
+      "weight": 0.8, "status": "CONCLUDED",
+      "answers": {
+        "sku-attributes": {"key": "sku-attributes", "label": "SKU attributes", "type": "checklist", "required": true, "allowAdd": true,
+          "options": {
+            "code": {"key": "code", "label": "SKU code"},
+            "name": {"key": "name", "label": "Name"},
+            "price": {"key": "price", "label": "Selling price"},
+            "barcode": {"key": "barcode", "label": "Barcode"},
+            "category": {"key": "category", "label": "Category"},
+            "active": {"key": "active", "label": "Active / inactive (hide from sale)"},
+            "cost": {"key": "cost", "label": "Cost price"}
+          },
+          "values": ["code", "name", "barcode", "category", "active", "price"], "added": []},
+        "variants": {"key": "variants", "label": "Variants such as size or colour", "type": "choice", "required": true,
+          "options": {
+            "none": {"key": "none", "label": "No variants: each variant is its own SKU"},
+            "variants": {"key": "variants", "label": "One product with several variant SKUs"}
+          },
+          "value": "none"}
+      }
+    },
+    {
+      "round": 1, "key": "QRQ-006",
+      "prompt": "The PRD says nothing about payment. Which payment methods must a sale accept, and must a sale be paid in full by one method?",
+      "weight": 0.8, "status": "CONCLUDED",
+      "answers": {
+        "methods": {"key": "methods", "label": "Payment methods", "type": "checklist", "required": true, "allowAdd": true,
+          "options": {
+            "cash": {"key": "cash", "label": "Cash (with change given)"},
+            "card": {"key": "card", "label": "Card, recorded manually (no terminal integration)"},
+            "qr-ewallet": {"key": "qr-ewallet", "label": "QR code or e-wallet, recorded manually"}
+          },
+          "values": ["cash", "qr-ewallet", "card"], "added": []},
+        "split": {"key": "split", "label": "Split payment", "type": "choice", "required": true,
+          "options": {
+            "single": {"key": "single", "label": "One method per sale"},
+            "split": {"key": "split", "label": "Several methods may pay one sale"}
+          },
+          "value": "single"}
+      }
+    },
+    {
+      "round": 1, "key": "QRQ-007",
+      "prompt": "The PRD asks for an interface for later development, but not for which features. Naming them lets us put a contract (port) in place now without building them. Which future extensions should the MVP prepare for?",
+      "weight": 0.8, "status": "CONCLUDED",
+      "answers": {
+        "extensions": {"key": "extensions", "label": "Future extensions to prepare an interface for", "type": "checklist", "required": true, "allowAdd": true,
+          "options": {
+            "printing": {"key": "printing", "label": "Receipt printing"},
+            "ingredients": {"key": "ingredients", "label": "Ingredients / recipes (stock used per item sold)"},
+            "payment-gateway": {"key": "payment-gateway", "label": "Payment terminal or gateway integration"},
+            "accounting": {"key": "accounting", "label": "Export to accounting"},
+            "external-api": {"key": "external-api", "label": "Public API for other systems"}
+          },
+          "values": ["printing", "ingredients", "payment-gateway", "accounting", "external-api"], "added": []}
+      }
+    },
+    {
+      "round": 1, "key": "QRQ-008",
+      "prompt": "There is no printing in the MVP. What should the customer get as proof of a sale?",
+      "weight": 0.6, "status": "CONCLUDED",
+      "answers": {
+        "receipt": {"key": "receipt", "label": "Proof of sale", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "screen": {"key": "screen", "label": "Receipt shown on screen only"},
+            "digital": {"key": "digital", "label": "Digital receipt sent to the customer (for example email or message)"},
+            "none": {"key": "none", "label": "No receipt; the sale is only recorded"}
+          },
+          "value": "screen"}
+      }
+    },
+    {
+      "round": 1, "key": "QRQ-009",
+      "prompt": "If stock is tracked: what should happen when a cashier sells a SKU whose stock would drop below zero?",
+      "weight": 0.6, "status": "CONCLUDED",
+      "answers": {
+        "negative-stock": {"key": "negative-stock", "label": "Selling with insufficient stock", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "block": {"key": "block", "label": "Block the sale"},
+            "warn": {"key": "warn", "label": "Warn, but allow it"},
+            "allow": {"key": "allow", "label": "Allow silently"},
+            "not-tracked": {"key": "not-tracked", "label": "Stock is not tracked in the MVP"}
+          },
+          "value": "warn"}
+      }
+    },
+    {
+      "round": 1, "key": "QRQ-010",
+      "prompt": "Where and how will the point of sale be used? This sets the non-functional needs.",
+      "weight": 0.6, "status": "NEED_ELABORATION",
+      "answers": {
+        "device": {"key": "device", "label": "Device at the till", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "browser-desktop": {"key": "browser-desktop", "label": "Web browser on a desktop or laptop"},
+            "tablet": {"key": "tablet", "label": "Tablet"},
+            "phone": {"key": "phone", "label": "Phone"}
+          },
+          "value": "other", "other": "web and tablet"},
+        "offline": {"key": "offline", "label": "Must it keep selling when the internet is down?", "type": "choice", "required": true,
+          "options": {
+            "yes": {"key": "yes", "label": "Yes, sell offline and sync later"},
+            "no": {"key": "no", "label": "No, an internet connection is required"}
+          },
+          "value": "no"},
+        "currency": {"key": "currency", "label": "Currency (for example IDR); one currency only?", "type": "text", "skipped": true}
+      }
+    },
+    {
+      "round": 2, "key": "QRQ-011",
+      "prompt": "Two of your answers point different ways on stock. 'Track stock levels per SKU' was left out of the MVP capabilities, but for selling with insufficient stock you chose 'Warn, but allow it', which needs stock levels. This decides whether the MVP has stock quantities (and an inventory part) or not. Which do you mean?",
+      "weight": 1, "status": "CONCLUDED",
+      "answers": {
+        "stock-scope": {"key": "stock-scope", "label": "Stock in the MVP", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "not-tracked": {"key": "not-tracked", "label": "No stock tracking in the MVP; the warning rule applies only when stock is added later"},
+            "tracked-warn": {"key": "tracked-warn", "label": "Track a stock quantity per SKU in the MVP, reduce it on each sale, and warn (but allow) when it would drop below zero"}
+          },
+          "value": "not-tracked"},
+        "stock-entry": {"key": "stock-entry", "label": "If stock is tracked: how does stock come in?", "type": "choice", "required": false, "allowOther": true,
+          "options": {
+            "set-quantity": {"key": "set-quantity", "label": "The owner sets or corrects the quantity on the SKU directly"},
+            "receive-stock": {"key": "receive-stock", "label": "The owner records stock received, which adds to the quantity"}
+          },
+          "value": "set-quantity"}
+      }
+    },
+    {
+      "round": 2, "key": "QRQ-012",
+      "prompt": "You chose discounts for the MVP, but how a discount works changes the sale and its totals. How should discounts work?",
+      "weight": 0.8, "status": "CONCLUDED",
+      "answers": {
+        "discount-level": {"key": "discount-level", "label": "Where can a discount be given?", "type": "checklist", "required": true, "allowAdd": true,
+          "options": {
+            "line": {"key": "line", "label": "On one item line of the sale"},
+            "sale": {"key": "sale", "label": "On the whole sale"}
+          },
+          "values": ["line", "sale"], "added": []},
+        "discount-kind": {"key": "discount-kind", "label": "Kind of discount", "type": "checklist", "required": true, "allowAdd": true,
+          "options": {
+            "percentage": {"key": "percentage", "label": "Percentage (for example 10%)"},
+            "amount": {"key": "amount", "label": "Fixed amount off"}
+          },
+          "values": ["percentage", "amount"], "added": []},
+        "discount-source": {"key": "discount-source", "label": "How is a discount chosen?", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "manual": {"key": "manual", "label": "Typed in at checkout, any value"},
+            "predefined": {"key": "predefined", "label": "Picked from discounts the owner set up beforehand"}
+          },
+          "value": "manual"}
+      }
+    },
+    {
+      "round": 2, "key": "QRQ-013",
+      "prompt": "Void and refund were left out of the MVP. Once a sale is paid it would then be final. Is that right, and what should happen when the cashier makes a mistake?",
+      "weight": 0.6, "status": "CONCLUDED",
+      "answers": {
+        "correction": {"key": "correction", "label": "Correcting mistakes", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "before-payment-only": {"key": "before-payment-only", "label": "Items can be changed or the sale cancelled only before payment; a paid sale is final"},
+            "cancel-paid": {"key": "cancel-paid", "label": "A paid sale can also be cancelled, and is then left out of the sales report"}
+          },
+          "value": "before-payment-only"}
+      }
+    },
+    {
+      "round": 2, "key": "QRQ-014",
+      "prompt": "You chose a sales report. What must it show, and which currency do prices use? (The currency was left empty in the last round.)",
+      "weight": 0.6, "status": "CONCLUDED",
+      "answers": {
+        "report-content": {"key": "report-content", "label": "Report content", "type": "checklist", "required": true, "allowAdd": true,
+          "options": {
+            "daily-total": {"key": "daily-total", "label": "Total sales per day"},
+            "by-payment-method": {"key": "by-payment-method", "label": "Totals per payment method"},
+            "by-sku": {"key": "by-sku", "label": "Quantity and amount sold per SKU"},
+            "by-category": {"key": "by-category", "label": "Totals per category"},
+            "discount-total": {"key": "discount-total", "label": "Total discount given"},
+            "date-range": {"key": "date-range", "label": "Choose any date range"}
+          },
+          "values": ["daily-total", "by-payment-method", "by-sku", "by-category", "discount-total"], "added": []},
+        "currency": {"key": "currency", "label": "Currency (one currency only, for example IDR)", "type": "text", "required": true, "value": "IDR"}
+      }
+    }
+  ],
+  "openQuestions": [
+    {
+      "round": 1, "key": "QRQ-010",
+      "prompt": "Where and how will the point of sale be used? This sets the non-functional needs.",
+      "weight": 0.6, "status": "NEED_ELABORATION",
+      "answers": {
+        "device": {"key": "device", "label": "Device at the till", "type": "choice", "required": true, "allowOther": true,
+          "options": {
+            "browser-desktop": {"key": "browser-desktop", "label": "Web browser on a desktop or laptop"},
+            "tablet": {"key": "tablet", "label": "Tablet"},
+            "phone": {"key": "phone", "label": "Phone"}
+          },
+          "value": "other", "other": "web and tablet"},
+        "offline": {"key": "offline", "label": "Must it keep selling when the internet is down?", "type": "choice", "required": true,
+          "options": {
+            "yes": {"key": "yes", "label": "Yes, sell offline and sync later"},
+            "no": {"key": "no", "label": "No, an internet connection is required"}
+          },
+          "value": "no"},
+        "currency": {"key": "currency", "label": "Currency (for example IDR); one currency only?", "type": "text", "skipped": true}
+      }
+    }
+  ]
+}

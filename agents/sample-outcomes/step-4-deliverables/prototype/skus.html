@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKUs - Till prototype</title>
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body data-page="skus">
+<div class="banner" role="note">Prototype: sample data, no requests are sent.</div>
+<header class="top">
+  <a class="brand" href="index.html">Till prototype</a>
+  <nav aria-label="Screens">
+    <a href="till.html">Till</a>
+    <a href="sales.html">Sales</a>
+    <a href="receipt.html">Receipt</a>
+    <a href="skus.html">SKUs</a>
+    <a href="categories.html">Categories</a>
+    <a href="report.html">Daily report</a>
+    <a href="sign-in.html">Sign in</a>
+  </nav>
+  <label class="role">View as
+    <select id="role-switcher">
+      <option value="owner-web">Owner, web app (session cookie)</option>
+      <option value="owner-tablet">Owner, tablet app (bearer token)</option>
+      <option value="signed-out">Signed out (public)</option>
+    </select>
+  </label>
+</header>
+<div id="role-note" class="role-note"></div>
+<div class="layout">
+<main>
+  <h1>SKUs</h1>
+  <section class="card">
+    <form data-form="find-skus">
+      <div class="fields">
+        <label>Name, code or barcode
+          <input type="search" name="search" maxlength="100" placeholder="for example latte">
+        </label>
+        <label>Category
+          <select name="categoryId" data-categories="Any category"></select>
+        </label>
+        <label>Availability
+          <select name="active">
+            <option value="">Any</option>
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit" data-api="API-009">Apply filters</button>
+      <span class="hint">The category list comes from GET /api/categories (API-005).</span>
+    </form>
+    <div id="sku-list"></div>
+  </section>
+
+  <section class="card" id="sku-edit" hidden>
+    <h2 id="sku-edit-title">Change SKU</h2>
+    <form data-form="edit-sku" id="sku-edit-form">
+      <div class="fields">
+        <label>Code <input type="text" name="code" required maxlength="32" pattern="[A-Za-z0-9\-]+"></label>
+        <label>Name <input type="text" name="name" required maxlength="100"></label>
+        <label>Selling price (Rp) <input type="number" name="sellingPrice" required min="0" max="100000000" step="1"></label>
+        <label>Barcode (empty removes it) <input type="text" name="barcode" maxlength="64" pattern="\S+"></label>
+        <label>Category <select name="categoryId"></select></label>
+      </div>
+      <button type="submit" data-api="API-012">Save changes</button>
+      <span class="hint">Only changed fields are sent. A new price applies to new sale lines only.</span>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>New SKU</h2>
+    <form data-form="new-sku">
+      <div class="fields">
+        <label>Code <input type="text" name="code" required maxlength="32" pattern="[A-Za-z0-9\-]+" placeholder="for example SNK-01"></label>
+        <label>Name <input type="text" name="name" required maxlength="100" placeholder="for example Cassava Chips"></label>
+        <label>Selling price (Rp) <input type="number" name="sellingPrice" required min="0" max="100000000" step="1" placeholder="10000"></label>
+        <label>Barcode (optional) <input type="text" name="barcode" maxlength="64" pattern="\S+"></label>
+        <label>Category <select name="categoryId" data-categories="No category"></select></label>
+      </div>
+      <button type="submit" data-api="API-010">Create SKU</button>
+      <span class="hint">Code: letters, digits and hyphens, unique. A new SKU starts active.</span>
+    </form>
+  </section>
+</main>
+<aside id="call-panel" class="call-panel" aria-live="polite" aria-label="Request panel">
+  <h2>Request panel</h2>
+  <p class="muted">Submit a form or press an action to see the request that would be sent and the example response.</p>
+</aside>
+</div>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

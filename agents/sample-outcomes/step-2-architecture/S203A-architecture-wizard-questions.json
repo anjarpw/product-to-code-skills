@@ -1,0 +1,123 @@
+[
+  {
+    "key": "QAR-012",
+    "prompt": "For the tablet you answered 'separate project sharing the model base, the backend cater for both'. We read this as a second, native tablet app next to the React web app, with one backend serving both. Note that NFR-001 only asks for a browser on desktop and tablet, and a second client roughly doubles the screen work for a one-owner MVP (NFR-004), so the responsive web app alone remains a valid choice. If you keep the tablet app: which technology? The `cleancode` server lists no mobile frameworks, so these options come from our own knowledge.",
+    "weight": 1,
+    "fields": {
+      "QAR-012.tablet-technology": {
+        "key": "QAR-012.tablet-technology",
+        "type": "choice",
+        "label": "Tablet app technology",
+        "required": true,
+        "options": {
+          "react-native": {"key": "react-native", "label": "React Native with Expo (recommended: same TypeScript and React as the web app, so API types can be shared, NFR-001)"},
+          "flutter": {"key": "flutter", "label": "Flutter (Dart; shares nothing with the TypeScript code, types come from the API contract)"},
+          "native": {"key": "native", "label": "Fully native: Kotlin for Android and/or Swift for iPad"},
+          "web-only": {"key": "web-only", "label": "No separate tablet app in the MVP: the responsive web app runs on the tablet, a native app comes later"}
+        },
+        "allowOther": true
+      },
+      "QAR-012.tablet-platform": {
+        "key": "QAR-012.tablet-platform",
+        "type": "choice",
+        "label": "Tablet platform, if there is a tablet app",
+        "required": false,
+        "options": {
+          "android": {"key": "android", "label": "Android tablets"},
+          "ipad": {"key": "ipad", "label": "iPad"},
+          "both": {"key": "both", "label": "Both Android and iPad"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QAR-013",
+    "prompt": "You want the web and tablet apps to share 'the model base'. The sale rules (one payment, paid sales are final, exact rupiah totals) must stay on the backend (REQ-007, REQ-008, NFR-003); copying the domain model into the clients would let the rules drift apart. What should be shared, and how should the code be laid out? The backend (Node.js) and the web app (React) already share TypeScript.",
+    "weight": 0.8,
+    "fields": {
+      "QAR-013.shared": {
+        "key": "QAR-013.shared",
+        "type": "choice",
+        "label": "What the clients share",
+        "required": true,
+        "options": {
+          "api-types": {"key": "api-types", "label": "API contract types (request and response DTOs) and input validation schemas; the domain model stays on the backend (recommended: one source of the sale rules, REQ-007, REQ-008, NFR-003)"},
+          "api-types-and-ui-logic": {"key": "api-types-and-ui-logic", "label": "API contract types plus shared client logic (API client, formatting rupiah, screen state)"},
+          "domain-model": {"key": "domain-model", "label": "The domain model itself (Sale, SKU and their rules), used by backend and both clients"}
+        },
+        "allowOther": true
+      },
+      "QAR-013.layout": {
+        "key": "QAR-013.layout",
+        "type": "choice",
+        "label": "Repository layout",
+        "required": true,
+        "options": {
+          "monorepo": {"key": "monorepo", "label": "One monorepo with the backend, the web app, the tablet app and a shared package (recommended: shared TypeScript types change in one commit)"},
+          "two-repos": {"key": "two-repos", "label": "Backend and web app in one repository, the tablet app in its own repository using the published shared package or generated API client"},
+          "separate": {"key": "separate", "label": "Separate repositories for backend, web and tablet, with types generated from an OpenAPI contract"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QAR-011",
+    "prompt": "You chose Node.js with TypeScript for the backend, React for the web app and Clean Architecture with ports for the five future extensions. Which Node.js backend framework? Options from `getFrameworkOptions(\"javascript\", \"backend\")`, without Next.js, because React with Vite was chosen for the web app.",
+    "weight": 0.8,
+    "fields": {
+      "QAR-011.backend-framework": {
+        "key": "QAR-011.backend-framework",
+        "type": "choice",
+        "label": "Backend framework",
+        "required": true,
+        "options": {
+          "nestjs": {"key": "nestjs", "label": "NestJS (recommended: modules and dependency injection give one composition root for the ports of the five future extensions)"},
+          "express": {"key": "express", "label": "Express"},
+          "fastify": {"key": "fastify", "label": "Fastify"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QAR-014",
+    "prompt": "You chose a password sign-in with a server session in an HTTP-only cookie (NFR-005). Cookies suit the browser, but a native tablet app usually sends a token in a header instead. If there is a tablet app, how should it sign in?",
+    "weight": 0.6,
+    "fields": {
+      "QAR-014.tablet-auth": {
+        "key": "QAR-014.tablet-auth",
+        "type": "choice",
+        "label": "Tablet app sign-in",
+        "required": true,
+        "options": {
+          "session-bearer": {"key": "session-bearer", "label": "The same server session: the web app keeps the HTTP-only cookie, the tablet app sends the session token in an Authorization header from secure storage (recommended: one session store, sign-out works everywhere, NFR-005)"},
+          "session-cookie": {"key": "session-cookie", "label": "The same session cookie in both apps"},
+          "jwt-tablet": {"key": "jwt-tablet", "label": "JWT access and refresh tokens for the tablet app, session cookie for the web app"},
+          "not-applicable": {"key": "not-applicable", "label": "No tablet app in the MVP"}
+        },
+        "allowOther": true
+      }
+    }
+  },
+  {
+    "key": "QAR-015",
+    "prompt": "The owner rings up sales, maintains the catalogue and reads the daily report (ACT-001). If there is a tablet app, which of these does it need? The web app keeps all of them.",
+    "weight": 0.4,
+    "fields": {
+      "QAR-015.tablet-features": {
+        "key": "QAR-015.tablet-features",
+        "type": "checklist",
+        "label": "Features in the tablet app",
+        "required": false,
+        "options": {
+          "till": {"key": "till", "label": "Till: ring up a sale, discounts, payment and on-screen receipt (REQ-004 to REQ-009)"},
+          "catalogue": {"key": "catalogue", "label": "Maintain SKUs and categories (REQ-001 to REQ-003)"},
+          "report": {"key": "report", "label": "Daily sales report (REQ-010)"}
+        },
+        "allowAdd": true
+      }
+    }
+  }
+]

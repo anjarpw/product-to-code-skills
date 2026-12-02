@@ -1,0 +1,477 @@
+[
+  {
+    "round": 1,
+    "key": "QRQ-001",
+    "prompt": "The PRD asks for a simple point of sale for an MVP but does not say what kind of business will use it. This decides the products, the checkout flow and the words we use everywhere. What kind of business is it for?",
+    "weight": 1,
+    "status": "CONCLUDED",
+    "answers": {
+      "business-type": {
+        "key": "business-type",
+        "label": "Type of business",
+        "type": "choice",
+        "required": true,
+        "allowOther": true,
+        "options": {
+          "retail": {
+            "key": "retail",
+            "label": "Retail shop (goods sold off the shelf)"
+          },
+          "food-counter": {
+            "key": "food-counter",
+            "label": "Café or food counter (menu items, no ingredient tracking)"
+          },
+          "services": {
+            "key": "services",
+            "label": "Services (for example salon or repair)"
+          },
+          "mixed": {
+            "key": "mixed",
+            "label": "Mixed goods and services"
+          }
+        },
+        "value": "food-counter"
+      },
+      "outlets": {
+        "key": "outlets",
+        "label": "How many shops or outlets for the MVP?",
+        "type": "choice",
+        "required": true,
+        "options": {
+          "one": {
+            "key": "one",
+            "label": "One shop, one till"
+          },
+          "one-many-tills": {
+            "key": "one-many-tills",
+            "label": "One shop, several tills"
+          },
+          "many": {
+            "key": "many",
+            "label": "Several shops"
+          }
+        },
+        "value": "one"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-002",
+    "prompt": "The PRD names no features beyond selling. Which capabilities must the MVP include? This sets the scope and the entity model.",
+    "weight": 1,
+    "status": "CONCLUDED",
+    "answers": {
+      "capabilities": {
+        "key": "capabilities",
+        "label": "Capabilities in the MVP",
+        "type": "checklist",
+        "required": true,
+        "allowAdd": true,
+        "options": {
+          "catalogue": {
+            "key": "catalogue",
+            "label": "Manage products (SKUs) and prices"
+          },
+          "checkout": {
+            "key": "checkout",
+            "label": "Ring up a sale (cart and checkout)"
+          },
+          "payment": {
+            "key": "payment",
+            "label": "Record payment"
+          },
+          "stock": {
+            "key": "stock",
+            "label": "Track stock levels per SKU"
+          },
+          "void-refund": {
+            "key": "void-refund",
+            "label": "Void a sale or refund"
+          },
+          "discount": {
+            "key": "discount",
+            "label": "Discounts"
+          },
+          "tax": {
+            "key": "tax",
+            "label": "Tax on sales"
+          },
+          "cash-shift": {
+            "key": "cash-shift",
+            "label": "Open and close a cash shift (till count)"
+          },
+          "sales-report": {
+            "key": "sales-report",
+            "label": "Sales report (for example daily totals)"
+          },
+          "customers": {
+            "key": "customers",
+            "label": "Customer records"
+          }
+        },
+        "values": [
+          "catalogue",
+          "discount",
+          "sales-report",
+          "payment"
+        ],
+        "added": []
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-003",
+    "prompt": "The PRD does not say who uses the system. Roles decide permissions, for example who may change prices or refund a sale. Who uses it?",
+    "weight": 0.8,
+    "status": "CONCLUDED",
+    "answers": {
+      "roles": {
+        "key": "roles",
+        "label": "Users of the system",
+        "type": "choice",
+        "required": true,
+        "allowOther": true,
+        "options": {
+          "single": {
+            "key": "single",
+            "label": "One user (the owner does everything), no login roles"
+          },
+          "cashier-manager": {
+            "key": "cashier-manager",
+            "label": "Cashier and manager, with different permissions"
+          },
+          "cashier-manager-admin": {
+            "key": "cashier-manager-admin",
+            "label": "Cashier, manager and administrator"
+          }
+        },
+        "value": "single"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-004",
+    "prompt": "Domains: I see possible areas with their own words and rules: catalogue (SKUs, prices), sales (cart, sale, payment) and, if stock is tracked, inventory. The split shapes the module and layer structure in step 2. For a small MVP one domain is a valid answer. How should the product be split?",
+    "weight": 0.8,
+    "status": "CONCLUDED",
+    "answers": {
+      "domains": {
+        "key": "domains",
+        "label": "Domain split",
+        "type": "choice",
+        "required": true,
+        "allowOther": true,
+        "options": {
+          "one": {
+            "key": "one",
+            "label": "One domain: point of sale"
+          },
+          "two": {
+            "key": "two",
+            "label": "Two: catalogue and sales"
+          },
+          "three": {
+            "key": "three",
+            "label": "Three: catalogue, sales and inventory"
+          }
+        },
+        "value": "two"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-005",
+    "prompt": "The PRD says 'simple SKU' but not what a SKU holds. Which attributes does a SKU have in the MVP? This shapes the product entity.",
+    "weight": 0.8,
+    "status": "CONCLUDED",
+    "answers": {
+      "sku-attributes": {
+        "key": "sku-attributes",
+        "label": "SKU attributes",
+        "type": "checklist",
+        "required": true,
+        "allowAdd": true,
+        "options": {
+          "code": {
+            "key": "code",
+            "label": "SKU code"
+          },
+          "name": {
+            "key": "name",
+            "label": "Name"
+          },
+          "price": {
+            "key": "price",
+            "label": "Selling price"
+          },
+          "barcode": {
+            "key": "barcode",
+            "label": "Barcode"
+          },
+          "category": {
+            "key": "category",
+            "label": "Category"
+          },
+          "active": {
+            "key": "active",
+            "label": "Active / inactive (hide from sale)"
+          },
+          "cost": {
+            "key": "cost",
+            "label": "Cost price"
+          }
+        },
+        "values": [
+          "code",
+          "name",
+          "barcode",
+          "category",
+          "active",
+          "price"
+        ],
+        "added": []
+      },
+      "variants": {
+        "key": "variants",
+        "label": "Variants such as size or colour",
+        "type": "choice",
+        "required": true,
+        "options": {
+          "none": {
+            "key": "none",
+            "label": "No variants: each variant is its own SKU"
+          },
+          "variants": {
+            "key": "variants",
+            "label": "One product with several variant SKUs"
+          }
+        },
+        "value": "none"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-006",
+    "prompt": "The PRD says nothing about payment. Which payment methods must a sale accept, and must a sale be paid in full by one method?",
+    "weight": 0.8,
+    "status": "CONCLUDED",
+    "answers": {
+      "methods": {
+        "key": "methods",
+        "label": "Payment methods",
+        "type": "checklist",
+        "required": true,
+        "allowAdd": true,
+        "options": {
+          "cash": {
+            "key": "cash",
+            "label": "Cash (with change given)"
+          },
+          "card": {
+            "key": "card",
+            "label": "Card, recorded manually (no terminal integration)"
+          },
+          "qr-ewallet": {
+            "key": "qr-ewallet",
+            "label": "QR code or e-wallet, recorded manually"
+          }
+        },
+        "values": [
+          "cash",
+          "qr-ewallet",
+          "card"
+        ],
+        "added": []
+      },
+      "split": {
+        "key": "split",
+        "label": "Split payment",
+        "type": "choice",
+        "required": true,
+        "options": {
+          "single": {
+            "key": "single",
+            "label": "One method per sale"
+          },
+          "split": {
+            "key": "split",
+            "label": "Several methods may pay one sale"
+          }
+        },
+        "value": "single"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-007",
+    "prompt": "The PRD asks for an interface for later development, but not for which features. Naming them lets us put a contract (port) in place now without building them. Which future extensions should the MVP prepare for?",
+    "weight": 0.8,
+    "status": "CONCLUDED",
+    "answers": {
+      "extensions": {
+        "key": "extensions",
+        "label": "Future extensions to prepare an interface for",
+        "type": "checklist",
+        "required": true,
+        "allowAdd": true,
+        "options": {
+          "printing": {
+            "key": "printing",
+            "label": "Receipt printing"
+          },
+          "ingredients": {
+            "key": "ingredients",
+            "label": "Ingredients / recipes (stock used per item sold)"
+          },
+          "payment-gateway": {
+            "key": "payment-gateway",
+            "label": "Payment terminal or gateway integration"
+          },
+          "accounting": {
+            "key": "accounting",
+            "label": "Export to accounting"
+          },
+          "external-api": {
+            "key": "external-api",
+            "label": "Public API for other systems"
+          }
+        },
+        "values": [
+          "printing",
+          "ingredients",
+          "payment-gateway",
+          "accounting",
+          "external-api"
+        ],
+        "added": []
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-008",
+    "prompt": "There is no printing in the MVP. What should the customer get as proof of a sale?",
+    "weight": 0.6,
+    "status": "CONCLUDED",
+    "answers": {
+      "receipt": {
+        "key": "receipt",
+        "label": "Proof of sale",
+        "type": "choice",
+        "required": true,
+        "allowOther": true,
+        "options": {
+          "screen": {
+            "key": "screen",
+            "label": "Receipt shown on screen only"
+          },
+          "digital": {
+            "key": "digital",
+            "label": "Digital receipt sent to the customer (for example email or message)"
+          },
+          "none": {
+            "key": "none",
+            "label": "No receipt; the sale is only recorded"
+          }
+        },
+        "value": "screen"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-009",
+    "prompt": "If stock is tracked: what should happen when a cashier sells a SKU whose stock would drop below zero?",
+    "weight": 0.6,
+    "status": "CONCLUDED",
+    "answers": {
+      "negative-stock": {
+        "key": "negative-stock",
+        "label": "Selling with insufficient stock",
+        "type": "choice",
+        "required": true,
+        "allowOther": true,
+        "options": {
+          "block": {
+            "key": "block",
+            "label": "Block the sale"
+          },
+          "warn": {
+            "key": "warn",
+            "label": "Warn, but allow it"
+          },
+          "allow": {
+            "key": "allow",
+            "label": "Allow silently"
+          },
+          "not-tracked": {
+            "key": "not-tracked",
+            "label": "Stock is not tracked in the MVP"
+          }
+        },
+        "value": "warn"
+      }
+    }
+  },
+  {
+    "round": 1,
+    "key": "QRQ-010",
+    "prompt": "Where and how will the point of sale be used? This sets the non-functional needs.",
+    "weight": 0.6,
+    "status": "NEED_ELABORATION",
+    "answers": {
+      "device": {
+        "key": "device",
+        "label": "Device at the till",
+        "type": "choice",
+        "required": true,
+        "allowOther": true,
+        "options": {
+          "browser-desktop": {
+            "key": "browser-desktop",
+            "label": "Web browser on a desktop or laptop"
+          },
+          "tablet": {
+            "key": "tablet",
+            "label": "Tablet"
+          },
+          "phone": {
+            "key": "phone",
+            "label": "Phone"
+          }
+        },
+        "value": "other",
+        "other": "web and tablet"
+      },
+      "offline": {
+        "key": "offline",
+        "label": "Must it keep selling when the internet is down?",
+        "type": "choice",
+        "required": true,
+        "options": {
+          "yes": {
+            "key": "yes",
+            "label": "Yes, sell offline and sync later"
+          },
+          "no": {
+            "key": "no",
+            "label": "No, an internet connection is required"
+          }
+        },
+        "value": "no"
+      },
+      "currency": {
+        "key": "currency",
+        "label": "Currency (for example IDR); one currency only?",
+        "type": "text",
+        "skipped": true
+      }
+    }
+  }
+]
