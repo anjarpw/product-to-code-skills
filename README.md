@@ -6,7 +6,20 @@ Turn a product requirement document (PRD) into a development-ready package: a re
 
 Claude does the thinking, but you make every decision that is expensive to reverse. Each step asks you questions written from what it found, records your answers, and saves its result as files in `.aicontext/`, where the next step, your team and your tools can read them. You can drive it from the terminal, or through a local web page (the UI wizard) that shows each set of questions as a form.
 
-<!-- Screenshots: add here -->
+
+#### Running AI to generate clarifying questions 
+![Running AI to generate clarifying questions](docs/ss02.png)
+
+#### Generating Questions
+![Generating Questions](docs/ss03.png)
+
+
+#### Clarification and Refinement
+![Clarification and Refinement](docs/ss01.png)
+
+#### Generated Documents
+![Generated Documents](docs/ss04.png)
+
 
 ## 2. Structure
 
