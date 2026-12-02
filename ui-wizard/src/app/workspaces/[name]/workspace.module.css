@@ -214,11 +214,25 @@
   list-style: none;
 }
 
+/* One action per item: its name, what it does, then its levers and button. */
 .deliverables li {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.deliverables li:last-child {
+  border-bottom: 0;
+}
+
+.deliverableName {
+  font-size: 0.95rem;
+}
+
+.deliverables li p {
+  font-size: 13px;
 }
 
 /* The wizard brings its own styles. */
@@ -229,14 +243,14 @@
 
 .stage > button,
 .stage form > button,
-.deliverables button {
+.rowActions > button {
   align-self: flex-start;
   cursor: pointer;
 }
 
 .stage > button,
 .stage form > button,
-.deliverables button,
+.rowActions > button,
 .stage textarea[aria-label="Requirement"] {
   font: inherit;
   padding: 8px 12px;
@@ -396,5 +410,175 @@
 @media (prefers-color-scheme: dark) {
   .skillLink {
     color: #38bdf8;
+  }
+}
+
+/* The model and effort levers sit above the run button, or beside a deliverable's button. */
+.runOptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 16px;
+}
+
+.lever {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.leverName {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* Levels in a row, joined like the switcher: the chosen one is filled in. */
+.levels {
+  display: inline-flex;
+  height: 28px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.levels button {
+  border-radius: 0;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--line);
+  padding: 0 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.levels button:first-child {
+  border-left: 0;
+}
+
+.levels button:hover:not(:disabled):not([aria-checked="true"]) {
+  background: rgb(136 136 136 / 14%);
+}
+
+.levels button[aria-checked="true"] {
+  color: var(--background);
+  background: var(--foreground);
+}
+
+.levels button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.star {
+  margin-left: 4px;
+  font-size: 11px;
+  color: #f59e0b;
+}
+
+.leverNote {
+  align-self: flex-end;
+  padding-bottom: 6px;
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.rowActions {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+/* The progress dialog of a running agent. The global reset removes the browser's centring margin. */
+.jobDialog {
+  margin: auto;
+  width: min(440px, 92vw);
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--foreground);
+  background: var(--background);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+}
+
+.jobDialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.jobBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jobTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+}
+
+.jobLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.jobTimer {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.jobNote {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.jobActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.jobActions button,
+.showJob {
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  cursor: pointer;
+  padding: 6px 14px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: var(--background);
+}
+
+.showJob {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: #0369a1;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }

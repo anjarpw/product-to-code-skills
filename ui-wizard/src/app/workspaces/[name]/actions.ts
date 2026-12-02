@@ -5,6 +5,7 @@ import type { Submissions } from "@/components/wizard/types";
 import { findDefinition } from "@/lib/definition-index";
 import { isLocallyHosted } from "@/lib/only-local";
 import { readAicontextFile } from "@/lib/read-aicontext-file";
+import type { RunChoice } from "@/lib/configuration";
 import { readClaudeFile } from "@/lib/read-claude-file";
 import { setupWorkspace } from "@/lib/setup-workspace";
 import type { Definition } from "@/lib/step-commands/definitions";
@@ -59,16 +60,16 @@ export async function saveAnswers(rootDirectory: string, step: StepNumber, submi
   return act(rootDirectory, () => service.saveAnswers(rootDirectory, step, submissions));
 }
 
-export async function runStep(rootDirectory: string, step: StepNumber): Promise<StatusResult> {
-  return act(rootDirectory, () => service.runStep(rootDirectory, step));
+export async function runStep(rootDirectory: string, step: StepNumber, choice?: RunChoice): Promise<StatusResult> {
+  return act(rootDirectory, () => service.runStep(rootDirectory, step, choice));
 }
 
-export async function generateDeliverable(rootDirectory: string, key: DeliverableKey): Promise<StatusResult> {
-  return act(rootDirectory, () => service.generateDeliverable(rootDirectory, key));
+export async function generateDeliverable(rootDirectory: string, key: DeliverableKey, choice?: RunChoice): Promise<StatusResult> {
+  return act(rootDirectory, () => service.generateDeliverable(rootDirectory, key, choice));
 }
 
-export async function generateDevPlan(rootDirectory: string): Promise<StatusResult> {
-  return act(rootDirectory, () => service.generateDevPlan(rootDirectory));
+export async function generateDevPlan(rootDirectory: string, choice?: RunChoice): Promise<StatusResult> {
+  return act(rootDirectory, () => service.generateDevPlan(rootDirectory, choice));
 }
 
 export async function getFile(rootDirectory: string, filePath: string): Promise<{ text: string } | Failure> {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Job } from "@/lib/step-commands/workspace-status";
 import styles from "./workspace.module.css";
 
@@ -9,26 +9,62 @@ const minutes = (ms: number) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 
-/** What Claude is doing now, with a timer that ticks between the status polls. */
+/**
+ * What Claude is doing now, in a dialog box that opens as soon as a run starts and goes away when it ends.
+ * The run goes on when the dialog is hidden; a small button then brings it back.
+ */
 export function RunningJob({ job }: { job: Job }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [isHidden, setIsHidden] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+
+  // The timer ticks between the status polls.
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element || isHidden) return;
+    element.showModal();
+    return () => element.close();
+  }, [isHidden]);
+
+  const elapsed = job.startedAt ? minutes(now - job.startedAt) : null;
+
   return (
-    <div role="status" className={styles.telemetry}>
-      <p>
-        ⏳ Claude is working on: {job.label}
-        {job.startedAt && <> ({minutes(now - job.startedAt)})</>}
-      </p>
-      {job.activity && <p>{job.activity}</p>}
-      {!!job.toolCalls && (
-        <p>
-          {job.toolCalls} tool calls, {job.turns} turns
-        </p>
+    <>
+      {isHidden && (
+        <button type="button" className={styles.showJob} onClick={() => setIsHidden(false)}>
+          <span className={styles.spinner} aria-hidden /> {job.label} is running{elapsed && ` (${elapsed})`}: show progress
+        </button>
       )}
-    </div>
+      <dialog ref={dialog} className={styles.jobDialog} aria-labelledby="job-title" onCancel={() => setIsHidden(true)}>
+        <div role="status" className={styles.jobBody}>
+          <h2 id="job-title" className={styles.jobTitle}>
+            <span className={styles.spinner} aria-hidden /> Claude is working
+          </h2>
+          <p className={styles.jobLabel}>
+            {job.label}
+            {elapsed && <span className={styles.jobTimer}>{elapsed}</span>}
+          </p>
+          <div className={styles.telemetry}>
+            {job.activity && <p>{job.activity}</p>}
+            {!!job.toolCalls && (
+              <p>
+                {job.toolCalls} tool calls, {job.turns} turns
+              </p>
+            )}
+          </div>
+          <p className={styles.jobNote}>This can take several minutes. You can hide this box; the work continues.</p>
+          <div className={styles.jobActions}>
+            <button type="button" onClick={() => setIsHidden(true)}>
+              Hide
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }

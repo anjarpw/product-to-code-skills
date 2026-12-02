@@ -16,7 +16,7 @@
 import type { SettingValue } from "../claude-command-prompt";
 import { resultOf } from "../claude-stream";
 import { deliverableConfig, runFlags, substepConfig } from "../configuration";
-import { REQUIREMENT_FILE, STEPS, countAnswers, latestFile, stepFileName, type StepNumber, type SubStep } from "./step-files";
+import { REQUIREMENT_FILE, countAnswers, latestFile, stepFileName, type StepNumber, type SubStep } from "./step-files";
 import { isWizardStep, replyInstruction, type WizardStep } from "./wizard-step";
 
 export type ClaudeArgs = {
@@ -26,9 +26,10 @@ export type ClaudeArgs = {
 };
 
 export type CommandOptions = {
-  model?: string;
-  effort?: "low" | "medium" | "high" | "xhigh" | "max";
-  maxBudgetUsd?: number;
+  /** Null means no flag. A missing value keeps the recommendation of the configuration. */
+  model?: string | null;
+  effort?: string | null;
+  maxBudgetUsd?: number | null;
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -81,7 +82,7 @@ export function generateStep1ForFirstRoundQuestions(files: string[], next: Wizar
   const prd = requireFile(REQUIREMENT_FILE, files);
   const questions = stepFileName(1, counter, "A");
   const query = [
-    `/${STEPS[1].skill}`,
+    `/${substepConfig(1, "A").skill}`,
     `Phase A, first round. Read the PRD and write the first wizard questions as a JSON array of Question.`,
     `Ask about what the PRD leaves open or ambiguous. Do not ask what it already states.`,
     ``,
@@ -107,7 +108,7 @@ export function generateStep1FinalConclusionOrFollowingQuestionFallback(
   const moreQuestions = stepFileName(1, counter, "A");
   const output = stepFileName(1, counter, "C");
   const query = [
-    `/${STEPS[1].skill}`,
+    `/${substepConfig(1, "C").skill}`,
     `The user answered the wizard. Read the PRD, every questions file and every answers file, then decide.`,
     `Ask again only for an INVALID answer, a heavy question (weight 0.8 or more) that is NEED_ELABORATION or UNANSWERED, or a topic the answers opened.`,
     `If any of those applies, write the next questions file. Otherwise write the PRD output (Phase C).`,
@@ -134,7 +135,7 @@ export function generateStep2ForFirstRoundQuestions(files: string[], next: Wizar
   const prd = find(1, "C", files);
   const questions = stepFileName(2, counter, "A");
   const query = [
-    `/${STEPS[2].skill}`,
+    `/${substepConfig(2, "A").skill}`,
     `Phase A, first round. Read the PRD output and write the first stack and architecture questions as a JSON array of Question.`,
     `Use the cleancode MCP tools for the options. Ask only what the PRD does not settle.`,
     ``,
@@ -160,7 +161,7 @@ export function generateStep2FinalConclusionOrFollowingQuestionFallback(
   const moreQuestions = stepFileName(2, counter, "A");
   const output = stepFileName(2, counter, "C");
   const query = [
-    `/${STEPS[2].skill}`,
+    `/${substepConfig(2, "C").skill}`,
     `The user answered the stack questions. Read the PRD output, every questions file and every answers file, then decide.`,
     `Ask again for an INVALID answer, a heavy question that is still open, or a dependent topic the answers opened (for example a framework after a language was chosen).`,
     `If any of those applies, write the next questions file. Otherwise write the architecture design (Phase C).`,
@@ -188,7 +189,7 @@ export function generateStep3ForFirstRoundQuestions(files: string[], next: Wizar
   const design = find(2, "C", files);
   const questions = stepFileName(3, counter, "A");
   const query = [
-    `/${STEPS[3].skill}`,
+    `/${substepConfig(3, "A").skill}`,
     `Phase A, first round. Read the PRD output and the architecture design, then write the first questions about libraries, aspects and scaffolding as a JSON array of Question.`,
     `Use the cleancode MCP tools for the options. Ask only what the design does not settle.`,
     ``,
@@ -216,7 +217,7 @@ export function generateStep3FinalConclusionOrFollowingQuestionFallback(
   const moreQuestions = stepFileName(3, counter, "A");
   const output = stepFileName(3, counter, "C");
   const query = [
-    `/${STEPS[3].skill}`,
+    `/${substepConfig(3, "C").skill}`,
     `The user answered the guideline questions. Read the PRD output, the architecture design, every questions file and every answers file.`,
     `Validate the chosen libraries with the cleancode MCP tools and the web (versions, maintenance, fit with the stack).`,
     `If a choice does not hold up, or an answer is INVALID or a heavy question is still open, write the next questions file.`,
@@ -263,9 +264,10 @@ export function generateStep4Command(choice: Step4Choice, files: string[], optio
     return `${labels[stepNumber]}: .aicontext/${find(stepNumber, "C", files)}`;
   });
 
-  const skillArguments = [choice.deliverable, choice.dialect, choice.apiFormat].filter(Boolean).join(" ");
+  // The deliverable's own skill is the entry point; its arguments are the dialect (migrations) or the format (API contract).
+  const skillArguments = [choice.dialect, choice.apiFormat].filter(Boolean).join(" ");
   const query = [
-    `/step-4-deliverables ${skillArguments}`,
+    `/${run.skill}${skillArguments ? ` ${skillArguments}` : ""}`,
     `Generate this one deliverable. Everything is chosen in the arguments above; use the skill's recommended default for anything still open.`,
     `If you were given more than one input file, check the hash chain between them first and stop with the error reply if it is broken.`,
     `Reply with only this JSON on one line: {"done":"<file or folder you wrote>"}, or {"error":"<reason>"} if you wrote nothing.`,
@@ -285,7 +287,7 @@ export function generateStep4Command(choice: Step4Choice, files: string[], optio
 export function generateStep5Command(files: string[], options: CommandOptions = {}): ClaudeArgs {
   const inputs = (substepConfig(5, "run").needs ?? []).map((step) => `.aicontext/${find(step as StepNumber, "C", files)}`);
   const query = [
-    `/step-5-dev-plan all`,
+    `/${substepConfig(5, "run").skill} all`,
     `Write the whole development plan. Use the skill's recommended default for anything still open.`,
     `Check the hash chain between the input files first and stop with the error reply if it is broken.`,
     `Reply with only this JSON on one line: {"done":"<folder you wrote>"}, or {"error":"<reason>"} if you wrote nothing.`,

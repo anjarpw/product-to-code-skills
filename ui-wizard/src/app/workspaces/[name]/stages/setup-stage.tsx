@@ -1,7 +1,8 @@
 "use client";
 
 import { setUpWorkspace } from "../actions";
-import { StepGoal } from "./step-goal";
+import { substepConfig } from "@/lib/configuration";
+import { ActionGoal } from "./action-goal";
 import { Stage, useAction, type StageContext } from "./stage";
 
 export default function SetupStage({ missing, context }: { missing: string[]; context: StageContext }) {
@@ -9,7 +10,7 @@ export default function SetupStage({ missing, context }: { missing: string[]; co
 
   return (
     <Stage title="Setup" mark="warning">
-      <StepGoal step="setup" />
+      <ActionGoal action={substepConfig("setup", "setup")} />
       <p>Missing: {missing.join(", ")}</p>
       <button type="button" onClick={() => run(() => setUpWorkspace(context.rootDirectory))} disabled={pending}>
         {pending ? "Creating..." : "Create the folders"}

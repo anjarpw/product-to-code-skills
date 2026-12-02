@@ -1,10 +1,11 @@
 "use client";
 
-import { configuration, stepConfig, substepConfig } from "@/lib/configuration";
+import { configuration, substepConfig } from "@/lib/configuration";
 import { stepTitle, type StepStatus } from "@/lib/step-commands/workspace-status";
 import { runStep } from "../actions";
 import QuestionForm from "./question-form";
-import { StepGoal } from "./step-goal";
+import { RunOptions, useRunChoice } from "./run-options";
+import { ActionGoal } from "./action-goal";
 import { Stage, useAction, type StageContext } from "./stage";
 import styles from "../workspace.module.css";
 
@@ -20,13 +21,6 @@ function tagOf({ state, progress }: StepStatus, isBusy: boolean): Tag {
   return progress === "in-progress" ? { label: "In progress", tone: "blue" } : { label: "Not started", tone: "gray" };
 }
 
-/** What running the agent does now, in one paragraph. */
-function describe(step: StepStatus): string {
-  if (step.state === "stale" || step.state === "invalid") return configuration.messages.redo;
-  // After the answers the agent concludes or asks more (substep C); before them it asks (the step's goal).
-  return step.detail.startsWith("Answers saved") ? substepConfig(step.step, "C").description : stepConfig(step.step).description;
-}
-
 const MARKS = { done: "complete", todo: "warning", stale: "warning", invalid: "warning", blocked: "locked" } as const;
 
 type Props = { status: StepStatus; context: StageContext };
@@ -36,6 +30,9 @@ export default function AgentStepStage({ status, context }: Props) {
   const { step, state, detail, next, file } = status;
   const { pending, error, run } = useAction(context.onResult);
   const tag = tagOf(status, context.isBusy);
+  // Before the answers the agent asks (substep A); after them it concludes or asks more (substep C).
+  const subStep = detail.startsWith("Answers saved") ? "C" : "A";
+  const { choice, change } = useRunChoice(substepConfig(step, subStep), `${step}${subStep}`);
 
   return (
     <Stage title={stepTitle(step)} mark={MARKS[state]}>
@@ -47,14 +44,20 @@ export default function AgentStepStage({ status, context }: Props) {
       </p>
       {next === "run" && (
         <>
-          <StepGoal step={step} text={describe(status)} />
-          <button type="button" onClick={() => run(() => runStep(context.rootDirectory, step))} disabled={pending || context.isBusy}>
+          <ActionGoal action={substepConfig(step, subStep)} text={state === "stale" || state === "invalid" ? configuration.messages.redo : undefined} />
+          <RunOptions run={substepConfig(step, subStep)} choice={choice} onChange={change} disabled={pending || context.isBusy} />
+          <button type="button" onClick={() => run(() => runStep(context.rootDirectory, step, choice))} disabled={pending || context.isBusy}>
             Run Agent
           </button>
         </>
       )}
       {/* The key starts the form over when a newer questions file appears. */}
-      {next === "answer" && !context.isBusy && <QuestionForm key={file} step={step} context={context} />}
+      {next === "answer" && !context.isBusy && (
+        <>
+          <ActionGoal action={substepConfig(step, "B")} />
+          <QuestionForm key={file} step={step} context={context} />
+        </>
+      )}
       {error && <p role="alert">{error}</p>}
     </Stage>
   );

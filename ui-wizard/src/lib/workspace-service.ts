@@ -4,6 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Submissions } from "@/components/wizard/types";
 import { jobOf, startJob } from "./claude-jobs";
+import { cleanChoice, type RunChoice } from "./configuration";
 import { readWorkspace } from "./read-workspace";
 import * as commands from "./step-commands/commands";
 import type { ClaudeArgs } from "./step-commands/commands";
@@ -111,7 +112,7 @@ function begin(request: Parameters<typeof startJob>[0]) {
 }
 
 /** Runs the agent for a step: the first questions, or conclude (or ask more) once there are answers. */
-export async function runStep(rootDirectory: string, step: StepNumber): Promise<void> {
+export async function runStep(rootDirectory: string, step: StepNumber, choice?: RunChoice): Promise<void> {
   const { snapshot, status } = await read(rootDirectory);
   if (status.missingSetup.length > 0 || status.steps[step - 1].next !== "run") {
     throw new WorkspaceError("This step cannot be run right now.");
@@ -132,7 +133,8 @@ export async function runStep(rootDirectory: string, step: StepNumber): Promise<
     2: commands.generateStep2FinalConclusionOrFollowingQuestionFallback,
     3: commands.generateStep3FinalConclusionOrFollowingQuestionFallback,
   }[step];
-  let claude = hasAnswers ? conclude(files, next, MAX_ROUNDS) : first(files, next);
+  const options = cleanChoice(choice);
+  let claude = hasAnswers ? conclude(files, next, MAX_ROUNDS, options) : first(files, next, options);
 
   // Steps 2 and 3 use the cleancode MCP server, whose config stays in this repository.
   if (step !== 1) {
@@ -154,7 +156,7 @@ export async function runStep(rootDirectory: string, step: StepNumber): Promise<
   });
 }
 
-export async function generateDeliverable(rootDirectory: string, key: DeliverableKey): Promise<void> {
+export async function generateDeliverable(rootDirectory: string, key: DeliverableKey, choice?: RunChoice): Promise<void> {
   const { snapshot, status } = await read(rootDirectory);
   const isMissing = status.step4.deliverables.some((item) => item.key === key && item.state === "missing");
   if (!status.step4.isUnlocked || !isMissing) throw new WorkspaceError("This document cannot be generated right now.");
@@ -162,6 +164,7 @@ export async function generateDeliverable(rootDirectory: string, key: Deliverabl
   const claude = commands.generateStep4Command(
     { deliverable: key, apiFormat: key === "api-contract" ? "openapi" : undefined },
     namesOf(snapshot.files),
+    cleanChoice(choice),
   );
   begin({
     rootDirectory,
@@ -172,14 +175,14 @@ export async function generateDeliverable(rootDirectory: string, key: Deliverabl
   });
 }
 
-export async function generateDevPlan(rootDirectory: string): Promise<void> {
+export async function generateDevPlan(rootDirectory: string, choice?: RunChoice): Promise<void> {
   const { snapshot, status } = await read(rootDirectory);
   if (!status.step5.isUnlocked || status.step5.isDone) throw new WorkspaceError("The plan cannot be generated right now.");
 
   begin({
     rootDirectory,
     label: "Development plan",
-    claude: withInputs(commands.generateStep5Command(namesOf(snapshot.files)), 5, snapshot),
+    claude: withInputs(commands.generateStep5Command(namesOf(snapshot.files), cleanChoice(choice)), 5, snapshot),
     verify: async () => (await read(rootDirectory)).status.step5.isDone,
   });
 }

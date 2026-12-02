@@ -42,6 +42,8 @@ export default function WorkspaceProgress({ rootDirectory, result, onResult }: P
 
   return (
     <>
+      {job?.state === "running" && <RunningJob job={job} />}
+
       {job?.state === "failed" && (
         <p role="alert">
           {job.label} failed: {job.message}
@@ -49,7 +51,6 @@ export default function WorkspaceProgress({ rootDirectory, result, onResult }: P
       )}
 
       <CurrentStage status={status} context={context} />
-      {job?.state === "running" && <RunningJob job={job} />}
 
     </>
   );

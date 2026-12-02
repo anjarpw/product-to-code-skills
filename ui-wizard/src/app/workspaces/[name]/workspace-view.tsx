@@ -68,6 +68,9 @@ export default function WorkspaceView({ name }: { name: string }) {
               <TabBar files={tabs.files} active={tabs.active} onSelect={tabs.select} onClose={tabs.close} />
               {/* Hidden rather than removed, so that half-filled answers survive a look at a file. */}
               <div className={styles.content} hidden={tabs.active !== null}>
+                <div className={styles.pageLinkRow}>
+                  <OpenPageLink href={`/workspaces/${encodeURIComponent(name)}`} />
+                </div>
                 <WorkspaceProgress rootDirectory={workspace.rootDirectory} result={result} onResult={setResult} />
               </div>
               {tabs.active !== null && (

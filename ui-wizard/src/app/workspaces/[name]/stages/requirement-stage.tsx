@@ -2,7 +2,8 @@
 
 import { useState, type SubmitEvent } from "react";
 import { getRequirement, saveRequirement } from "../actions";
-import { StepGoal } from "./step-goal";
+import { substepConfig } from "@/lib/configuration";
+import { ActionGoal } from "./action-goal";
 import { Stage, useAction, type StageContext } from "./stage";
 
 type Props = { hasFile: boolean; context: StageContext };
@@ -29,7 +30,7 @@ export default function RequirementStage({ hasFile, context }: Props) {
 
   return (
     <Stage title="Step 0: requirement" mark="warning">
-      <StepGoal step={0} />
+      <ActionGoal action={substepConfig(0, "S0")} />
       {isOpen ? (
         <form onSubmit={handleSubmit}>
           <textarea
