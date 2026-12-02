@@ -16,7 +16,7 @@
 import type { SettingValue } from "../claude-command-prompt";
 import { resultOf } from "../claude-stream";
 import { deliverableConfig, runFlags, substepConfig } from "../configuration";
-import { REQUIREMENT_FILE, countAnswers, latestFile, stepFileName, type StepNumber, type SubStep } from "./step-files";
+import { REQUIREMENT_FILE, countAnswers, filesOfStep, latestFile, stepFileName, type StepNumber, type SubStep } from "./step-files";
 import { isWizardStep, replyInstruction, type WizardStep } from "./wizard-step";
 
 export type ClaudeArgs = {
@@ -53,8 +53,7 @@ function find(step: StepNumber, subStep: SubStep, files: string[]): string {
 
 /** All files of one kind in a step, oldest first, as one comma-separated string. */
 function all(step: StepNumber, subStep: SubStep, files: string[]): string {
-  const pattern = new RegExp(`^S${step}\\d{2}${subStep}-`);
-  const names = files.filter((name) => pattern.test(name)).sort();
+  const names = filesOfStep(step, files).filter((file) => file.subStep === subStep).map((file) => `.aicontext/${file.name}`);
   if (names.length === 0) throw new Error(`No ${subStep} file of step ${step} in .aicontext/.`);
   return names.join(", ");
 }

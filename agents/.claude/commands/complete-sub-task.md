@@ -9,7 +9,7 @@ Arguments: $ARGUMENTS
 
 1. Take the sub-task ID (first word) from the arguments. If it is missing or not like `SUB-10.2.3`, ask for it and stop.
 2. Find it: `grep -rn "^## <ID> " .aicontext/step-5-dev-plan`. If nothing is found, say so and stop. Read the whole task file it is in.
-3. Read the design items listed in its Refs from `.aicontext/S1*C-req-refinement-prd.json`, `S2*C-architecture-design.json` and `S3*C-implementation-detail-guideline.json`.
+3. Read the design items listed in its Refs from `.aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json`, `S2*C-architecture-design.json` and `S3*C-implementation-detail-guideline.json`.
 4. If it has `Blocked by`, or an earlier sub-task it depends on is not ticked, stop and say what blocks it. Do nothing else.
 5. Check `git status`. If there are uncommitted changes that are not yours, tell the user and stop.
 6. Do only that sub-task, following its What to do text. Do not start the next sub-task. Do not change code outside its scope. Follow the rules in `.claude/rules/`.

@@ -1,6 +1,6 @@
 ---
 name: step-4-deliverables-migrations
-description: "Generate SQL migration scripts (DDL and DML, up and down) for the chosen SQL dialect from .aicontext/S2*C-architecture-design.json and S3*C-implementation-detail-guideline.json. Used by /step-4-deliverables."
+description: "Generate SQL migration scripts (DDL and DML, up and down) for the chosen SQL dialect from .aicontext/step-2-architecture/S2*C-architecture-design.json and S3*C-implementation-detail-guideline.json. Used by /step-4-deliverables."
 argument-hint: "[postgresql|mysql|sqlite|sqlserver]"
 arguments: [dialect]
 context: fork
@@ -15,8 +15,8 @@ You run without the conversation that started you, and you cannot ask questions.
 Dialect: `$dialect`. If empty, use the only SQL database in `stack.databases`; if there are several or none, stop and report.
 
 ## Inputs
-- `.aicontext/S2*C-architecture-design.json`: `data_model`, `dtos` (for examples), `decisions`, `security`. Its shape is in `${CLAUDE_SKILL_DIR}/../step-2-architecture/output.types.ts`.
-- `.aicontext/S3*C-implementation-detail-guideline.json`: the ORM and the migrations folder, mentioned in the README only.
+- `.aicontext/step-2-architecture/S2*C-architecture-design.json`: `data_model`, `dtos` (for examples), `decisions`, `security`. Its shape is in `${CLAUDE_SKILL_DIR}/../step-2-architecture/output.types.ts`.
+- `.aicontext/step-3-implementation-detail/S3*C-implementation-detail-guideline.json`: the ORM and the migrations folder, mentioned in the README only.
 
 Do not read the step 1 file: constraints come from the data model, field types and decisions in step 2.
 

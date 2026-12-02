@@ -1,6 +1,6 @@
 ---
 name: step-4-deliverables-api-contract
-description: "Generate an API contract (OpenAPI 3.1, Swagger 2.0 and/or a Postman collection) and the TypeScript types of every JSON request and response from .aicontext/S2*C-architecture-design.json. Used by /step-4-deliverables."
+description: "Generate an API contract (OpenAPI 3.1, Swagger 2.0 and/or a Postman collection) and the TypeScript types of every JSON request and response from .aicontext/step-2-architecture/S2*C-architecture-design.json. Used by /step-4-deliverables."
 argument-hint: "[openapi|swagger|postman|all]"
 arguments: [format]
 context: fork
@@ -17,7 +17,7 @@ Format: `$format`. If empty, use `openapi`.
 This skill makes two things, not one: the **API contract** in the chosen format, and, whenever the API sends or receives JSON, a **TypeScript file with the shape of every request and response**. The types are always written, whatever the format, so a frontend or backend can import them instead of retyping the contract.
 
 ## Inputs
-- `.aicontext/S2*C-architecture-design.json`: `api_conventions`, `dtos`, `api`, `use_cases`. Shape: `${CLAUDE_SKILL_DIR}/../step-2-architecture/output.types.ts`.
+- `.aicontext/step-2-architecture/S2*C-architecture-design.json`: `api_conventions`, `dtos`, `api`, `use_cases`. Shape: `${CLAUDE_SKILL_DIR}/../step-2-architecture/output.types.ts`.
 
 Do not read other step files. Requirement IDs come from `use_cases[].requirements`.
 

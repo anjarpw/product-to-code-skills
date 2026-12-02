@@ -1,6 +1,6 @@
 ---
 name: step-4-deliverables-prototype
-description: "Generate a clickable HTML prototype with minimal design, dummy data and tooltips explaining each server interaction, from .aicontext/S2*C-architecture-design.json. For a backend-only design it makes a small mock API service instead. Used by /step-4-deliverables."
+description: "Generate a clickable HTML prototype with minimal design, dummy data and tooltips explaining each server interaction, from .aicontext/step-2-architecture/S2*C-architecture-design.json. For a backend-only design it makes a small mock API service instead. Used by /step-4-deliverables."
 argument-hint: "[external|inline]"
 arguments: [script_mode]
 context: fork
@@ -15,7 +15,7 @@ You run without the conversation that started you, and you cannot ask questions.
 Script mode: `$script_mode`. `external` (default when empty) puts the script in `assets/prototype.js`; `inline` puts it in a `<script>` in each page.
 
 ## Inputs
-- `.aicontext/S2*C-architecture-design.json`: `stack`, `use_cases`, `api`, `dtos` (fields, constraints, examples), `api_conventions`, and each endpoint's auth for the roles. Shape: `${CLAUDE_SKILL_DIR}/../step-2-architecture/output.types.ts`.
+- `.aicontext/step-2-architecture/S2*C-architecture-design.json`: `stack`, `use_cases`, `api`, `dtos` (fields, constraints, examples), `api_conventions`, and each endpoint's auth for the roles. Shape: `${CLAUDE_SKILL_DIR}/../step-2-architecture/output.types.ts`.
 
 Do not read other step files.
 

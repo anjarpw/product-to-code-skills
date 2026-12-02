@@ -1,6 +1,6 @@
 /** What can be done in a workspace. Every action first checks on disk that it is allowed right now. */
 import "server-only";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Submissions } from "@/components/wizard/types";
 import { jobOf, startJob } from "./claude-jobs";
@@ -65,6 +65,7 @@ export async function saveAnswers(rootDirectory: string, step: StepNumber, submi
   const { latest } = await openQuestions(rootDirectory, step);
   if (!Array.isArray(submissions) || submissions.length === 0) throw new WorkspaceError("There are no answers.");
   const name = stepFileName(step, latest.counter + 1, "B");
+  await mkdir(path.dirname(aicontext(rootDirectory, name)), { recursive: true });
   // "wx": never replace answers that are already there.
   await writeFile(/*turbopackIgnore: true*/ aicontext(rootDirectory, name), JSON.stringify(submissions, null, 2), {
     encoding: "utf8",

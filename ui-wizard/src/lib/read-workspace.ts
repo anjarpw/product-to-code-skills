@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import { REQUIREMENT_FILE, parseStepFileName } from "./step-commands/step-files";
+import { REQUIREMENT_FILE, STEP_FOLDERS, parseStepFileName } from "./step-commands/step-files";
 import type { AicontextFile, WorkspaceSnapshot } from "./step-commands/workspace-status";
 
 /** The skills the pipeline cannot run without. */
@@ -36,6 +36,20 @@ async function entriesOf(dir: string, recursive = false) {
   }
 }
 
+/**
+ * The files the step loop reads: those at the top of `.aicontext/` (the requirement of step 0) and those in the
+ * folders of steps 1 to 3, named by their path inside `.aicontext/` with `/` separators.
+ */
+export async function aicontextFileNames(aicontext: string): Promise<string[]> {
+  const top = (await entriesOf(aicontext)).filter((entry) => entry.isFile()).map((entry) => entry.name);
+  const inFolders = await Promise.all(
+    STEP_FOLDERS.map(async (folder) =>
+      (await entriesOf(path.join(/*turbopackIgnore: true*/ aicontext, folder))).filter((entry) => entry.isFile()).map((entry) => `${folder}/${entry.name}`),
+    ),
+  );
+  return [...top, ...inFolders.flat()];
+}
+
 /** One file with its hash and times. The bytes are returned too, so that nothing is read twice. */
 async function describe(filePath: string, name: string): Promise<{ file: AicontextFile; bytes: Buffer }> {
   const [bytes, info] = await Promise.all([
@@ -59,7 +73,7 @@ export async function readWorkspace(rootDirectory: string): Promise<WorkspaceSna
   const aicontext = join(".aicontext");
 
   const skills = await Promise.all(SKILLS.map((skill) => isThere(join(".claude", "skills", skill, "SKILL.md"))));
-  const names = (await entriesOf(aicontext)).filter((entry) => entry.isFile()).map((entry) => entry.name);
+  const names = await aicontextFileNames(aicontext);
   const found = await Promise.all(names.map((name) => describe(path.join(/*turbopackIgnore: true*/ aicontext, name), name)));
   const texts = found
     .filter(({ file }) => file.name === REQUIREMENT_FILE || parseStepFileName(file.name)?.subStep === "C")

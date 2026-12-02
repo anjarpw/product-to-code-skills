@@ -13,7 +13,7 @@ This skill decides what to generate and asks every question. Each deliverable is
 Requested: $ARGUMENTS
 
 ## 1. Check the inputs
-All inputs are in `.aicontext/`.
+All inputs are the results (C files) of steps 1 to 3, each in its step's folder: `.aicontext/step-1-req-refinement/`, `.aicontext/step-2-architecture/` and `.aicontext/step-3-implementation-detail/`.
 
 Each generator reads only the files below, to keep its context small. Do not pass it any other step file.
 

@@ -1,18 +1,18 @@
 ---
 name: step-3-implementation-detail
-description: "Step 3: pick libraries, coding standards and quality gates from .aicontext/S1*C-req-refinement-prd.json and .aicontext/S2*C-architecture-design.json and write .aicontext/S3*C-implementation-detail-guideline.json. Runs as a loop: library questions (A), answers (B), validation and follow-ups (A again), and when nothing more is needed, the result (C)."
+description: "Step 3: pick libraries, coding standards and quality gates from .aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json and .aicontext/step-2-architecture/S2*C-architecture-design.json and write .aicontext/step-3-implementation-detail/S3*C-implementation-detail-guideline.json. Runs as a loop: library questions (A), answers (B), validation and follow-ups (A again), and when nothing more is needed, the result (C)."
 allowed-tools: mcp__cleancode__getAvailableAspects mcp__cleancode__getSpecificLibraryOptions mcp__cleancode__getAvailableScaffoldingOptionsForProject mcp__cleancode__getScaffoldStructure
 ---
 
 # Refined technical guideline
 
-Inputs: `.aicontext/S2*C-architecture-design.json` and `.aicontext/S1*C-req-refinement-prd.json`, shaped as in [../step-2-architecture/output.types.ts](../step-2-architecture/output.types.ts) and [../step-1-req-refinement/output.types.ts](../step-1-req-refinement/output.types.ts). If either is missing, stop and name the command to run.
-Output: `.aicontext/S3<nn>C-implementation-detail-guideline.json`, where `<nn>` is the next counter after the last file.
-Questions: `.aicontext/S3<nn>A-implementation-detail-wizard-questions.json`, a JSON array of `Question` (see [question types](../general-questioner/question.types.ts)).
+Inputs: `.aicontext/step-2-architecture/S2*C-architecture-design.json` and `.aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json`, shaped as in [../step-2-architecture/output.types.ts](../step-2-architecture/output.types.ts) and [../step-1-req-refinement/output.types.ts](../step-1-req-refinement/output.types.ts). If either is missing, stop and name the command to run.
+Output: `.aicontext/step-3-implementation-detail/S3<nn>C-implementation-detail-guideline.json`, where `<nn>` is the next counter after the last file.
+Questions: `.aicontext/step-3-implementation-detail/S3<nn>A-implementation-detail-wizard-questions.json`, a JSON array of `Question` (see [question types](../general-questioner/question.types.ts)).
 
 ## Loop
 This step runs as a loop, as described in "Used by steps 1 to 3" in [general-questioner](../general-questioner/SKILL.md). Read that section first.
-- **Phase A, ask** (no files yet): derive the aspects, get and filter the options, write one question per aspect and one for the scaffold to `.aicontext/S301A-implementation-detail-wizard-questions.json`, then stop.
+- **Phase A, ask** (no files yet): derive the aspects, get and filter the options, write one question per aspect and one for the scaffold to `.aicontext/step-3-implementation-detail/S301A-implementation-detail-wizard-questions.json`, then stop.
 - **Phase A again** (the latest file is a B file): validate each chosen library with a web search. Where one fails, or the user added an aspect, write follow-up questions to the next A file and stop; otherwise go on to Phase C in the same run.
 - **Phase C, complete** (nothing more to ask): choose the folder structure and write the output.
 

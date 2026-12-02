@@ -25,10 +25,11 @@ const state = (isUnlocked: boolean, isComplete: boolean): GroupState =>
 
 export function fileGroups(status: WorkspaceStatus): FileGroup[] {
   const { missingSetup, files, steps, step4, step5 } = status;
-  const listed = (found: AicontextFile[], folder = "") =>
+  /** `isShort`: show only the file name, for the step folders whose group already says which folder it is. */
+  const listed = (found: AicontextFile[], folder = "", isShort = false) =>
     [...found]
       .sort((a, b) => (a.name < b.name ? -1 : 1))
-      .map(({ name, updatedAt }) => ({ name, updatedAt, path: isViewable(name) ? folder + name : undefined }));
+      .map(({ name, updatedAt }) => ({ name: isShort ? (name.split("/").pop() ?? name) : name, updatedAt, path: isViewable(name) ? folder + name : undefined }));
 
   const isSetUp = missingSetup.length === 0;
   const requirement = files.filter((file) => file.name === REQUIREMENT_FILE);
@@ -61,7 +62,7 @@ export function fileGroups(status: WorkspaceStatus): FileGroup[] {
       id: `step-${step}` as GroupId,
       title: `Step ${step}:\n${stepDescription[step]}`,
       state: state(isSetUp && isStep0Done && stepState !== "blocked", stepState === "done"),
-      files: listed(files.filter((file) => parseStepFileName(file.name)?.step === step)),
+      files: listed(files.filter((file) => parseStepFileName(file.name)?.step === step), "", true),
     })),
     {
       id: "step-4",

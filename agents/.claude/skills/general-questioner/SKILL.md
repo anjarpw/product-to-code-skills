@@ -63,20 +63,22 @@ The wizard asks again as many times as it takes. Ask again when an answer is `IN
 Never fill an unanswered question with a guess.
 
 ## Used by steps 1 to 3
-Steps 1, 2 and 3 run as a loop, so that ui-wizard can show each set of questions as a form between two agent runs. Every file lives in `.aicontext/` and is named
+Steps 1, 2 and 3 run as a loop, so that ui-wizard can show each set of questions as a form between two agent runs. Each step keeps its files in a folder of its own inside `.aicontext/`, and every file is named
 
-`S<step><nn><sub-step>-<step-description>-<output-name>.json`
+`.aicontext/step-<step>-<step-description>/S<step><nn><sub-step>-<step-description>-<output-name>.json`
+
+The folders are `step-1-req-refinement/`, `step-2-architecture/` and `step-3-implementation-detail/`, next to `step-4-deliverables/` and `step-5-dev-plan/`. Create the step's folder if it does not exist. Only the requirement of step 0, `S0-requirement.md`, stays at the top of `.aicontext/`. A step file outside its step's folder is not part of the loop.
 
 - `<step>` is the step number. `<nn>` is a two-digit counter: `01` for the first file of the step, then one more for every file after it, so a plain sort lists the files in the order they were made. `<step-description>` is `req-refinement` (step 1), `architecture` (step 2) or `implementation-detail` (step 3).
 - The sub-steps are named for what is being done: **A** asks, **B** answers, **C** completes. A and B repeat; C comes once, at the end. For example `S101A`, `S102B`, `S103A`, `S104B`, `S105C`.
 
 | Sub-step | Example (step 1) | Written by | Holds |
 |---|---|---|---|
-| A | `S101A-req-refinement-wizard-questions.json` | the agent | a `Question[]`: the questions still needed |
-| B | `S102B-req-refinement-wizard-submissions.json` | ui-wizard | the `Submissions` of one form; `round` is set on each (1 for the first B file, 2 for the second) |
-| C | `S103C-req-refinement-prd.json` | the agent | the step's result |
+| A | `step-1-req-refinement/S101A-req-refinement-wizard-questions.json` | the agent | a `Question[]`: the questions still needed |
+| B | `step-1-req-refinement/S102B-req-refinement-wizard-submissions.json` | ui-wizard | the `Submissions` of one form; `round` is set on each (1 for the first B file, 2 for the second) |
+| C | `step-1-req-refinement/S103C-req-refinement-prd.json` | the agent | the step's result |
 
-The input of step 1 is `S0-requirement.md`, the PRD text pasted in ui-wizard. Steps 2 and 3 read the C files of the steps before them, for example `S1*C-req-refinement-prd.json`; if several match, take the one with the highest counter.
+The input of step 1 is `.aicontext/S0-requirement.md`, the PRD text pasted in ui-wizard. Steps 2 and 3 read the C files of the steps before them from those steps' folders, for example `.aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json`; if several match, take the one with the highest counter.
 
 The files tell you where you are. Look at the file of this step with the highest counter:
 - No file at all: do **A**, counter `01`.

@@ -6,7 +6,7 @@ argument-hint: "[scope: must | must-should | all] [no-csv]"
 
 # Build the development plan
 
-Input: `.aicontext/S1*C-req-refinement-prd.json`, `.aicontext/S2*C-architecture-design.json` and `.aicontext/S3*C-implementation-detail-guideline.json` (all required), and from `.aicontext/step-4-deliverables/` the API contract and the migrations (required when they apply). Read no other step 4 file: not the prototype, the refined PRD or the TRD. Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-1-req-refinement/`, `../step-2-architecture/` and `../step-3-implementation-detail/`.
+Input: `.aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json`, `.aicontext/step-2-architecture/S2*C-architecture-design.json` and `.aicontext/step-3-implementation-detail/S3*C-implementation-detail-guideline.json` (all required), and from `.aicontext/step-4-deliverables/` the API contract and the migrations (required when they apply). Read no other step 4 file: not the prototype, the refined PRD or the TRD. Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-1-req-refinement/`, `../step-2-architecture/` and `../step-3-implementation-detail/`.
 Output: the folder `.aicontext/step-5-dev-plan/`:
 ```
 .aicontext/step-5-dev-plan/

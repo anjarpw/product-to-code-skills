@@ -1,8 +1,9 @@
 /** The definitions of each workspace, kept in memory and read again when its files change. */
 import "server-only";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { isItemId } from "./id-notation";
+import { aicontextFileNames } from "./read-workspace";
 import { definingFiles, extractDefinitions, type Definition, type DefinitionIndex } from "./step-commands/definitions";
 
 type Cached = { signature: string; index: DefinitionIndex };
@@ -15,7 +16,7 @@ async function indexOf(rootDirectory: string): Promise<DefinitionIndex> {
   const dir = path.join(/*turbopackIgnore: true*/ key, ".aicontext");
   const pathOf = (name: string) => path.join(/*turbopackIgnore: true*/ dir, name);
 
-  const names = definingFiles(await readdir(/*turbopackIgnore: true*/ dir)).map((file) => file.name);
+  const names = definingFiles(await aicontextFileNames(dir)).map((file) => file.name);
   // Names, times and sizes are enough to notice a change without reading the files.
   const infos = await Promise.all(names.map((name) => stat(/*turbopackIgnore: true*/ pathOf(name))));
   const signature = names.map((name, i) => `${name}:${infos[i].mtimeMs}:${infos[i].size}`).join("|");

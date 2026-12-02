@@ -1,13 +1,13 @@
 ---
 name: step-1-req-refinement
-description: "Step 1: turn a product requirement document into .aicontext/S1*C-req-refinement-prd.json (summary, entity model, requirement stories, Given-When-Then, definition of done). Runs as a loop: questions (A), answers (B), and when nothing more is needed, the result (C)."
+description: "Step 1: turn a product requirement document into .aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json (summary, entity model, requirement stories, Given-When-Then, definition of done). Runs as a loop: questions (A), answers (B), and when nothing more is needed, the result (C)."
 ---
 
 # Extract PRD
 
 Input: the PRD as a file in the project. ui-wizard saves the text the user pasted to `.aicontext/S0-requirement.md` and names that path in the request; from the command line, the path to the PRD is the first word after the command. If missing, ask for it.
-Output: `<project-root>/.aicontext/S1<nn>C-req-refinement-prd.json`, where `<nn>` is the next counter after the last file. Project root is the git root, otherwise the current folder. `.aicontext/` exists already (ui-wizard creates it); create it if it does not.
-Questions: `.aicontext/S1<nn>A-req-refinement-wizard-questions.json`, a JSON array of `Question` (see [question types](../general-questioner/question.types.ts)).
+Output: `<project-root>/.aicontext/step-1-req-refinement/S1<nn>C-req-refinement-prd.json`, where `<nn>` is the next counter after the last file. Project root is the git root, otherwise the current folder. `.aicontext/` exists already (ui-wizard creates it); create it if it does not.
+Questions: `.aicontext/step-1-req-refinement/S1<nn>A-req-refinement-wizard-questions.json`, a JSON array of `Question` (see [question types](../general-questioner/question.types.ts)).
 
 ## Loop
 This step runs as a loop, as described in "Used by steps 1 to 3" in [general-questioner](../general-questioner/SKILL.md). Read that section first.
@@ -65,7 +65,7 @@ These are shared knowledge docs in `.claude/doc/`, next to the skills. Read only
 A1. Read the PRD, and every earlier A and B file. Check the PRD hash against `source.sha256` of an existing output, if any.
 A2. Extract, in your head, the summary, actors, domains, entities and relationships, business rules, requirements, acceptance criteria and non-functional needs. Cover failure and edge cases, not only the happy path. Note every gap and contradiction.
 A2b. Look for domain boundaries: groups of entities and requirements that use their own words, change for different reasons, or are owned by different people (for example catalogue, inventory, billing). Always ask the user about the split, with one question about domains (weight 0.8): propose the split you found as a `choice` (for example "one domain" or "split into A, B and C") with `allowOther`, and say why it matters (it shapes the module and layer structure in step 2). Ask it once; skip it only when the PRD already names the domains. Do not split a small, single-purpose product: one domain is a valid answer.
-A3. Turn the gaps into questions (`Question[]`): a `key` such as `QRQ-001`, a `prompt` that says what you noticed and why it matters, a `weight` (0 to 1: 1 when the answer would change the entity model or scope, 0.2 for a detail) and `fields` that say how to answer. Prefer a `choice` with `allowOther`. Heaviest first; ask nothing the PRD already answers. From the second time on, read the answers first as the general-questioner skill describes and ask only what is still open: an `INVALID` answer, a question of weight 0.8 or more that is `NEED_ELABORATION` or `UNANSWERED`, or a gap the answers opened. Write the array to `.aicontext/S1<nn>A-req-refinement-wizard-questions.json` and stop. Write no other file. When nothing more needs asking, go on to Phase C instead.
+A3. Turn the gaps into questions (`Question[]`): a `key` such as `QRQ-001`, a `prompt` that says what you noticed and why it matters, a `weight` (0 to 1: 1 when the answer would change the entity model or scope, 0.2 for a detail) and `fields` that say how to answer. Prefer a `choice` with `allowOther`. Heaviest first; ask nothing the PRD already answers. From the second time on, read the answers first as the general-questioner skill describes and ask only what is still open: an `INVALID` answer, a question of weight 0.8 or more that is `NEED_ELABORATION` or `UNANSWERED`, or a gap the answers opened. Write the array to `.aicontext/step-1-req-refinement/S1<nn>A-req-refinement-wizard-questions.json` and stop. Write no other file. When nothing more needs asking, go on to Phase C instead.
 
 ### Phase C: complete
 C1. Extract the content as in step A2, and apply the answers: write what the user concluded into the matching requirement, constraint or assumption. Mark any criterion you added as `"origin": "inferred"`.

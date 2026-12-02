@@ -1,6 +1,6 @@
 ---
 name: step-4-deliverables-refined-prd
-description: "Generate a refined product requirement document (.md) from .aicontext/S1*C-req-refinement-prd.json, with Given-When-Then criteria, the domain model and remaining open questions. Used by /step-4-deliverables."
+description: "Generate a refined product requirement document (.md) from .aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json, with Given-When-Then criteria, the domain model and remaining open questions. Used by /step-4-deliverables."
 context: fork
 background: false
 disallowed-tools: AskUserQuestion
@@ -11,7 +11,7 @@ disallowed-tools: AskUserQuestion
 You run without the conversation that started you, and you cannot ask questions. Work only from the files below. If something blocks you, stop and report it.
 
 ## Inputs
-- `.aicontext/S1*C-req-refinement-prd.json` (required). Shape: `${CLAUDE_SKILL_DIR}/../step-1-req-refinement/output.types.ts`.
+- `.aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json` (required). Shape: `${CLAUDE_SKILL_DIR}/../step-1-req-refinement/output.types.ts`.
 
 Read nothing else: not the original PRD and not the step 2 or 3 files. The document is a mechanical rendering of the JSON, so it needs no judgment: copy text as it is, in the order of the structure below, and add no wording of your own beyond headings and the changes section.
 

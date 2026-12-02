@@ -1,14 +1,14 @@
 ---
 name: step-2-architecture
-description: "Step 2: turn .aicontext/S1*C-req-refinement-prd.json into a Clean Architecture design in .aicontext/S2*C-architecture-design.json. Runs as a loop: stack questions (A), answers (B), and when nothing more is needed, the design (C)."
+description: "Step 2: turn .aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json into a Clean Architecture design in .aicontext/step-2-architecture/S2*C-architecture-design.json. Runs as a loop: stack questions (A), answers (B), and when nothing more is needed, the design (C)."
 allowed-tools: mcp__cleancode__getFrontEndStackOptions mcp__cleancode__getBackendStackOptions mcp__cleancode__getFrameworkOptions mcp__cleancode__getStorageOptions mcp__cleancode__getAvailableScaffoldTags mcp__cleancode__getServiceOptions
 ---
 
 # Architecturize
 
-Input: `.aicontext/S1*C-req-refinement-prd.json`, shaped as in [../step-1-req-refinement/output.types.ts](../step-1-req-refinement/output.types.ts). If missing, stop and tell the user to run `/step-1-req-refinement`.
-Output: `.aicontext/S2<nn>C-architecture-design.json`, where `<nn>` is the next counter after the last file.
-Questions: `.aicontext/S2<nn>A-architecture-wizard-questions.json`, a JSON array of `Question` (see [question types](../general-questioner/question.types.ts)).
+Input: `.aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json`, shaped as in [../step-1-req-refinement/output.types.ts](../step-1-req-refinement/output.types.ts). If missing, stop and tell the user to run `/step-1-req-refinement`.
+Output: `.aicontext/step-2-architecture/S2<nn>C-architecture-design.json`, where `<nn>` is the next counter after the last file.
+Questions: `.aicontext/step-2-architecture/S2<nn>A-architecture-wizard-questions.json`, a JSON array of `Question` (see [question types](../general-questioner/question.types.ts)).
 
 ## Loop
 This step runs as a loop, as described in "Used by steps 1 to 3" in [general-questioner](../general-questioner/SKILL.md). Read that section first.
@@ -38,7 +38,7 @@ The topics below must be covered, but the questions are not fixed text. Write ea
 
 Write the questions as `Question` objects, as the `general-questioner` skill describes ([question types](../general-questioner/question.types.ts)): a `key` such as `QAR-001`, a `prompt`, a `weight` and `fields`. Most are one `choice` field with 2-4 options and `allowOther` set, so the user can always type another answer; use `scale`, `checklist` or `proportion` where they fit better. With more than 4 choices, show the 4 that fit best and name the rest in the prompt. Mark one option recommended by ending its label with " (recommended: the reason)", citing REQ or NFR IDs. Skip topics that do not apply.
 
-A topic that depends on an earlier answer (a framework after its language, "does it also serve the backend?" after a full-stack framework, cache details after "Redis") cannot be written yet. In Phase A ask only the first question of such a chain. On a later call to Phase A, when the answers open a dependent topic or raise a follow-up, write those questions to `.aicontext/S2<nn+1>A-architecture-wizard-questions.json`, and stop; ui-wizard shows the form and calls you again.
+A topic that depends on an earlier answer (a framework after its language, "does it also serve the backend?" after a full-stack framework, cache details after "Redis") cannot be written yet. In Phase A ask only the first question of such a chain. On a later call to Phase A, when the answers open a dependent topic or raise a follow-up, write those questions to `.aicontext/step-2-architecture/S2<nn+1>A-architecture-wizard-questions.json`, and stop; ui-wizard shows the form and calls you again.
 
 Topics:
 1. Scope: full stack, frontend only or backend only

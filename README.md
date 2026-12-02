@@ -88,7 +88,7 @@ Also in `agents/.claude/`: `doc/` (Clean Code, Clean Architecture, DDD guides), 
 
 **Actors**: **User**; **UI wizard** (shows forms, saves answers; optional); **Claude** (follows the skill); **MCP** (the `cleancode` server); **Web** (web search); **Files** (`.aicontext/`).
 
-**The loop (steps 1 to 3).** Files are named `S<step><nn><A|B|C>-...json`. **A** = questions (written by Claude), **B** = answers (written by the UI wizard, or by Claude from your chat replies), **C** = the result (written by Claude). A and B repeat until nothing more needs asking; C comes once.
+**The loop (steps 1 to 3).** Each step keeps its files in its own folder, like steps 4 and 5: `.aicontext/step-1-req-refinement/`, `.aicontext/step-2-architecture/` and `.aicontext/step-3-implementation-detail/`. Only the requirement, `.aicontext/S0-requirement.md`, stays at the top. Files are named `S<step><nn><A|B|C>-...json`. **A** = questions (written by Claude), **B** = answers (written by the UI wizard, or by Claude from your chat replies), **C** = the result (written by Claude). A and B repeat until nothing more needs asking; C comes once.
 
 ### Step 1: requirement refinement
 
@@ -100,7 +100,7 @@ flowchart LR
     W -- "form" --> U
     U -- "answers" --> W
     W -- "S1..B submissions" --> C
-    C -- "S1..C prd.json" --> F[(.aicontext)]
+    C -- "S1..C prd.json" --> F[(.aicontext/step-1-req-refinement)]
 ```
 
 | Step | Input | Process | Output | Done by | Used for | Output goes to |
@@ -120,7 +120,7 @@ flowchart LR
     C -- "A questions" --> W[UI wizard]
     W <--> U([User])
     W -- "B answers" --> C
-    C -- "S2..C design.json" --> F2[(.aicontext)]
+    C -- "S2..C design.json" --> F2[(.aicontext/step-2-architecture)]
 ```
 
 | Step | Input | Process | Output | Done by | Used for | Output goes to |
@@ -141,7 +141,7 @@ flowchart LR
     W <--> U([User])
     W -- "B choices" --> C
     C <-- "validate each choice" --> Web[Web search]
-    C -- "S3..C guideline.json" --> O[(.aicontext)]
+    C -- "S3..C guideline.json" --> O[(.aicontext/step-3-implementation-detail)]
 ```
 
 | Step | Input | Process | Output | Done by | Used for | Output goes to |

@@ -1,8 +1,11 @@
 /**
- * File names of the step loop in `.aicontext/`.
+ * File names of the step loop in `.aicontext/`. Each step keeps its files in a folder of its own;
+ * the requirement of step 0 stays at the top of `.aicontext/`.
  * The rules live in agents/.claude/skills/general-questioner/SKILL.md, "Used by steps 1 to 3".
  *
- *   S<step><nn><subStep>-<step-description>-<output-name>.json
+ *   step-<step>-<step-description>/S<step><nn><subStep>-<step-description>-<output-name>.json
+ *
+ * A step file's name is that path, relative to `.aicontext/`, with `/` separators.
  *
  * `<nn>` is a counter that grows by one for every file of the step, so a plain sort is the order of events.
  */
@@ -23,10 +26,16 @@ export function leadingZero(value: number, digits = 2): string {
   return String(value).padStart(digits, "0");
 }
 
+/** The folder of a step's files inside `.aicontext/`, such as `step-1-req-refinement`. */
+export const stepFolder = (step: StepNumber) => `step-${step}-${STEPS[step].description}`;
+
+export const STEP_FOLDERS = ([1, 2, 3] as const).map(stepFolder);
+
+/** The path of a step file inside `.aicontext/`, such as `step-1-req-refinement/S101A-req-refinement-wizard-questions.json`. */
 export function stepFileName(step: StepNumber, counter: number, subStep: SubStep): string {
   const { description, resultName } = STEPS[step];
   const output = subStep === "A" ? "wizard-questions" : subStep === "B" ? "wizard-submissions" : resultName;
-  return `S${step}${leadingZero(counter)}${subStep}-${description}-${output}.json`;
+  return `${stepFolder(step)}/S${step}${leadingZero(counter)}${subStep}-${description}-${output}.json`;
 }
 
 export function wizardStepFileName(next: WizardStep): string {
@@ -35,14 +44,19 @@ export function wizardStepFileName(next: WizardStep): string {
 
 export type StepFile = WizardStep & { name: string };
 
-const STEP_FILE = /^S([123])(\d{2})([ABC])-[a-z-]+\.json$/;
+const STEP_FILE = /^(step-[123]-[a-z-]+)\/S([123])(\d{2})([ABC])-[a-z-]+\.json$/;
 
-/** Reads a file name of the loop; null for any other file. A path is cut down to its last segment. */
+/**
+ * Reads the path of a step file inside `.aicontext/`; null for any other file, also for a step file outside its
+ * step's folder (such as one left at the top of `.aicontext/` by an older version).
+ */
 export function parseStepFileName(fileName: string): StepFile | null {
-  const name = fileName.split(/[\\/]/).pop() ?? "";
+  const name = fileName.replaceAll("\\", "/");
   const match = STEP_FILE.exec(name);
   if (!match) return null;
-  return { name, step: Number(match[1]) as StepNumber, counter: Number(match[2]), subStep: match[3] as SubStep };
+  const step = Number(match[2]) as StepNumber;
+  if (match[1] !== stepFolder(step)) return null;
+  return { name, step, counter: Number(match[3]), subStep: match[4] as SubStep };
 }
 
 /** The files of one step, oldest first. */

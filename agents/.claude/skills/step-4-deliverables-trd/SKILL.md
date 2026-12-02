@@ -11,7 +11,7 @@ disallowed-tools: AskUserQuestion
 You run without the conversation that started you, and you cannot ask questions. Work only from the files below. If something blocks you, stop and report it.
 
 ## Inputs
-- `.aicontext/S2*C-architecture-design.json` and `.aicontext/S3*C-implementation-detail-guideline.json` (both required). Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-2-architecture/` and `../step-3-implementation-detail/`.
+- `.aicontext/step-2-architecture/S2*C-architecture-design.json` and `.aicontext/step-3-implementation-detail/S3*C-implementation-detail-guideline.json` (both required). Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-2-architecture/` and `../step-3-implementation-detail/`.
 - Only list `.aicontext/step-4-deliverables/` (do not read the files): link to the API contract, migrations, prototype and refined PRD that exist, instead of repeating them.
 
 Do not read the step 1 file. Requirements appear only as IDs, taken from `use_cases`, `decisions[].drivers` and the NFR drivers.
