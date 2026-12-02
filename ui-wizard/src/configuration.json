@@ -17,6 +17,7 @@
   },
 
   "common": {
+    "mcpServers": { "cleancode": { "type": "http", "url": "http://127.0.0.1:3333/mcp" } },
     "allowedTools": ["Read", "Glob", "Grep", "Edit(.aicontext/**)", "Bash(sha256sum *)"],
     "flags": {
       "permission-mode": "dontAsk",
@@ -85,7 +86,7 @@
           "effort": "medium",
           "maxBudgetUsd": null,
           "allowedTools": [],
-          "flags": { "max-turns": 25, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 10, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         },
         "B": {
           "label": "Answer the questions",
@@ -102,7 +103,7 @@
           "effort": "medium",
           "maxBudgetUsd": null,
           "allowedTools": [],
-          "flags": { "max-turns": 25, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 12, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         }
       }
     },
@@ -118,13 +119,14 @@
         "A": {
           "label": "Ask the stack questions",
           "actor": "agent",
-          "description": "We read the refined requirements and ask about the choices that are expensive to change later: the frontend and backend stack, database, authentication, deployment and code structure, with the options taken from the cleancode server.",
+          "description": "We read the refined requirements and ask about the choices that are expensive to change later: the frontend and backend stack, database, authentication, deployment and code structure. Web search is off by default and can be switched on below.",
           "skill": "step-2-architecture",
           "model": "sonnet",
           "effort": "medium",
           "maxBudgetUsd": null,
-          "allowedTools": ["mcp__cleancode__*"],
-          "flags": { "max-turns": 40 }
+          "web": false,
+          "mcp": false,
+          "flags": { "max-turns": 10, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         },
         "B": {
           "label": "Answer the questions",
@@ -140,8 +142,9 @@
           "model": "opus",
           "effort": "high",
           "maxBudgetUsd": null,
-          "allowedTools": ["mcp__cleancode__*"],
-          "flags": { "max-turns": 40 }
+          "web": false,
+          "mcp": false,
+          "flags": { "max-turns": 12, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         }
       }
     },
@@ -157,13 +160,14 @@
         "A": {
           "label": "Ask the library questions",
           "actor": "agent",
-          "description": "We read the requirements and the architecture and ask which libraries, scaffold and conventions you prefer for each concern, such as ORM, validation and testing, with the options taken from the cleancode server.",
+          "description": "We read the requirements and the architecture and ask which libraries, scaffold and conventions you prefer for each concern, such as ORM, validation and testing, checking the options on the web when web search is on.",
           "skill": "step-3-implementation-detail",
           "model": "sonnet",
           "effort": "medium",
           "maxBudgetUsd": null,
-          "allowedTools": ["mcp__cleancode__*", "WebSearch", "WebFetch"],
-          "flags": { "max-turns": 60 }
+          "web": true,
+          "mcp": false,
+          "flags": { "max-turns": 10, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         },
         "B": {
           "label": "Choose the libraries",
@@ -179,8 +183,9 @@
           "model": "sonnet",
           "effort": "high",
           "maxBudgetUsd": null,
-          "allowedTools": ["mcp__cleancode__*", "WebSearch", "WebFetch"],
-          "flags": { "max-turns": 60 }
+          "web": true,
+          "mcp": false,
+          "flags": { "max-turns": 15, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         }
       }
     },
@@ -204,7 +209,7 @@
           "effort": "medium",
           "maxBudgetUsd": null,
           "allowedTools": ["Skill(step-4-deliverables-migrations)"],
-          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 15, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         },
         "api-contract": {
           "label": "API contract",
@@ -217,7 +222,7 @@
           "effort": "medium",
           "maxBudgetUsd": null,
           "allowedTools": ["Skill(step-4-deliverables-api-contract)"],
-          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 15, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         },
         "prototype": {
           "label": "Prototype",
@@ -230,7 +235,7 @@
           "effort": "medium",
           "maxBudgetUsd": null,
           "allowedTools": ["Skill(step-4-deliverables-prototype)"],
-          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 15, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         },
         "refined-prd": {
           "label": "Refined PRD",
@@ -243,7 +248,7 @@
           "effort": "low",
           "maxBudgetUsd": null,
           "allowedTools": ["Skill(step-4-deliverables-refined-prd)"],
-          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 15, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         },
         "trd": {
           "label": "Technical requirement document",
@@ -256,7 +261,7 @@
           "effort": "medium",
           "maxBudgetUsd": null,
           "allowedTools": ["Skill(step-4-deliverables-trd)"],
-          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 15, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         }
       }
     },
@@ -279,7 +284,7 @@
           "effort": "low",
           "maxBudgetUsd": null,
           "allowedTools": [],
-          "flags": { "max-turns": 30, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 12, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         },
         "B": {
           "label": "Write a story's tasks",
@@ -291,7 +296,7 @@
           "effort": "medium",
           "maxBudgetUsd": null,
           "allowedTools": [],
-          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 20, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         },
         "C": {
           "label": "Write the index and Jira CSV",
@@ -303,7 +308,7 @@
           "effort": "low",
           "maxBudgetUsd": null,
           "allowedTools": [],
-          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 12, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         }
       }
     }

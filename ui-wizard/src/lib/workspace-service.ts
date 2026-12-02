@@ -146,13 +146,7 @@ export async function runStep(rootDirectory: string, step: StepNumber, choice?: 
     3: commands.generateStep3FinalConclusionOrFollowingQuestionFallback,
   }[step];
   const options = cleanChoice(choice);
-  let claude = hasAnswers ? conclude(files, next, MAX_ROUNDS, options) : first(files, next, options);
-
-  // Steps 2 and 3 use the cleancode MCP server, whose config stays in this repository.
-  if (step !== 1) {
-    const mcpConfig = path.resolve(/*turbopackIgnore: true*/ "../agents/.mcp.json");
-    claude = { ...claude, args: { "mcp-config": mcpConfig, ...claude.args } };
-  }
+  const claude = hasAnswers ? conclude(files, next, MAX_ROUNDS, options) : first(files, next, options);
 
   // Either the questions or the result must appear.
   const expected = [stepFileName(step, counter, "A"), stepFileName(step, counter, "C")];

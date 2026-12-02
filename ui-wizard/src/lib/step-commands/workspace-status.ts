@@ -103,6 +103,10 @@ export type Job = {
   recent?: string[];
   toolCalls?: number;
   turns?: number;
+  /** The tools the run may use, as Claude reports them when it starts. */
+  tools?: string[];
+  /** Each MCP server of the run and whether it connected ("connected", "failed", ...). */
+  mcpServers?: { name: string; status: string }[];
 };
 
 /** What the server tells the browser about a workspace. */

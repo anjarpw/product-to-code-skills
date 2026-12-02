@@ -15,7 +15,7 @@
  */
 import type { SettingValue } from "../claude-command-prompt";
 import { resultOf } from "../claude-stream";
-import { deliverableConfig, runFlags, substepConfig } from "../configuration";
+import { deliverableConfig, mcpOn, runFlags, substepConfig, webOn } from "../configuration";
 import { PLAN_FILE, STORY_CONTEXT_FILE, type StoryStatus } from "./dev-plan";
 import { REQUIREMENT_FILE, countAnswers, filesOfStep, latestFile, stepFileName, type StepNumber, type SubStep } from "./step-files";
 import { isWizardStep, replyInstruction, type WizardStep } from "./wizard-step";
@@ -31,6 +31,10 @@ export type CommandOptions = {
   model?: string | null;
   effort?: string | null;
   maxBudgetUsd?: number | null;
+  /** Web search and fetch, for a run whose configuration offers them. Missing keeps the recommendation. */
+  web?: boolean;
+  /** The cleancode MCP server, for a run whose configuration offers it. Missing keeps the recommendation. */
+  mcp?: boolean;
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -41,6 +45,11 @@ export type CommandOptions = {
  * Flags of an agent turn in step 1 to 3, from configuration.json (`steps.<n>.substeps.<A|C>`).
  * A is the first round of questions; C concludes or asks more.
  */
+/** The prompt line about the cleancode MCP server, only when the run has it. */
+function cleancodeLine(step: StepNumber, subStep: "A" | "C", options: CommandOptions = {}, line: string): string[] {
+  return mcpOn(substepConfig(step, subStep), options.mcp) ? [line] : [];
+}
+
 function stepArgs(step: StepNumber, subStep: "A" | "C", options: CommandOptions = {}): Record<string, SettingValue> {
   return runFlags(substepConfig(step, subStep), "wizard", options);
 }
@@ -137,7 +146,8 @@ export function generateStep2ForFirstRoundQuestions(files: string[], next: Wizar
   const query = [
     `/${substepConfig(2, "A").skill}`,
     `Phase A, first round. Read the PRD output and write the first stack and architecture questions as a JSON array of Question.`,
-    `Use the cleancode MCP tools for the options. Ask only what the PRD does not settle.`,
+    ...cleancodeLine(2, "A", options, `Take the options from the cleancode MCP tools.`),
+    `Ask only what the PRD does not settle.`,
     ``,
     `PRD output: .aicontext/${prd}`,
     `Write exactly one file: .aicontext/${questions}`,
@@ -163,6 +173,7 @@ export function generateStep2FinalConclusionOrFollowingQuestionFallback(
   const query = [
     `/${substepConfig(2, "C").skill}`,
     `The user answered the stack questions. Read the PRD output, every questions file and every answers file, then decide.`,
+    ...cleancodeLine(2, "C", options, `Check the choices against the cleancode MCP tools.`),
     `Ask again for an INVALID answer, a heavy question that is still open, or a dependent topic the answers opened (for example a framework after a language was chosen).`,
     `If any of those applies, write the next questions file. Otherwise write the architecture design (Phase C).`,
     `This is answer round ${round.current} of at most ${round.max}. When the round equals the maximum, you must write the final output and put every unsettled question into openQuestions. Do not ask again.`,
@@ -191,7 +202,10 @@ export function generateStep3ForFirstRoundQuestions(files: string[], next: Wizar
   const query = [
     `/${substepConfig(3, "A").skill}`,
     `Phase A, first round. Read the PRD output and the architecture design, then write the first questions about libraries, aspects and scaffolding as a JSON array of Question.`,
-    `Use the cleancode MCP tools for the options. Ask only what the design does not settle.`,
+    ...cleancodeLine(3, "A", options, `Take the options from the cleancode MCP tools.`),
+    webOn(substepConfig(3, "A"), options?.web)
+      ? `Check the options on the web when you are unsure of them. Ask only what the design does not settle.`
+      : `Do not use the web. Ask only what the design does not settle.`,
     ``,
     `PRD output: .aicontext/${prd}`,
     `Architecture design: .aicontext/${design}`,
@@ -219,7 +233,10 @@ export function generateStep3FinalConclusionOrFollowingQuestionFallback(
   const query = [
     `/${substepConfig(3, "C").skill}`,
     `The user answered the guideline questions. Read the PRD output, the architecture design, every questions file and every answers file.`,
-    `Validate the chosen libraries with the cleancode MCP tools and the web (versions, maintenance, fit with the stack).`,
+    ...cleancodeLine(3, "C", options, `Validate the chosen libraries with the cleancode MCP tools.`),
+    webOn(substepConfig(3, "C"), options?.web)
+      ? `Validate the chosen libraries on the web (versions, maintenance, fit with the stack).`
+      : `Validate the chosen libraries from what you know (versions, maintenance, fit with the stack); do not use the web.`,
     `If a choice does not hold up, or an answer is INVALID or a heavy question is still open, write the next questions file.`,
     `Otherwise write the technical guideline (Phase C).`,
     `This is answer round ${round.current} of at most ${round.max}. When the round equals the maximum, you must write the final output and put every unsettled question into openQuestions. Do not ask again.`,

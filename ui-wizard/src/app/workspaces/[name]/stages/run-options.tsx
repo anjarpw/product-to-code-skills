@@ -11,7 +11,12 @@ import styles from "../workspace.module.css";
 export function useRunChoice(run: RunConfig, key: string) {
   const [picked, setPicked] = useState<{ key: string } & RunChoice>({ key });
   const current = picked.key === key ? picked : { key };
-  const choice: Required<RunChoice> = { model: current.model ?? run.model ?? "", effort: current.effort ?? run.effort ?? "" };
+  const choice: Required<RunChoice> = {
+    model: current.model ?? run.model ?? "",
+    effort: current.effort ?? run.effort ?? "",
+    web: current.web ?? run.web ?? false,
+    mcp: current.mcp ?? run.mcp ?? false,
+  };
   return { choice, change: (next: RunChoice) => setPicked({ ...current, ...next, key }) };
 }
 
@@ -65,12 +70,32 @@ function Lever({ name, levels, value, recommended, onChange, disabled }: {
   );
 }
 
-/** The model and effort levers for the next run; the starred level is the run's recommendation. */
+/** The model, effort and (where the run offers it) web levers for the next run; the starred level is the run's recommendation. */
 export function RunOptions({ run, choice, onChange, disabled }: Props) {
   return (
     <div className={styles.runOptions}>
       <Lever name="Model" levels={configuration.choices.models} value={choice.model} recommended={run.model ?? ""} onChange={(model) => onChange({ model })} disabled={disabled} />
       <Lever name="Effort" levels={configuration.choices.efforts} value={choice.effort} recommended={run.effort ?? ""} onChange={(effort) => onChange({ effort })} disabled={disabled} />
+      {run.web != null && (
+        <Lever
+          name="Web"
+          levels={[{ value: "off", label: "Off" }, { value: "on", label: "On", hint: "WebSearch and WebFetch: slower and more tokens" }]}
+          value={choice.web ? "on" : "off"}
+          recommended={run.web ? "on" : "off"}
+          onChange={(level) => onChange({ web: level === "on" })}
+          disabled={disabled}
+        />
+      )}
+      {run.mcp != null && (
+        <Lever
+          name="MCP"
+          levels={[{ value: "off", label: "Off" }, { value: "on", label: "On", hint: "cleancode MCP server at 127.0.0.1:3333: must be running; more tokens" }]}
+          value={choice.mcp ? "on" : "off"}
+          recommended={run.mcp ? "on" : "off"}
+          onChange={(level) => onChange({ mcp: level === "on" })}
+          disabled={disabled}
+        />
+      )}
       <span className={styles.leverNote}>★ recommended</span>
     </div>
   );

@@ -104,6 +104,7 @@ export function RunningJob({ job, onStop }: { job: Job; onStop: () => Promise<vo
             <p>
               {job.toolCalls ?? 0} tool calls, {job.turns ?? 0} turns
             </p>
+            <RunTools job={job} />
             {!!job.recent?.length && (
               <ul className={styles.recent} aria-label="Latest activity">
                 {job.recent.slice(0, -1).map((item, index) => (
@@ -124,5 +125,24 @@ export function RunningJob({ job, onStop }: { job: Job; onStop: () => Promise<vo
         </div>
       </dialog>
     </>
+  );
+}
+
+/** The MCP servers and tools the run has, as Claude reports them when it starts. */
+function RunTools({ job }: { job: Job }) {
+  if (!job.tools && !job.mcpServers) return null;
+  const servers = job.mcpServers ?? [];
+  return (
+    <details className={styles.runTools}>
+      <summary>
+        {job.tools?.length ?? 0} tools; MCP:{" "}
+        {servers.length ? servers.map((server) => `${server.name} (${server.status})`).join(", ") : "none"}
+      </summary>
+      <ul>
+        {(job.tools ?? []).map((tool) => (
+          <li key={tool}>{tool}</li>
+        ))}
+      </ul>
+    </details>
   );
 }

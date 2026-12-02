@@ -66,6 +66,8 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
     recent: progress.recent,
     toolCalls: progress.toolCalls,
     turns: progress.turns,
+    tools: progress.tools,
+    mcpServers: progress.mcpServers,
   });
   jobs.set(key, running(NO_PROGRESS));
 

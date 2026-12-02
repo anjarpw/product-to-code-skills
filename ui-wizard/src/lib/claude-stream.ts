@@ -12,6 +12,10 @@ export type TokenUsage = { input: number; output: number; cacheRead: number; cac
 export type Progress = {
   /** The model Claude says it runs, from its `init` event and its replies. */
   model?: string;
+  /** The tools the run may use, from its `init` event. */
+  tools?: string[];
+  /** Each MCP server of the run and whether it connected, from its `init` event. */
+  mcpServers?: { name: string; status: string }[];
   /** The latest usage of each reply, by message id: a reply's lines repeat its usage, growing as it streams. */
   byMessage: Record<string, TokenUsage>;
   /** The exact totals from the closing `result` event, once it has come. */
@@ -59,6 +63,8 @@ type Event = {
   subtype?: string;
   model?: string;
   estimated_tokens?: number;
+  tools?: unknown;
+  mcp_servers?: unknown;
   usage?: unknown;
   total_cost_usd?: number;
   message?: { id?: string; model?: string; usage?: unknown; content?: Block[] };
@@ -101,7 +107,13 @@ export function applyLine(progress: Progress, line: string): Progress {
   }
 
   if (event.type === "system") {
-    if (event.subtype === "init") return doing({ ...progress, model: event.model ?? progress.model }, "Starting Claude");
+    if (event.subtype === "init") {
+      const tools = Array.isArray(event.tools) ? event.tools.filter((tool): tool is string => typeof tool === "string") : progress.tools;
+      const mcpServers = Array.isArray(event.mcp_servers)
+        ? event.mcp_servers.map((server: { name?: unknown; status?: unknown }) => ({ name: text(server?.name), status: text(server?.status) || "unknown" }))
+        : progress.mcpServers;
+      return doing({ ...progress, model: event.model ?? progress.model, tools, mcpServers }, "Starting Claude");
+    }
     // Updated many times while it thinks: it replaces the activity, and counts once in the recent ones.
     if (event.subtype === "thinking_tokens") {
       const thinking = `Thinking${event.estimated_tokens ? ` (about ${event.estimated_tokens} tokens)` : ""}`;
