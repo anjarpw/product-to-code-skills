@@ -1,7 +1,9 @@
 /* Header on top; below it the sidebar and the main panel, each scrolling by itself. */
 .layout {
-  flex: 1;
-  height: 100vh;
+  /* Pinned to the window, so the page itself never scrolls: only the sidebar and the tab content do. */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -26,23 +28,30 @@
 .body {
   flex: 1;
   min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
 }
 
 .sidebar {
   overflow: auto;
+  min-height: 0;
   padding: 16px;
   border-right: 1px solid var(--line);
   font-size: 13px;
 }
 
 .main {
-  overflow: auto;
+  /* The tab bar stays; only the tab's own content scrolls. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
 }
 
 /* Stays in place while the tab's content scrolls. */
 .tabs {
+  flex-shrink: 0;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -109,6 +118,9 @@
 }
 
 .fileView {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -135,9 +147,11 @@
 }
 
 .content {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 24px 16px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* Centred at 720px wide, while the scrollbar stays at the pane's edge. */
+  padding: 24px max(16px, calc((100% - 688px) / 2));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -183,12 +197,14 @@
 
 /* Narrow screens: one column, the files below the main panel, and the page scrolls. */
 @media (max-width: 700px) {
-  .layout {
-    height: auto;
-  }
-
   .body {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 35%);
+  }
+
+  .sidebar {
+    border-right: none;
+    border-top: 1px solid var(--line);
   }
 
   .sidebar {
@@ -494,33 +510,10 @@
   gap: 8px 16px;
 }
 
-/* The progress dialog of a running agent. The global reset removes the browser's centring margin. */
-.jobDialog {
-  margin: auto;
-  width: min(440px, 92vw);
-  padding: 20px 22px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: var(--foreground);
-  background: var(--background);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
-}
-
-.jobDialog::backdrop {
-  background: rgb(0 0 0 / 40%);
-}
-
 .jobBody {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.jobTitle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1rem;
 }
 
 .jobLabel {
@@ -780,4 +773,34 @@
 
 .lastRun dl {
   margin-top: 6px;
+}
+
+.runLogButton {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.runLogPre {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.runLogLines {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.runLogLines time {
+  opacity: 0.6;
 }

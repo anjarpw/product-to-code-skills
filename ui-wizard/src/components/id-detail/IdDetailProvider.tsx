@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
+import { DialogBox } from "@/components/dialog-box";
 import { JsonView } from "@/components/json-view";
 import { OpenIdContext } from "@/components/linked-text/context";
 import type { Definition } from "@/lib/step-commands/definitions";
@@ -10,16 +11,12 @@ export type DetailResult = { detail: Definition | null } | { error: string };
 
 type Shown = { id: string; result: DetailResult | null };
 
-/** Opens the modal as soon as it appears. Defined outside, so it runs only then. */
-function showModal(dialog: HTMLDialogElement | null) {
-  if (dialog && !dialog.open) dialog.showModal();
-}
-
 function Content({ result }: { result: DetailResult | null }) {
   if (!result) return <p>Loading...</p>;
   if ("error" in result) return <p role="alert">{result.error}</p>;
   const { detail } = result;
-  if (!detail) return <p>No definition of this ID was found in the workspace.</p>;
+  if (!detail)
+    return <p>No definition of this ID was found in the workspace.</p>;
 
   return (
     <>
@@ -34,7 +31,13 @@ function Content({ result }: { result: DetailResult | null }) {
 }
 
 /** Makes every ID below it a link that shows the ID's detail, as `load` returns it, in a popup. */
-export function IdDetailProvider({ load, children }: { load: (id: string) => Promise<DetailResult>; children: ReactNode }) {
+export function IdDetailProvider({
+  load,
+  children,
+}: {
+  load: (id: string) => Promise<DetailResult>;
+  children: ReactNode;
+}) {
   const [shown, setShown] = useState<Shown | null>(null);
   const latestRequest = useRef(0);
 
@@ -42,7 +45,9 @@ export function IdDetailProvider({ load, children }: { load: (id: string) => Pro
     async (id: string) => {
       const request = ++latestRequest.current;
       setShown({ id, result: null });
-      const result = await load(id).catch(() => ({ error: "Could not reach the server." }));
+      const result = await load(id).catch(() => ({
+        error: "Could not reach the server.",
+      }));
       // The popup may have been closed, or opened for another ID, while loading.
       if (request === latestRequest.current) setShown({ id, result });
     },
@@ -59,15 +64,14 @@ export function IdDetailProvider({ load, children }: { load: (id: string) => Pro
       {children}
       {shown && (
         <OpenIdContext.Provider value={false}>
-          <dialog ref={showModal} className={styles.dialog} aria-label={shown.id} onClose={close}>
-            <div className={styles.header}>
-              <strong>{shown.id}</strong>
-              <button type="button" onClick={close}>
-                Close
-              </button>
-            </div>
+          <DialogBox
+            title={shown.id}
+            isClosed={false}
+            onClose={close}
+            style={{ width: "min(900px, 94vw)" }}
+          >
             <Content result={shown.result} />
-          </dialog>
+          </DialogBox>
         </OpenIdContext.Provider>
       )}
     </OpenIdContext.Provider>

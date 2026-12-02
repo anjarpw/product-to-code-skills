@@ -1,19 +1,6 @@
+/* The content inside the DialogBox. */
 .dialog {
-  /* The global reset removes the browser's centring margin. */
-  margin: auto;
-  width: min(1000px, 94vw);
-  max-width: 94vw;
-  max-height: 94vh;
-  padding: 16px;
   font-size: 13px;
-  border: 1px solid #888;
-  border-radius: 8px;
-  color: var(--foreground);
-  background: var(--background);
-}
-
-.dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
 }
 
 .dialog input,

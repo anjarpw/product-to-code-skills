@@ -10,6 +10,7 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
 import { getClaudeFile, getFile } from "./actions";
 import { claudePathOf, claudeTab, isClaudeTab, useOpenTab } from "./open-tab";
 import { OpenPageLink } from "./open-page-link";
+import { RunLogButton } from "./run-log";
 import styles from "./workspace.module.css";
 
 /** The parsed value, or undefined when the file is not JSON that can be read. */
@@ -53,7 +54,7 @@ function Switch({ label, plainLabel, isPlain, onChange }: { label: string; plain
 }
 
 /** A JSON file, formatted for reading or as plain JSON. The choice is remembered for all files. */
-function JsonContent({ label, json, pageHref }: { label: string; json: unknown; pageHref?: string }) {
+function JsonContent({ label, json, pageHref, extra }: { label: string; json: unknown; pageHref?: string; extra?: ReactNode }) {
   const [mode, setMode] = useLocalStorage("ui-wizard-json-mode");
   const isPlain = mode === "plain";
 
@@ -61,6 +62,7 @@ function JsonContent({ label, json, pageHref }: { label: string; json: unknown; 
     <>
       <FileHeader label={label} pageHref={pageHref}>
         <Switch label="How to show the JSON" plainLabel="Plain JSON" isPlain={isPlain} onChange={(plain) => setMode(plain ? "plain" : "view")} />
+        {extra}
       </FileHeader>
       {isPlain ? (
         <JsonTree value={json} renderText={(value) => <LinkedText text={value} />} />
@@ -77,10 +79,13 @@ function MarkdownContent({
   text,
   pageHref,
   baseDir,
+  extra,
 }: {
   label: string;
   text: string;
   pageHref?: string;
+  /** More actions for the header, such as the run log button. */
+  extra?: ReactNode;
   /** The file's folder under `.claude`, so that its relative links can be followed. */
   baseDir?: string;
 }) {
@@ -91,6 +96,7 @@ function MarkdownContent({
     <>
       <FileHeader label={label} pageHref={pageHref}>
         <Switch label="How to show the Markdown" plainLabel="Plain text" isPlain={isPlain} onChange={setIsPlain} />
+        {extra}
       </FileHeader>
       {isPlain ? (
         <pre className={styles.fileContent}>
@@ -151,13 +157,16 @@ export default function FileTab({
   // A file of `.aicontext`: its page is at /aicontext/<path>?root=<the workspace folder>.
   const label = `.aicontext/${filePath}`;
   const pageHref = showPageLink ? `/aicontext/${filePath.split("/").map(encodeURIComponent).join("/")}?root=${encodeURIComponent(rootDirectory)}` : undefined;
+  const runLog = <RunLogButton rootDirectory={rootDirectory} filePath={filePath} />;
   const json = parseJson(filePath, file.text);
-  if (json !== undefined) return <JsonContent label={label} json={json} pageHref={pageHref} />;
-  if (filePath.toLowerCase().endsWith(".md")) return <MarkdownContent label={label} text={file.text} pageHref={pageHref} />;
+  if (json !== undefined) return <JsonContent label={label} json={json} pageHref={pageHref} extra={runLog} />;
+  if (filePath.toLowerCase().endsWith(".md")) return <MarkdownContent label={label} text={file.text} pageHref={pageHref} extra={runLog} />;
 
   return (
     <>
-      <FileHeader label={label} pageHref={pageHref} />
+      <FileHeader label={label} pageHref={pageHref}>
+        {runLog}
+      </FileHeader>
       <pre className={styles.fileContent}>
         <LinkedText text={file.text} />
       </pre>

@@ -50,30 +50,6 @@
   cursor: pointer;
 }
 
-.dialog {
-  /* The global reset removes the browser's centring margin. */
-  margin: auto;
-  width: min(900px, 94vw);
-  max-height: 90vh;
-  padding: 16px;
-  border: 1px solid #888;
-  border-radius: 8px;
-  color: var(--foreground);
-  background: var(--background);
-}
-
-.dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
-}
-
-.dialogHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
 .tags {
   display: flex;
   flex-wrap: wrap;

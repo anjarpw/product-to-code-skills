@@ -1,7 +1,14 @@
 "use client";
 
-import { useRef, useState, type SubmitEvent } from "react";
-import { ancestorPaths, childrenByParent, mergeDirs, parentPath, type DirMap } from "@/lib/dir-map";
+import { useState, type SubmitEvent } from "react";
+import { DialogBox } from "@/components/dialog-box";
+import {
+  ancestorPaths,
+  childrenByParent,
+  mergeDirs,
+  parentPath,
+  type DirMap,
+} from "@/lib/dir-map";
 import { explore } from "./actions";
 import styles from "./folder-dialog.module.css";
 import { folderName, PathInput, withSeparator } from "./PathInput";
@@ -20,7 +27,7 @@ type Props = {
 
 /** A button that opens a dialog for choosing a folder on the server's machine. */
 export function FolderDialog({ value, onChange, triggerClassName }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [dirs, setDirs] = useState<DirMap>({});
   /** The folder whose content is listed, and the one that Select chooses. */
@@ -61,11 +68,12 @@ export function FolderDialog({ value, onChange, triggerClassName }: Props) {
 
   /** Lists this folder, reading it first when it is not loaded yet. */
   async function goTo(fullPath: string, excludes: string[] = []) {
-    if (dirs[fullPath]?.isLoaded || (await load(fullPath, excludes))) show(fullPath);
+    if (dirs[fullPath]?.isLoaded || (await load(fullPath, excludes)))
+      show(fullPath);
   }
 
   function open() {
-    dialog.current?.showModal();
+    setIsOpen(true);
     startAt(value ?? "");
   }
 
@@ -74,14 +82,16 @@ export function FolderDialog({ value, onChange, triggerClassName }: Props) {
     const wanted = typed.trim();
     if (!wanted) return;
     // A bare name means a folder inside the current one.
-    const inside = folders.find((fullPath) => folderName(fullPath).toLowerCase() === wanted.toLowerCase());
+    const inside = folders.find(
+      (fullPath) => folderName(fullPath).toLowerCase() === wanted.toLowerCase(),
+    );
     if (inside) goTo(inside);
     else startAt(wanted);
   }
 
   function choose() {
     onChange(current);
-    dialog.current?.close();
+    setIsOpen(false);
   }
 
   return (
@@ -90,55 +100,84 @@ export function FolderDialog({ value, onChange, triggerClassName }: Props) {
         {value ? "Change folder..." : "Choose folder..."}
       </button>
 
-      <dialog ref={dialog} className={styles.dialog} aria-label="Choose a folder">
-        <form onSubmit={goToTyped} className={styles.pathRow}>
-          <button type="button" onClick={() => parent && goTo(parent, [current])} disabled={!parent} title="Go to the parent folder">
-            ← Back
-          </button>
-          <PathInput value={typed} onChange={setTyped} current={current} folders={folders} onOpen={goTo} />
-          <button type="submit">Go</button>
-        </form>
+      <DialogBox
+        title="Choose a folder"
+        isClosed={!isOpen}
+        onClose={() => setIsOpen(false)}
+        style={{ width: "min(1000px, 94vw)" }}
+      >
+        <div className={styles.dialog}>
+          <form onSubmit={goToTyped} className={styles.pathRow}>
+            <button
+              type="button"
+              onClick={() => parent && goTo(parent, [current])}
+              disabled={!parent}
+              title="Go to the parent folder"
+            >
+              ← Back
+            </button>
+            <PathInput
+              value={typed}
+              onChange={setTyped}
+              current={current}
+              folders={folders}
+              onOpen={goTo}
+            />
+            <button type="submit">Go</button>
+          </form>
 
-        {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{error}</p>}
 
-        {current && (
-          <nav aria-label="Folder hierarchy">
-            <ol className={styles.hierarchy}>
-              {ancestors.length > SHOWN_ANCESTORS && <li>…</li>}
-              {ancestors.slice(-SHOWN_ANCESTORS).map((fullPath) => (
-                <li key={fullPath}>
-                  <button type="button" className={styles.folder} title={fullPath} onClick={() => goTo(fullPath, [current])}>
-                    {folderName(fullPath)}
-                  </button>
+          {current && (
+            <nav aria-label="Folder hierarchy">
+              <ol className={styles.hierarchy}>
+                {ancestors.length > SHOWN_ANCESTORS && <li>…</li>}
+                {ancestors.slice(-SHOWN_ANCESTORS).map((fullPath) => (
+                  <li key={fullPath}>
+                    <button
+                      type="button"
+                      className={styles.folder}
+                      title={fullPath}
+                      onClick={() => goTo(fullPath, [current])}
+                    >
+                      {folderName(fullPath)}
+                    </button>
+                  </li>
+                ))}
+                <li
+                  aria-current="location"
+                  className={styles.here}
+                  title={current}
+                >
+                  {folderName(current)}
                 </li>
-              ))}
-              <li aria-current="location" className={styles.here} title={current}>
-                {folderName(current)}
+              </ol>
+            </nav>
+          )}
+
+          <ul className={styles.list}>
+            {folders.map((fullPath) => (
+              <li key={fullPath}>
+                <button
+                  type="button"
+                  className={styles.folder}
+                  title={fullPath}
+                  onClick={() => goTo(fullPath)}
+                >
+                  📁 {folderName(fullPath)}
+                </button>
               </li>
-            </ol>
-          </nav>
-        )}
+            ))}
+            {current && folders.length === 0 && <li>No folders inside.</li>}
+          </ul>
 
-        <ul className={styles.list}>
-          {folders.map((fullPath) => (
-            <li key={fullPath}>
-              <button type="button" className={styles.folder} title={fullPath} onClick={() => goTo(fullPath)}>
-                📁 {folderName(fullPath)}
-              </button>
-            </li>
-          ))}
-          {current && folders.length === 0 && <li>No folders inside.</li>}
-        </ul>
-
-        <div className={styles.actions}>
-          <button type="button" onClick={() => dialog.current?.close()}>
-            Cancel
-          </button>
-          <button type="button" onClick={choose} disabled={!current}>
-            Select
-          </button>
+          <div className={styles.actions}>
+            <button type="button" onClick={choose} disabled={!current}>
+              Select
+            </button>
+          </div>
         </div>
-      </dialog>
+      </DialogBox>
     </>
   );
 }

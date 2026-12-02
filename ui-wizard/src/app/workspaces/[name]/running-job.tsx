@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { DialogBox } from "@/components/dialog-box";
 import type { Job } from "@/lib/step-commands/workspace-status";
 import styles from "./workspace.module.css";
 
@@ -20,20 +21,27 @@ export function RunFacts({ job }: { job: Job }) {
   return (
     <dl className={styles.runFacts}>
       <dt>Model</dt>
-      <dd title="As Claude reports it in its own output">{job.model ?? "waiting for Claude"}</dd>
+      <dd title="As Claude reports it in its own output">
+        {job.model ?? "waiting for Claude"}
+      </dd>
       <dt>Effort</dt>
       <dd title="As sent to Claude with --effort. Claude's output does not report the effort back.">
-        {requested?.effort ?? "CLI default"} <span className={styles.factNote}>(sent)</span>
+        {requested?.effort ?? "CLI default"}{" "}
+        <span className={styles.factNote}>(sent)</span>
       </dd>
       <dt>Tokens</dt>
       <dd>
         {tokens ? (
           <>
             {number(tokens.total)}
-            {!tokens.isFinal && <span className={styles.factNote}> so far</span>}
+            {!tokens.isFinal && (
+              <span className={styles.factNote}> so far</span>
+            )}
             <span className={styles.factNote}>
               {" "}
-              (input {number(tokens.input)} · cache read {number(tokens.cacheRead)} · cache write {number(tokens.cacheWrite)} · output {number(tokens.output)})
+              (input {number(tokens.input)} · cache read{" "}
+              {number(tokens.cacheRead)} · cache write{" "}
+              {number(tokens.cacheWrite)} · output {number(tokens.output)})
             </span>
           </>
         ) : (
@@ -54,8 +62,13 @@ export function RunFacts({ job }: { job: Job }) {
  * What Claude is doing now, in a dialog box that opens as soon as a run starts and goes away when it ends.
  * The run goes on when the dialog is hidden; a small button then brings it back. Stop ends the run.
  */
-export function RunningJob({ job, onStop }: { job: Job; onStop: () => Promise<void> }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+export function RunningJob({
+  job,
+  onStop,
+}: {
+  job: Job;
+  onStop: () => Promise<void>;
+}) {
   const [isHidden, setIsHidden] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -66,15 +79,13 @@ export function RunningJob({ job, onStop }: { job: Job; onStop: () => Promise<vo
     return () => clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element || isHidden) return;
-    element.showModal();
-    return () => element.close();
-  }, [isHidden]);
-
   async function stop() {
-    if (!window.confirm(`Stop "${job.label}"? Claude ends at once. Files it wrote so far are kept.`)) return;
+    if (
+      !window.confirm(
+        `Stop "${job.label}"? Claude ends at once. Files it wrote so far are kept.`,
+      )
+    )
+      return;
     setIsStopping(true);
     await onStop();
     setIsStopping(false);
@@ -85,15 +96,26 @@ export function RunningJob({ job, onStop }: { job: Job; onStop: () => Promise<vo
   return (
     <>
       {isHidden && (
-        <button type="button" className={styles.showJob} onClick={() => setIsHidden(false)}>
-          <span className={styles.spinner} aria-hidden /> {job.label} is running{elapsed && ` (${elapsed})`}: show progress
+        <button
+          type="button"
+          className={styles.showJob}
+          onClick={() => setIsHidden(false)}
+        >
+          <span className={styles.spinner} aria-hidden /> {job.label} is running
+          {elapsed && ` (${elapsed})`}: show progress
         </button>
       )}
-      <dialog ref={dialog} className={styles.jobDialog} aria-labelledby="job-title" onCancel={() => setIsHidden(true)}>
-        <div role="status" className={styles.jobBody}>
-          <h2 id="job-title" className={styles.jobTitle}>
+      <DialogBox
+        title={
+          <>
             <span className={styles.spinner} aria-hidden /> Claude is working
-          </h2>
+          </>
+        }
+        isClosed={isHidden}
+        onClose={() => setIsHidden(true)}
+        style={{ width: "min(440px, 92vw)" }}
+      >
+        <div role="status" className={styles.jobBody}>
           <p className={styles.jobLabel}>
             {job.label}
             {elapsed && <span className={styles.jobTimer}>{elapsed}</span>}
@@ -113,17 +135,22 @@ export function RunningJob({ job, onStop }: { job: Job; onStop: () => Promise<vo
               </ul>
             )}
           </div>
-          <p className={styles.jobNote}>This can take several minutes. You can hide this box; the work continues.</p>
+          <p className={styles.jobNote}>
+            This can take several minutes. You can hide this box with ✕; the
+            work continues.
+          </p>
           <div className={styles.jobActions}>
-            <button type="button" className={styles.stopButton} onClick={stop} disabled={isStopping}>
+            <button
+              type="button"
+              className={styles.stopButton}
+              onClick={stop}
+              disabled={isStopping}
+            >
               {isStopping ? "Stopping..." : "Stop"}
-            </button>
-            <button type="button" onClick={() => setIsHidden(true)}>
-              Hide
             </button>
           </div>
         </div>
-      </dialog>
+      </DialogBox>
     </>
   );
 }
@@ -136,7 +163,11 @@ function RunTools({ job }: { job: Job }) {
     <details className={styles.runTools}>
       <summary>
         {job.tools?.length ?? 0} tools; MCP:{" "}
-        {servers.length ? servers.map((server) => `${server.name} (${server.status})`).join(", ") : "none"}
+        {servers.length
+          ? servers
+              .map((server) => `${server.name} (${server.status})`)
+              .join(", ")
+          : "none"}
       </summary>
       <ul>
         {(job.tools ?? []).map((tool) => (

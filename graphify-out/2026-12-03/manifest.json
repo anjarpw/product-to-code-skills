@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/app/workspaces/[name]/file-tab.tsx": {
-    "mtime": 1796201258.896541,
-    "seen": 1796231991.939982,
-    "ast_hash": "bb5df65d4ee238888667559f92da465a",
+    "mtime": 1796242979.4108388,
+    "seen": 1796242984.8998406,
+    "ast_hash": "d8205a0b7d4c22087ee78717697c3462",
     "semantic_hash": ""
   },
   "ui-wizard/src/app/workspaces/[name]/open-page-link.tsx": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/app/workspaces/[name]/running-job.tsx": {
-    "mtime": 1796232587.488211,
-    "seen": 1796232613.3022182,
-    "ast_hash": "6966c8057570d69fccb5b30108bf7105",
+    "mtime": 1796243193.0253992,
+    "seen": 1796243203.181569,
+    "ast_hash": "73ddd1faf2828e22a48e23849a360af7",
     "semantic_hash": ""
   },
   "ui-wizard/src/app/workspaces/[name]/stages/action-goal.tsx": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/app/workspaces/[name]/workspace-view.tsx": {
-    "mtime": 1796219159.4418712,
-    "seen": 1796231991.9399965,
-    "ast_hash": "1281788924bb6bab082617609790175c",
+    "mtime": 1796235474.72709,
+    "seen": 1796242437.166921,
+    "ast_hash": "486bf0f0f5aa97067d042c8f0f73dd22",
     "semantic_hash": ""
   },
   "ui-wizard/src/app/workspaces/new/new-workspace-form.tsx": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/components/folder-dialog/FolderDialog.tsx": {
-    "mtime": 1796188827.6534612,
-    "seen": 1796231991.9400003,
-    "ast_hash": "f2bd92656da73f0a222a25a7f3f85d54",
+    "mtime": 1796243193.034693,
+    "seen": 1796243203.1836054,
+    "ast_hash": "6091b7dece40d1f34d6252795e8ad32d",
     "semantic_hash": ""
   },
   "ui-wizard/src/components/folder-dialog/PathInput.tsx": {
@@ -702,8 +702,8 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/configuration.json": {
-    "mtime": 1796232351.2786245,
-    "seen": 1796232472.3655696,
+    "mtime": 1796234009.7441468,
+    "seen": 1796242437.1709805,
     "ast_hash": "40aea78df137a2742fb082c6a7d22099",
     "semantic_hash": ""
   },
@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/claude-jobs.ts": {
-    "mtime": 1796233329.2874973,
-    "seen": 1796233340.4736557,
-    "ast_hash": "5ef586f86210ea68c2c613525bed48a7",
+    "mtime": 1796233920.6072001,
+    "seen": 1796233932.2475717,
+    "ast_hash": "476fcae5dd6830e953e1f5f731004ff3",
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/claude-stream.ts": {
@@ -792,8 +792,8 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/read-workspace.ts": {
-    "mtime": 1796233288.973554,
-    "seen": 1796233340.4745138,
+    "mtime": 1796235195.0506158,
+    "seen": 1796242437.1723769,
     "ast_hash": "eb1f283d90f085a0b08510da59bc027f",
     "semantic_hash": ""
   },
@@ -1725,6 +1725,12 @@
     "mtime": 1796194094.7363148,
     "seen": 1796231991.9401531,
     "ast_hash": "9ae7f8dc2f502c8804dfccd813f1ce09",
+    "semantic_hash": ""
+  },
+  "ui-wizard/src/app/workspaces/[name]/run-log.tsx": {
+    "mtime": 1796243193.0138006,
+    "seen": 1796243203.181565,
+    "ast_hash": "e5b5f38bf8cb8e6119b626fec8531d3e",
     "semantic_hash": ""
   }
 }

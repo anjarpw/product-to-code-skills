@@ -1,0 +1,92 @@
+.dialog {
+  /* The global reset removes the browser's centring margin. */
+  margin: auto;
+  width: min(720px, 94vw);
+  max-width: 94vw;
+  max-height: 90vh;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  /* A box opened from a heading or a label must not take over its font weight. */
+  font-weight: normal;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--foreground);
+  background: var(--background);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 30%);
+}
+
+/* display: flex would show the box while it is closed. */
+.dialog:not([open]) {
+  display: none;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+/* The window's title bar: a distinct band above the content. */
+.titleBar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--foreground) 9%, var(--background)),
+    color-mix(in srgb, var(--foreground) 5%, var(--background))
+  );
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.close:hover {
+  opacity: 1;
+  color: #fff;
+  background: #e5484d;
+}
+
+.close:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 1px;
+}
+
+/* Only the content scrolls; the title bar stays. */
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
