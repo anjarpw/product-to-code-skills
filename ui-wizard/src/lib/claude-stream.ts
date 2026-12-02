@@ -6,7 +6,17 @@
  * content block: thinking, text or tool_use, all sharing one `message.id`), `user` (tool results), and at the end `result`.
  */
 
+/** Tokens as Claude counts them. */
+export type TokenUsage = { input: number; output: number; cacheRead: number; cacheWrite: number };
+
 export type Progress = {
+  /** The model Claude says it runs, from its `init` event and its replies. */
+  model?: string;
+  /** The latest usage of each reply, by message id: a reply's lines repeat its usage, growing as it streams. */
+  byMessage: Record<string, TokenUsage>;
+  /** The exact totals from the closing `result` event, once it has come. */
+  final?: TokenUsage;
+  costUsd?: number;
   /** What the agent does right now, in a few words. */
   activity?: string;
   /** The latest distinct activities, oldest first. */
@@ -18,7 +28,28 @@ export type Progress = {
   lastMessageId?: string;
 };
 
-export const NO_PROGRESS: Progress = { toolCalls: 0, turns: 0, recent: [] };
+export const NO_PROGRESS: Progress = { toolCalls: 0, turns: 0, recent: [], byMessage: {} };
+
+const count = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
+
+function usageOf(raw: unknown): TokenUsage | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const usage = raw as Record<string, unknown>;
+  return {
+    input: count(usage.input_tokens),
+    output: count(usage.output_tokens),
+    cacheRead: count(usage.cache_read_input_tokens),
+    cacheWrite: count(usage.cache_creation_input_tokens),
+  };
+}
+
+/** The tokens used so far: the exact totals once the run has ended, otherwise the sum of the replies seen. */
+export function tokensOf(progress: Progress): TokenUsage & { total: number; isFinal: boolean } {
+  const parts = progress.final ? [progress.final] : Object.values(progress.byMessage);
+  const sum = (key: keyof TokenUsage) => parts.reduce((total, part) => total + part[key], 0);
+  const usage = { input: sum("input"), output: sum("output"), cacheRead: sum("cacheRead"), cacheWrite: sum("cacheWrite") };
+  return { ...usage, total: usage.input + usage.output + usage.cacheRead + usage.cacheWrite, isFinal: !!progress.final };
+}
 
 const MAX_RECENT = 6;
 
@@ -26,8 +57,11 @@ type Block = { type?: string; name?: string; input?: Record<string, unknown> };
 type Event = {
   type?: string;
   subtype?: string;
+  model?: string;
   estimated_tokens?: number;
-  message?: { id?: string; content?: Block[] };
+  usage?: unknown;
+  total_cost_usd?: number;
+  message?: { id?: string; model?: string; usage?: unknown; content?: Block[] };
 };
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -67,7 +101,7 @@ export function applyLine(progress: Progress, line: string): Progress {
   }
 
   if (event.type === "system") {
-    if (event.subtype === "init") return doing(progress, "Starting Claude");
+    if (event.subtype === "init") return doing({ ...progress, model: event.model ?? progress.model }, "Starting Claude");
     // Updated many times while it thinks: it replaces the activity, and counts once in the recent ones.
     if (event.subtype === "thinking_tokens") {
       const thinking = `Thinking${event.estimated_tokens ? ` (about ${event.estimated_tokens} tokens)` : ""}`;
@@ -76,11 +110,23 @@ export function applyLine(progress: Progress, line: string): Progress {
     return progress;
   }
 
+  if (event.type === "result") {
+    const final = usageOf(event.usage);
+    return { ...progress, final: final ?? progress.final, costUsd: typeof event.total_cost_usd === "number" ? event.total_cost_usd : progress.costUsd };
+  }
+
   if (event.type !== "assistant") return progress;
 
   const blocks = Array.isArray(event.message?.content) ? event.message.content : [];
   const id = event.message?.id;
-  let next: Progress = { ...progress, turns: id && id === progress.lastMessageId ? progress.turns : progress.turns + 1, lastMessageId: id };
+  const usage = usageOf(event.message?.usage);
+  let next: Progress = {
+    ...progress,
+    model: event.message?.model ?? progress.model,
+    byMessage: id && usage ? { ...progress.byMessage, [id]: usage } : progress.byMessage,
+    turns: id && id === progress.lastMessageId ? progress.turns : progress.turns + 1,
+    lastMessageId: id,
+  };
 
   for (const block of blocks) {
     if (block.type === "tool_use") next = doing(next, describeTool(block), { toolCalls: next.toolCalls + 1 });

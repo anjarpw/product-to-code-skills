@@ -98,3 +98,7 @@ export async function getClaudeFile(claudePath: string): Promise<{ text: string 
 export async function getDetail(rootDirectory: string, id: string): Promise<{ detail: Definition | null } | Failure> {
   return guard(rootDirectory, async () => ({ detail: await findDefinition(rootDirectory, id) }));
 }
+
+export async function stopRun(rootDirectory: string): Promise<StatusResult> {
+  return act(rootDirectory, () => service.stopRun(rootDirectory));
+}

@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import { currentStepOf, fileGroups, type GroupId } from "@/lib/step-commands/file-groups";
 import { REQUIREMENT_FILE } from "@/lib/step-commands/step-files";
 import type { StatusResult, WorkspaceStatus } from "@/lib/step-commands/workspace-status";
-import { RunningJob } from "./running-job";
+import { stopRun } from "./actions";
+import { RunFacts, RunningJob } from "./running-job";
 import AgentStepStage from "./stages/agent-step-stage";
 import DeliverablesStage from "./stages/deliverables-stage";
 import DevPlanStage from "./stages/dev-plan-stage";
@@ -98,11 +99,33 @@ export default function WorkspaceProgress({ rootDirectory, result, onResult, vie
 
   return (
     <>
-      {job?.state === "running" && <RunningJob job={job} />}
+      {job?.state === "running" && (
+        <RunningJob
+          job={job}
+          onStop={async () => {
+            const next = await stopRun(rootDirectory).catch(() => null);
+            if (next && !("error" in next)) onResult(next);
+          }}
+        />
+      )}
       {job?.state === "failed" && (
         <p role="alert">
           {job.label} failed: {job.message}
         </p>
+      )}
+      {job?.state === "stopped" && (
+        <p role="status">
+          {job.label} was stopped. {job.message}
+        </p>
+      )}
+      {/* What the last run used, as Claude reported it. */}
+      {job && job.state !== "running" && (
+        <details className={styles.lastRun}>
+          <summary>
+            Last run: {job.label}, {job.tokens ? `${job.tokens.total.toLocaleString("en-US")} tokens` : "no tokens reported"}
+          </summary>
+          <RunFacts job={job} />
+        </details>
       )}
 
       <Stages status={status} context={context} viewedStep={viewedStep} onViewStep={onViewStep} />

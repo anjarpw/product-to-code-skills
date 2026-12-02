@@ -3,7 +3,7 @@ import "server-only";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Submissions } from "@/components/wizard/types";
-import { jobOf, startJob } from "./claude-jobs";
+import { jobOf, startJob, stopJob } from "./claude-jobs";
 import { cleanChoice, deliverableConfig, substepConfig, type RunChoice } from "./configuration";
 import { buildStoryContext, parsePlan, PLAN_FILE, STORY_CONTEXT_FILE } from "./step-commands/dev-plan";
 import { readWorkspace } from "./read-workspace";
@@ -251,4 +251,9 @@ export async function generateDevPlanIndex(rootDirectory: string, choice?: RunCh
     claude: withInputs(commands.generateStep5IndexCommand(cleanChoice(choice)), 5, snapshot, [], STEP_4_UNREAD),
     verify: async () => (await read(rootDirectory)).status.step5.hasIndex || "index.md was not written.",
   });
+}
+
+/** Stops the agent that runs in this workspace. */
+export async function stopRun(rootDirectory: string): Promise<void> {
+  if (!stopJob(rootDirectory)) throw new WorkspaceError("Nothing is running in this workspace.");
 }

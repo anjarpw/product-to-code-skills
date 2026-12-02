@@ -721,3 +721,46 @@
 .storyFiles code {
   opacity: 0.6;
 }
+
+/* What a run used: model, effort, tokens and cost, as the server got them from the claude process. */
+.runFacts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  font-size: 12px;
+}
+
+.runFacts dt {
+  opacity: 0.6;
+}
+
+.runFacts dd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.factNote {
+  opacity: 0.6;
+}
+
+.stopButton {
+  color: #8a0303 !important;
+  border-color: #8a0303 !important;
+}
+
+.jobActions {
+  gap: 8px;
+}
+
+.lastRun {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.lastRun summary {
+  cursor: pointer;
+}
+
+.lastRun dl {
+  margin-top: 6px;
+}

@@ -85,10 +85,19 @@ export type WorkspaceStatus = {
 /** A Claude run started from ui-wizard. */
 export type Job = {
   label: string;
-  state: "running" | "done" | "failed";
+  /** "stopped": the user stopped it before it finished. */
+  state: "running" | "done" | "failed" | "stopped";
   message?: string;
   /** Set while running, from the agent's event stream. */
   startedAt?: number;
+  /** The model Claude reports it runs, from its own output. */
+  model?: string;
+  /** The model and effort the server passed on the `claude` command line; null when left to the CLI. Claude does not report effort back. */
+  requested?: { model: string | null; effort: string | null };
+  /** Tokens used since the run started; exact (`isFinal`) once Claude's closing event has come. */
+  tokens?: { input: number; output: number; cacheRead: number; cacheWrite: number; total: number; isFinal: boolean };
+  /** From Claude's closing event. */
+  costUsd?: number;
   activity?: string;
   /** The latest distinct activities, oldest first. */
   recent?: string[];

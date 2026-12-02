@@ -1,16 +1,18 @@
 import "server-only";
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import { composeClaudeCommandArgs } from "./claude-command-prompt";
-import { applyLine, NO_PROGRESS, type Progress } from "./claude-stream";
+import { applyLine, NO_PROGRESS, tokensOf, type Progress } from "./claude-stream";
 import { parseAgentReply, type ClaudeArgs } from "./step-commands/commands";
 import type { Job } from "./step-commands/workspace-status";
 
 const TIMEOUT_MS = 30 * 60 * 1000;
 
 // Kept on globalThis so that a code reload in development does not forget a running job.
-const store = globalThis as typeof globalThis & { claudeJobs?: Map<string, Job> };
+const store = globalThis as typeof globalThis & { claudeJobs?: Map<string, Job>; claudeProcesses?: Map<string, ChildProcess> };
 const jobs = (store.claudeJobs ??= new Map<string, Job>());
+/** The running `claude` process of each workspace, so that it can be stopped. */
+const processes = (store.claudeProcesses ??= new Map<string, ChildProcess>());
 
 const keyOf = (rootDirectory: string) => path.resolve(/*turbopackIgnore: true*/ rootDirectory);
 
@@ -47,10 +49,19 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
   const key = keyOf(rootDirectory);
   if (jobs.get(key)?.state === "running") return false;
   const startedAt = Date.now();
+  let progress: Progress = NO_PROGRESS;
+  const requested = {
+    model: typeof claude.args.model === "string" ? claude.args.model : null,
+    effort: typeof claude.args.effort === "string" ? claude.args.effort : null,
+  };
   const running = (progress: Progress): Job => ({
     label,
     state: "running",
     startedAt,
+    model: progress.model,
+    requested,
+    tokens: tokensOf(progress),
+    costUsd: progress.costUsd,
     activity: progress.activity,
     recent: progress.recent,
     toolCalls: progress.toolCalls,
@@ -58,7 +69,11 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
   });
   jobs.set(key, running(NO_PROGRESS));
 
-  const finish = (state: Job["state"], message?: string) => jobs.set(key, { label, state, message });
+  // A finished job keeps what it reported, so that the page can show what the run used.
+  const finish = (state: Job["state"], message?: string) => {
+    processes.delete(key);
+    jobs.set(key, { ...running(progress), state, message });
+  };
 
   // The prompt goes in as one argument, without quotes: no shell reads it.
   // The event stream, one line per step, lets the page show what the agent is doing.
@@ -72,7 +87,6 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
 
   let stdout = "";
   let stderr = "";
-  let progress: Progress = NO_PROGRESS;
   let pending = "";
   child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
     stdout += chunk;
@@ -83,8 +97,12 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
   });
   child.stderr.setEncoding("utf8").on("data", (chunk: string) => (stderr += chunk));
   child.on("error", (error) => finish("failed", `Could not start ${program}: ${error.message}`));
+  processes.set(key, child);
   child.on("close", async (code) => {
-    if (jobs.get(key)?.state !== "running") return; // already reported by "error"
+    // The last line may have come without a line break.
+    progress = applyLine(progress, pending);
+    processes.delete(key);
+    if (jobs.get(key)?.state !== "running") return; // already reported by "error", or stopped
     try {
       const verified = code === 0 && (await verify());
       if (verified === true) finish("done");
@@ -95,5 +113,26 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
     }
   });
 
+  return true;
+}
+
+/**
+ * Stops the run of a workspace, with every process it started (tools, MCP servers). Files it wrote so far stay.
+ * Returns false when nothing is running.
+ */
+export function stopJob(rootDirectory: string): boolean {
+  const key = keyOf(rootDirectory);
+  const job = jobs.get(key);
+  const child = processes.get(key);
+  if (job?.state !== "running" || !child) return false;
+
+  jobs.set(key, { ...job, state: "stopped", message: "Stopped before it finished. Files it wrote so far are kept." });
+  processes.delete(key);
+  if (process.platform === "win32" && child.pid) {
+    // On Windows a kill reaches only the one process; taskkill /T ends its children too.
+    spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" }).on("error", () => child.kill());
+  } else {
+    child.kill("SIGTERM");
+  }
   return true;
 }

@@ -9,13 +9,55 @@ const minutes = (ms: number) => {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 };
 
+const number = (value: number) => value.toLocaleString("en-US");
+
+/**
+ * What the run used, as the server got it from the `claude` process: the model Claude reports, the effort the
+ * server sent on the command line (Claude does not report it back), and the tokens Claude counted.
+ */
+export function RunFacts({ job }: { job: Job }) {
+  const { tokens, requested } = job;
+  return (
+    <dl className={styles.runFacts}>
+      <dt>Model</dt>
+      <dd title="As Claude reports it in its own output">{job.model ?? "waiting for Claude"}</dd>
+      <dt>Effort</dt>
+      <dd title="As sent to Claude with --effort. Claude's output does not report the effort back.">
+        {requested?.effort ?? "CLI default"} <span className={styles.factNote}>(sent)</span>
+      </dd>
+      <dt>Tokens</dt>
+      <dd>
+        {tokens ? (
+          <>
+            {number(tokens.total)}
+            {!tokens.isFinal && <span className={styles.factNote}> so far</span>}
+            <span className={styles.factNote}>
+              {" "}
+              (input {number(tokens.input)} · cache read {number(tokens.cacheRead)} · cache write {number(tokens.cacheWrite)} · output {number(tokens.output)})
+            </span>
+          </>
+        ) : (
+          "0"
+        )}
+      </dd>
+      {job.costUsd !== undefined && (
+        <>
+          <dt>Cost</dt>
+          <dd>${job.costUsd.toFixed(4)}</dd>
+        </>
+      )}
+    </dl>
+  );
+}
+
 /**
  * What Claude is doing now, in a dialog box that opens as soon as a run starts and goes away when it ends.
- * The run goes on when the dialog is hidden; a small button then brings it back.
+ * The run goes on when the dialog is hidden; a small button then brings it back. Stop ends the run.
  */
-export function RunningJob({ job }: { job: Job }) {
+export function RunningJob({ job, onStop }: { job: Job; onStop: () => Promise<void> }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [isHidden, setIsHidden] = useState(false);
+  const [isStopping, setIsStopping] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   // The timer ticks between the status polls.
@@ -30,6 +72,13 @@ export function RunningJob({ job }: { job: Job }) {
     element.showModal();
     return () => element.close();
   }, [isHidden]);
+
+  async function stop() {
+    if (!window.confirm(`Stop "${job.label}"? Claude ends at once. Files it wrote so far are kept.`)) return;
+    setIsStopping(true);
+    await onStop();
+    setIsStopping(false);
+  }
 
   const elapsed = job.startedAt ? minutes(now - job.startedAt) : null;
 
@@ -49,6 +98,7 @@ export function RunningJob({ job }: { job: Job }) {
             {job.label}
             {elapsed && <span className={styles.jobTimer}>{elapsed}</span>}
           </p>
+          <RunFacts job={job} />
           <div className={styles.telemetry}>
             <p>{job.activity ?? "Waiting for Claude to start"}</p>
             <p>
@@ -64,6 +114,9 @@ export function RunningJob({ job }: { job: Job }) {
           </div>
           <p className={styles.jobNote}>This can take several minutes. You can hide this box; the work continues.</p>
           <div className={styles.jobActions}>
+            <button type="button" className={styles.stopButton} onClick={stop} disabled={isStopping}>
+              {isStopping ? "Stopping..." : "Stop"}
+            </button>
             <button type="button" onClick={() => setIsHidden(true)}>
               Hide
             </button>
