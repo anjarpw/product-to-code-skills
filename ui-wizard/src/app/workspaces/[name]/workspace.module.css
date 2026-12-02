@@ -252,6 +252,8 @@
 .switch {
   display: flex;
   align-self: flex-start;
+  /* The same height as the open-page button beside it. */
+  height: 28px;
   border: 1px solid #888;
   border-radius: 6px;
   overflow: hidden;
@@ -263,7 +265,7 @@
   color: inherit;
   background: transparent;
   border: 0;
-  padding: 4px 12px;
+  padding: 0 12px;
   cursor: pointer;
 }
 
@@ -359,17 +361,25 @@
   gap: 8px;
 }
 
-/* A quiet button that looks like the switcher beside it. */
+/* An icon button the same height as the switcher beside it. */
 .openPage {
-  font-size: 13px;
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
   border: 1px solid #888;
   border-radius: 6px;
-  white-space: nowrap;
 }
 
 .openPage:hover {
   background: rgb(136 136 136 / 14%);
+}
+
+.pageLinkRow {
+  display: flex;
+  justify-content: flex-end;
 }
 
 /* The link at the end of a step's description stands out from the text. */

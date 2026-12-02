@@ -1,6 +1,6 @@
 ---
 name: step-4-deliverables
-description: "Step 4: generate deliverables from the step 1-3 outputs: SQL migrations, an API contract (OpenAPI, Swagger or Postman), an HTML prototype, a refined PRD and a technical requirement document."
+description: "Step 4: generate deliverables from the step 1-3 outputs: SQL migrations, an API contract (OpenAPI, Swagger or Postman) with the TypeScript types of its requests and responses, an HTML prototype, a refined PRD and a technical requirement document."
 argument-hint: "[migrations] [api-contract] [prototype] [refined-prd] [trd] [all]"
 disable-model-invocation: true
 allowed-tools: Skill(step-4-deliverables-migrations) Skill(step-4-deliverables-api-contract) Skill(step-4-deliverables-prototype) Skill(step-4-deliverables-refined-prd) Skill(step-4-deliverables-trd)
@@ -20,7 +20,7 @@ Each generator reads only the files below, to keep its context small. Do not pas
 | Deliverable | Skill | Needs |
 |---|---|---|
 | Migration scripts | `step-4-deliverables-migrations` | S2*C-architecture-design.json, S3*C-implementation-detail-guideline.json |
-| API contract | `step-4-deliverables-api-contract` | S2*C-architecture-design.json |
+| API contract and TypeScript types | `step-4-deliverables-api-contract` | S2*C-architecture-design.json |
 | Prototype | `step-4-deliverables-prototype` | S2*C-architecture-design.json |
 | Refined PRD | `step-4-deliverables-refined-prd` | S1*C-req-refinement-prd.json |
 | Technical requirement document | `step-4-deliverables-trd` | S2*C-architecture-design.json, S3*C-implementation-detail-guideline.json |

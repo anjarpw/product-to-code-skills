@@ -177,7 +177,7 @@
         "api-contract": {
           "label": "API contract",
           "actor": "agent",
-          "description": "An OpenAPI, Swagger or Postman description of every endpoint, built from the design's API and DTOs.",
+          "description": "An OpenAPI, Swagger or Postman description of every endpoint, plus a TypeScript file (types.ts) with the shape of every JSON request and response, built from the design's API and DTOs.",
           "skills": ["step-4-deliverables", "step-4-deliverables-api-contract"],
           "needs": [2],
           "requiredForStep5": true,

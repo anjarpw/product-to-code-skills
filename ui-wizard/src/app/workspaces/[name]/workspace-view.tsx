@@ -7,6 +7,7 @@ import { useWorkspaces } from "@/lib/workspaces";
 import { getDetail } from "./actions";
 import FileSidebar from "./file-sidebar";
 import FileTab from "./file-tab";
+import { OpenPageLink } from "./open-page-link";
 import { OpenTabContext } from "./open-tab";
 import TabBar from "./tab-bar";
 import { useWorkspaceStatus } from "./use-workspace-status";

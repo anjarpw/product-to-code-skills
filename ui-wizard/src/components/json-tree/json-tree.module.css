@@ -1,0 +1,80 @@
+.tree {
+  padding: 10px 14px 14px;
+  border-radius: 8px;
+  background: rgb(136 136 136 / 12%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.controls {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.controls button {
+  font: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  color: inherit;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--background);
+}
+
+.controls button:hover {
+  background: rgb(136 136 136 / 14%);
+}
+
+/* One line per property or item. A long text wraps under its own line. */
+.line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+}
+
+/* Each level is indented one step under its opening line. */
+.children {
+  margin-left: 1.4em;
+  padding-left: 0.2em;
+  border-left: 1px solid var(--line);
+}
+
+.toggle {
+  display: inline-block;
+  width: 1.4em;
+  text-indent: 0;
+  font: inherit;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.toggle:hover {
+  opacity: 1;
+}
+
+/* What a closed object or array holds, in place of its content. */
+.summary {
+  font: inherit;
+  font-style: italic;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0 0.4em;
+}
+
+.summary:hover {
+  opacity: 1;
+  text-decoration: underline;
+}

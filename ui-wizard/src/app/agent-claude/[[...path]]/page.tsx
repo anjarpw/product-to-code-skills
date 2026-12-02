@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { CodeView } from "@/components/code-view/CodeView";
+import { JsonTree } from "@/components/json-tree/JsonTree";
 import { Markdown } from "@/components/markdown/Markdown";
 import { isLocallyHosted } from "@/lib/only-local";
 import { listClaudeDir, readClaudeFile } from "@/lib/read-claude-file";
@@ -73,14 +75,21 @@ async function Content({ params }: { params: Promise<{ path?: string[] }> }) {
     body = <Markdown text={text} baseDir={segments.slice(0, -1).join("/")} hrefBase={ROOT} />;
   } else {
     let shown = text;
+    let json: unknown;
+    let isJson = false;
     if (/\.json$/i.test(relative)) {
       try {
+        json = JSON.parse(text.replace(/^﻿/, ""));
+        isJson = true;
         shown = JSON.stringify(JSON.parse(text.replace(/^﻿/, "")), null, 2);
       } catch {
         // not valid JSON: show it as it is
+        isJson = false;
       }
     }
-    body = <pre className={styles.text}>{shown}</pre>;
+    if (isJson) body = <JsonTree value={json} />;
+    else if (/\.tsx?$/i.test(relative)) body = <CodeView text={shown} />;
+    else body = <pre className={styles.text}>{shown}</pre>;
   }
 
   return (

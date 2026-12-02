@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { CodeView } from "@/components/code-view/CodeView";
+import { JsonTree } from "@/components/json-tree/JsonTree";
 import { JsonView } from "@/components/json-view";
 import { LinkedText } from "@/components/linked-text";
 import { Markdown } from "@/components/markdown/Markdown";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { getClaudeFile, getFile } from "./actions";
 import { claudePathOf, claudeTab, isClaudeTab, useOpenTab } from "./open-tab";
+import { OpenPageLink } from "./open-page-link";
 import styles from "./workspace.module.css";
 
 /** The parsed value, or undefined when the file is not JSON that can be read. */
@@ -26,12 +29,8 @@ function FileHeader({ label, pageHref, children }: { label: string; pageHref?: s
       <div className={styles.fileHeader}>
         <p className={styles.filePath}>{label}</p>
         <div className={styles.headerActions}>
-          {pageHref && (
-            <a href={pageHref} target="_blank" rel="noreferrer" className={styles.openPage}>
-              Open in a new page ↗
-            </a>
-          )}
           {children}
+          {pageHref && <OpenPageLink href={pageHref} />}
         </div>
       </div>
       <hr className={styles.separator} />
@@ -64,9 +63,7 @@ function JsonContent({ label, json, pageHref }: { label: string; json: unknown; 
         <Switch label="How to show the JSON" plainLabel="Plain JSON" isPlain={isPlain} onChange={(plain) => setMode(plain ? "plain" : "view")} />
       </FileHeader>
       {isPlain ? (
-        <pre className={styles.fileContent}>
-          <LinkedText text={JSON.stringify(json, null, 2)} />
-        </pre>
+        <JsonTree value={json} renderText={(value) => <LinkedText text={value} />} />
       ) : (
         <JsonView json={json} />
       )}
@@ -107,7 +104,16 @@ function MarkdownContent({
 }
 
 /** The content of one file of `.aicontext/`, read each time the tab is shown. */
-export default function FileTab({ rootDirectory, filePath }: { rootDirectory: string; filePath: string }) {
+export default function FileTab({
+  rootDirectory,
+  filePath,
+  showPageLink = true,
+}: {
+  rootDirectory: string;
+  filePath: string;
+  /** False on the page of its own, where the link would lead to itself. */
+  showPageLink?: boolean;
+}) {
   const [file, setFile] = useState<{ text: string } | { error: string } | null>(null);
 
   useEffect(() => {
@@ -127,7 +133,7 @@ export default function FileTab({ rootDirectory, filePath }: { rootDirectory: st
   if (isClaudeTab(filePath)) {
     const claudePath = claudePathOf(filePath);
     const label = `.claude/${claudePath}`;
-    const pageHref = `/agent-claude/${claudePath.split("/").map(encodeURIComponent).join("/")}`;
+    const pageHref = showPageLink ? `/agent-claude/${claudePath.split("/").map(encodeURIComponent).join("/")}` : undefined;
     const claudeJson = parseJson(claudePath, file.text);
     if (claudeJson !== undefined) return <JsonContent label={label} json={claudeJson} pageHref={pageHref} />;
     if (claudePath.toLowerCase().endsWith(".md")) {
@@ -137,18 +143,21 @@ export default function FileTab({ rootDirectory, filePath }: { rootDirectory: st
     return (
       <>
         <FileHeader label={label} pageHref={pageHref} />
-        <pre className={styles.fileContent}>{file.text}</pre>
+        {/\.tsx?$/i.test(claudePath) ? <CodeView text={file.text} /> : <pre className={styles.fileContent}>{file.text}</pre>}
       </>
     );
   }
 
+  // A file of `.aicontext`: its page is at /aicontext/<path>?root=<the workspace folder>.
+  const label = `.aicontext/${filePath}`;
+  const pageHref = showPageLink ? `/aicontext/${filePath.split("/").map(encodeURIComponent).join("/")}?root=${encodeURIComponent(rootDirectory)}` : undefined;
   const json = parseJson(filePath, file.text);
-  if (json !== undefined) return <JsonContent label={`.aicontext/${filePath}`} json={json} />;
-  if (filePath.toLowerCase().endsWith(".md")) return <MarkdownContent label={`.aicontext/${filePath}`} text={file.text} />;
+  if (json !== undefined) return <JsonContent label={label} json={json} pageHref={pageHref} />;
+  if (filePath.toLowerCase().endsWith(".md")) return <MarkdownContent label={label} text={file.text} pageHref={pageHref} />;
 
   return (
     <>
-      <FileHeader label={`.aicontext/${filePath}`} />
+      <FileHeader label={label} pageHref={pageHref} />
       <pre className={styles.fileContent}>
         <LinkedText text={file.text} />
       </pre>

@@ -168,7 +168,7 @@ flowchart LR
 | Check inputs | S1 to S3 C files | Automatic: check each deliverable's inputs and the hash chain | Warnings, what applies | Claude | Avoiding stale output | User |
 | Choose | Applicable deliverables | Answering questions: which documents, API format, SQL dialect, prototype script | Choices passed as arguments | User | Settling every choice up front, since generators cannot ask | Generators |
 | Migrations | S1, S2 | Automatic | `migrations/<dialect>/` (up, down, seed) | Generator subagent | Creating the database | Developers, DBAs |
-| API contract | S1, S2 | Automatic | `api/openapi.yaml`, `swagger.yaml`, Postman collection | Generator subagent | Agreeing on the API | Frontend and backend developers, testers |
+| API contract | S2 | Automatic | `api/openapi.yaml`, `swagger.yaml`, Postman collection, and `api/types.ts` (TypeScript types of every JSON request and response) | Generator subagent | Agreeing on the API | Frontend and backend developers, testers |
 | Prototype | S1, S2 | Automatic | `prototype/index.html` and one page per screen | Generator subagent | Showing screens with dummy data | Stakeholders, frontend developers |
 | Refined PRD | S1 | Automatic | `prd-refined.md` | Generator subagent | A readable requirement document with no technology | Business stakeholders |
 | TRD | S1 to S3 | Automatic | `trd.md` | Generator subagent | One document of every technical decision | Development team |

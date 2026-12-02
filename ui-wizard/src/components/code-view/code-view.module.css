@@ -1,0 +1,67 @@
+.comment {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.string {
+  color: #0a7a3d;
+}
+
+.number {
+  color: #b45309;
+}
+
+.keyword {
+  color: #8250df;
+  font-weight: 600;
+}
+
+.builtin {
+  color: #0e7490;
+}
+
+.key {
+  color: #0369a1;
+}
+
+.type {
+  color: #0369a1;
+}
+
+.call {
+  color: #a8326b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .comment {
+    color: #9ca3af;
+  }
+
+  .string {
+    color: #4ade80;
+  }
+
+  .number {
+    color: #fbbf24;
+  }
+
+  .keyword {
+    color: #c4b5fd;
+  }
+
+  .builtin {
+    color: #22d3ee;
+  }
+
+  .key {
+    color: #38bdf8;
+  }
+
+  .type {
+    color: #38bdf8;
+  }
+
+  .call {
+    color: #f472b6;
+  }
+}
