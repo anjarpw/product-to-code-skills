@@ -1,25 +1,37 @@
 ---
 name: step-5-dev-plan
-description: "Step 5: break the design from steps 1-4 into a development plan of Epic, Story, Task and Sub-task, where every sub-task is one small, compilable commit. Writes .aicontext/step-5-dev-plan/ with one Markdown file per task, plus a Jira import CSV."
-argument-hint: "[scope: must | must-should | all] [no-csv]"
+description: "Step 5: break the design from steps 1-4 into a development plan of Epic, Story, Task and Sub-task, where every sub-task is one small, compilable commit. Runs in phases: A plans the epic and stories (task-breakdown-plan.json, small effort), B writes the task files of one story, C writes index.md and the Jira import CSV."
+argument-hint: "plan [must | must-should | all] | story <STORY-n> | index [no-csv]"
 ---
 
 # Build the development plan
 
-Input: `.aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json`, `.aicontext/step-2-architecture/S2*C-architecture-design.json` and `.aicontext/step-3-implementation-detail/S3*C-implementation-detail-guideline.json` (all required), and from `.aicontext/step-4-deliverables/` the API contract and the migrations (required when they apply). Read no other step 4 file: not the prototype, the refined PRD or the TRD. Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-1-req-refinement/`, `../step-2-architecture/` and `../step-3-implementation-detail/`.
+Step 5 runs in phases, so that each run carries only the context it needs. The heavy work, the tasks and sub-tasks, is done one story at a time.
+
+| Phase | Argument | Reads | Writes | Effort |
+|---|---|---|---|---|
+| **A, plan** | `plan [scope]` | the step 1 result (requirements) and the step 2 result (use cases) | `task-breakdown-plan.json`: the epic and the stories | small |
+| **B, one story** | `story <STORY-n>` | the plan, and the story's context | the story's task files, in the story's folder | the heavy part, once per story |
+| **C, index** | `index [no-csv]` | the plan, and every task file | `index.md` and `jira-import.csv` | small |
+
+Arguments: $ARGUMENTS. With no phase named, run A, then B for every story in order, then C.
+
+Inputs, by path: the step 1 result is `.aicontext/step-1-req-refinement/S1*C-req-refinement-prd.json`, the step 2 result `.aicontext/step-2-architecture/S2*C-architecture-design.json` and the step 3 result `.aicontext/step-3-implementation-detail/S3*C-implementation-detail-guideline.json` (if several match, the highest counter). From `.aicontext/step-4-deliverables/`, only the API contract (`api/`) and the migrations (`migrations/`) are used, and only by path in Refs. Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-1-req-refinement/`, `../step-2-architecture/` and `../step-3-implementation-detail/`, and [plan.types.ts](plan.types.ts) for the plan.
+
 Output: the folder `.aicontext/step-5-dev-plan/`:
 ```
 .aicontext/step-5-dev-plan/
-├── index.md                          # overview, open issues, traceability, links to every task
-├── STORY-01-setup/
-│   ├── TASK-1.1-scaffold.md          # one file per task, holding all its sub-tasks
+├── task-breakdown-plan.json          # phase A: the epic and the stories
+├── STORY-01-setup/                   # one folder per story: its code and its short title
+│   ├── story-context.json            # the story's context, written by ui-wizard before phase B (absent from the command line)
+│   ├── TASK-1.1-scaffold.md          # phase B: one file per task, holding all its sub-tasks
 │   └── ...
 ├── STORY-04-record-stock-in/
 │   ├── TASK-4.1-backend.md
 │   └── TASK-4.2-frontend.md
-└── jira-import.csv                   # the same plan for Jira's CSV importer
+├── index.md                          # phase C: overview, open issues, traceability, links to every task
+└── jira-import.csv                   # phase C: the same plan for Jira's CSV importer
 ```
-Options: $ARGUMENTS
 
 ## The rule that matters most: one sub-task, one commit
 **Every sub-task becomes exactly one commit that compiles, passes lint and leaves every test green.** It must be small enough that a person reviews only a few lines of code at a time: one concern, typically a few dozen changed lines, and rarely more than about 150. If a sub-task would need more, or two unrelated changes, split it. If it cannot leave the build green on its own, reorder the plan until it can.
@@ -90,24 +102,40 @@ Test first, then inside out. Use these sub-tasks in this order. Omit a sub-task 
 ### Release readiness story
 One task for non-functional requirements, with a sub-task per `NFR-` that says how it is checked. One task for the definition of done, with a sub-task per `DOD-` that runs its `verified_by` criteria. A last task for the release: run every quality gate in CI, and fill the environment variables.
 
-## Steps
-1. **Check the inputs.** Read the three JSON files. Check the hash chain: step 2 `input.sha256` must match step 1, and step 3 `input.sha256` must match step 2. If it breaks, warn that the plan would be built on stale inputs and ask whether to continue. Then check step 4: `api/` must hold a contract when step 2 `api` is not empty, and `migrations/` must hold SQL files when `stack.databases` has a SQL database. If one is missing, stop and tell the user to run `/step-4-deliverables api-contract` or `/step-4-deliverables migrations`. Do not ask for the other deliverables.
-2. **Choose.** Take the options from `$ARGUMENTS`. Otherwise ask only what is open, in one AskUserQuestion call:
-   - **Scope,** only when requirements have different priorities: Must only / Must and Should / All. Stories outside the scope are listed under "Not planned", never dropped silently.
-   - **Overwrite,** only when the output exists: replace it, keeping IDs stable, or stop.
-3. **Build the plan:** stories, tasks and sub-tasks per the rules above. Take each story from step 1 first, then write its tasks, then their sub-tasks. Before writing a sub-task, find the IDs it implements; a sub-task with no design ID is setup work and must say why it is needed.
-4. **Write the task files,** one per task in a folder per story, and then `index.md`, in the layout in [format.md](format.md). Write the task files one at a time: a long plan does not fit in one write.
-5. **Write `jira-import.csv`** as described in [format.md](format.md), unless `no-csv` was given.
-6. **Verify,** and fix before reporting:
-   - Every requirement in scope has a story whose text equals its `story` in step 1; every use case is implemented by the tasks of exactly one story; every endpoint, table and DTO appears in a sub-task.
-   - Every acceptance criterion in scope appears in at least one test sub-task (unit, HTTP, integration or end-to-end).
-   - Every `NFR-`, `DOD-`, `ADR-`, `CONV-` and boundary rule appears at least once.
-   - Every ID in `Refs` exists in steps 1-3, and every `Refs` path matches where the sub-task sits.
-   - Every test sub-task has a test tool chosen in step 3. If a test level has none, such as end-to-end, keep the sub-tasks and add an open issue.
+## Phase A: plan the epic and the stories
+Keep it small: this phase decides what the stories are, not how they are built. Write no tasks and no sub-tasks.
+1. **Inputs.** Read the step 1 and step 2 results only. Do not read the step 3 result or step 4. Check that step 2 `input.sha256` matches the step 1 result; if not, warn that the plan would be built on stale inputs and stop (in ui-wizard) or ask whether to continue (in a terminal).
+2. **Check step 4.** By listing, not reading: `api/` must hold a contract when step 2 `api` is not empty, and `migrations/` must hold SQL files when `stack.databases` has a SQL database. If one is missing, stop and name `/step-4-deliverables api-contract` or `/step-4-deliverables migrations`. Do not ask for the other deliverables.
+3. **Scope.** From the argument (`must`, `must-should` or `all`). In a terminal with requirements of different priorities and no argument, ask once with AskUserQuestion; in ui-wizard use `all`. Requirements outside the scope go to `not_planned`.
+4. **Stories.** Follow "Stories" above: Setup first, one story per requirement in scope in ID order with its `story` word for word, Release readiness last. Assign each use case to the story of its first requirement (`use_cases`), and list it under `also_covered_by` for the other stories it serves.
+5. **Open issues.** The open questions of steps 1 and 2 with weight 0.8 or more, and gaps the two files already show (a screen that needs an endpoint the design lacks, for example). Name the stories each one blocks.
+6. **Write** `.aicontext/step-5-dev-plan/task-breakdown-plan.json`, exactly in the shape of [plan.types.ts](plan.types.ts). If it exists, keep the IDs of unchanged stories and never reuse a removed one.
+7. **Verify:** the file parses; stories are numbered from 1 without gaps; every requirement in scope has exactly one story whose text equals its `story` in step 1; every use case of step 2 is in exactly one story's `use_cases`.
+
+## Phase B: write the tasks of one story
+Argument: the story's ID, such as `story STORY-4`. Do only that story.
+1. **Inputs.** The plan, and the story's context:
+   - **In ui-wizard**, the context is `story-context.json` in the story's folder. ui-wizard builds it from steps 1 to 4 by rule, for this story only: its requirements with their acceptance criteria, the actors and entities they name, its use cases, their endpoints, the DTOs and tables they use, the decisions driven by its requirements, the API conventions, security, layers and testing strategy, the step 3 libraries, folder structure, conventions, boundary rules and quality gates, and the paths of the step 4 files. Setup and Release readiness get what they need instead (the whole data model and stack, or the NFRs and definition of done). **Read nothing else**: not the step 1 to 3 files and not the step 4 files. Refer to them by ID and path only.
+   - **In a terminal** without that file, read from the step 1 to 3 results only the items this story needs, as listed above.
+2. **Folder.** `.aicontext/step-5-dev-plan/STORY-<nn>-<slug>/`, with `<nn>` the story number in two digits and `<slug>` its `name` in lowercase with hyphens, for example `STORY-04-record-stock-in/`. Write nothing outside it, and do not change other stories' folders.
+3. **Tasks and sub-tasks.** Follow "Tasks", "Sub-tasks" and the patterns for the Setup, feature and Release readiness stories above. Task IDs are `TASK-<n>.<m>` with `<n>` the story number. Before writing a sub-task, find the IDs it implements; a sub-task with no design ID is setup work and must say why it is needed. Gaps you find become open issues in the task file's notes, as `OI-<story>-<k>` until phase C numbers them.
+4. **Write** one file per task, `TASK-<n>.<m>-<slug>.md`, in the layout of [format.md](format.md), one file at a time.
+5. **Verify,** and fix before reporting:
+   - Every acceptance criterion of the story's requirements appears in at least one test sub-task (unit, HTTP, integration or end-to-end).
+   - Every use case in the story's `use_cases`, and every endpoint, table and DTO of those use cases, appears in a sub-task.
+   - Every ID in `Refs` is in the context, and every `Refs` path matches where the sub-task sits.
+   - Every test sub-task has a test tool from the context's libraries. If a test level has none, such as end-to-end, keep the sub-task and note the gap.
    - Every sub-task has a What to do of at least a few sentences, a Done when and a Commit line, and none would obviously exceed the commit rule.
-   - Every link in `index.md` and the task files resolves, including the anchors of sub-task headings.
-   - The CSV parses, has one row per epic, story and sub-task, and every `Parent` points to an earlier row.
-7. **Report** the counts (stories, tasks, sub-tasks), the open issues, and the first sub-task to start with. Do not repeat the plan.
+   - Every link in the task files resolves, including the anchors of sub-task headings.
+
+## Phase C: index and Jira CSV
+Run when every story's folder has its task files.
+1. **Inputs.** The plan and every task file. Do not read the step 1 to 3 files again: the task files carry the IDs.
+2. **Open issues.** Merge the plan's `open_issues` with the gaps noted in the task files into one list numbered `OI-1`, `OI-2`, and so on, and update the `Blocked by` lines that pointed at the temporary numbers.
+3. **Write `index.md`** in the layout of [format.md](format.md), linking every task file.
+4. **Write `jira-import.csv`** as described in [format.md](format.md), unless `no-csv` was given.
+5. **Verify:** every story of the plan has a folder with task files; every `NFR-`, `DOD-`, `ADR-`, `CONV-` and boundary rule named in the task files appears in the traceability; every link in `index.md` resolves; the CSV parses, has one row per epic, story and sub-task, and every `Parent` points to an earlier row.
+6. **Report** the counts (stories, tasks, sub-tasks), the open issues, and the first sub-task to start with. Do not repeat the plan.
 
 ## Working from the plan
 The plan is meant to be handed to Claude one sub-task at a time: "complete SUB-10.2.3". `index.md` repeats these steps, so a session without this skill can follow them:

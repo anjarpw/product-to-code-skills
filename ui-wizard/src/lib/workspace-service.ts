@@ -4,13 +4,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Submissions } from "@/components/wizard/types";
 import { jobOf, startJob } from "./claude-jobs";
-import { cleanChoice, type RunChoice } from "./configuration";
+import { cleanChoice, deliverableConfig, substepConfig, type RunChoice } from "./configuration";
+import { buildStoryContext, parsePlan, PLAN_FILE, STORY_CONTEXT_FILE } from "./step-commands/dev-plan";
 import { readWorkspace } from "./read-workspace";
 import * as commands from "./step-commands/commands";
 import type { ClaudeArgs } from "./step-commands/commands";
 import { runInputs } from "./step-commands/inputs";
 import { toSubmissions } from "./step-commands/questions";
-import { REQUIREMENT_FILE, countAnswers, filesOfStep, stepFileName, type StepNumber } from "./step-commands/step-files";
+import { REQUIREMENT_FILE, countAnswers, filesOfStep, latestFile, stepFileName, type StepNumber } from "./step-commands/step-files";
 import { checkWorkspace, namesOf, type DeliverableKey, type StatusResult, type WorkspaceSnapshot } from "./step-commands/workspace-status";
 
 /** After this many answered forms the agent must conclude the step. */
@@ -77,19 +78,29 @@ export async function saveAnswers(rootDirectory: string, step: StepNumber, submi
  * Limits a run to its inputs: names them, blocks reading the other step files, and hands over the hashes.
  * Left to compute those itself, the agent may be refused the tool and record null.
  */
-function withInputs(claude: ClaudeArgs, step: Parameters<typeof runInputs>[0], snapshot: WorkspaceSnapshot): ClaudeArgs {
-  const { inputs, excluded } = runInputs(step, namesOf(snapshot.files));
+function withInputs(
+  claude: ClaudeArgs,
+  step: Parameters<typeof runInputs>[0],
+  snapshot: WorkspaceSnapshot,
+  needs?: StepNumber[],
+  /** More files it must not read, as permission rules such as `Read(.aicontext/step-4-deliverables/**)`. */
+  alsoDenied: string[] = [],
+): ClaudeArgs {
+  const { inputs, excluded } = runInputs(step, namesOf(snapshot.files), needs);
   const hashes = snapshot.files
     .filter((file) => inputs.includes(file.name))
     .map((file) => `.aicontext/${file.name} ${file.sha256}`);
 
-  const note = [
-    "",
-    "Your only inputs from outside this step are the files below. Do not read any other step file or requirement in .aicontext/, even if the skill mentions it. ui-wizard has already checked the hash chain.",
-    "The SHA-256 of each, computed by ui-wizard. Record or check hashes with these values and do not compute them yourself:",
-    ...hashes,
-  ];
-  const deny = excluded.map((name) => `Read(.aicontext/${name})`).join(",");
+  const note =
+    inputs.length > 0
+      ? [
+          "",
+          "Your only inputs from outside this step are the files below. Do not read any other step file or requirement in .aicontext/, even if the skill mentions it. ui-wizard has already checked the hash chain.",
+          "The SHA-256 of each, computed by ui-wizard. Record or check hashes with these values and do not compute them yourself:",
+          ...hashes,
+        ]
+      : ["", "Do not read the requirement or any file of steps 1 to 4 in .aicontext/, even if the skill mentions it: the files the request names hold what you need."];
+  const deny = [...excluded.map((name) => `Read(.aicontext/${name})`), ...alsoDenied].join(",");
 
   return {
     // The list goes first: a flag that takes several values must not be the last one before the prompt.
@@ -170,20 +181,74 @@ export async function generateDeliverable(rootDirectory: string, key: Deliverabl
   begin({
     rootDirectory,
     label: status.step4.deliverables.find((item) => item.key === key)!.label,
-    claude: withInputs(claude, 4, snapshot),
+    claude: withInputs(claude, 4, snapshot, (deliverableConfig(key).needs ?? []) as StepNumber[]),
     verify: async () =>
       (await read(rootDirectory)).status.step4.deliverables.some((item) => item.key === key && item.state === "done"),
   });
 }
 
+/** Step 5 runs read step 4 by path only: the story context already holds what they need. */
+const STEP_4_UNREAD = ["Read(.aicontext/step-4-deliverables/**)"];
+
+const parsed = (text: string | undefined): unknown => {
+  try {
+    return text ? JSON.parse(text.replace(/^\uFEFF/, "")) : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Step 5, phase A: the epic and the stories. */
 export async function generateDevPlan(rootDirectory: string, choice?: RunChoice): Promise<void> {
   const { snapshot, status } = await read(rootDirectory);
-  if (!status.step5.isUnlocked || status.step5.isDone) throw new WorkspaceError("The plan cannot be generated right now.");
+  if (!status.step5.isUnlocked || status.step5.planState === "ready") throw new WorkspaceError("The stories cannot be planned right now.");
+
+  const claude = commands.generateStep5PlanCommand(namesOf(snapshot.files), cleanChoice(choice));
+  begin({
+    rootDirectory,
+    label: "Step 5: plan the stories",
+    claude: withInputs(claude, 5, snapshot, (substepConfig(5, "A").needs ?? []) as StepNumber[], STEP_4_UNREAD),
+    verify: async () => (await read(rootDirectory)).status.step5.planState === "ready" || `${PLAN_FILE} was not written, or it is not a plan.`,
+  });
+}
+
+/** Step 5, phase B: the task files of one story. Its context is written into its folder first, by rule, from steps 1 to 4. */
+export async function generateStoryTasks(rootDirectory: string, storyId: string, choice?: RunChoice): Promise<void> {
+  const { snapshot, status } = await read(rootDirectory);
+  const story = status.step5.stories.find((candidate) => candidate.id === storyId);
+  const planned = parsePlan(snapshot.texts[`step-5-dev-plan/${PLAN_FILE}`])?.find((candidate) => candidate.id === storyId);
+  if (!status.step5.isUnlocked || !story || !planned) throw new WorkspaceError("This story cannot be planned right now.");
+  if (story.taskFiles.length > 0) throw new WorkspaceError(`${story.id} already has its task files.`);
+
+  const names = namesOf(snapshot.files);
+  const result = (step: StepNumber) => parsed(snapshot.texts[latestFile(step, "C", names)?.name ?? ""]);
+  const context = buildStoryContext(planned, { prd: result(1), design: result(2), guideline: result(3) }, namesOf(snapshot.deliverables));
+  const folder = aicontext(rootDirectory, path.join("step-5-dev-plan", story.folder));
+  await mkdir(folder, { recursive: true });
+  await writeFile(/*turbopackIgnore: true*/ path.join(folder, STORY_CONTEXT_FILE), JSON.stringify(context, null, 2), "utf8");
 
   begin({
     rootDirectory,
-    label: "Development plan",
-    claude: withInputs(commands.generateStep5Command(namesOf(snapshot.files), cleanChoice(choice)), 5, snapshot),
-    verify: async () => (await read(rootDirectory)).status.step5.isDone,
+    label: `Step 5: ${story.id} ${story.name}`,
+    claude: withInputs(commands.generateStep5StoryCommand(story, cleanChoice(choice)), 5, snapshot, [], STEP_4_UNREAD),
+    verify: async () =>
+      ((await read(rootDirectory)).status.step5.stories.find((candidate) => candidate.id === storyId)?.taskFiles.length ?? 0) > 0 ||
+      `No task file was written in ${story.folder}/.`,
+  });
+}
+
+/** Step 5, phase C: index.md and the Jira CSV, once every story has its task files. */
+export async function generateDevPlanIndex(rootDirectory: string, choice?: RunChoice): Promise<void> {
+  const { snapshot, status } = await read(rootDirectory);
+  const { stories, hasIndex } = status.step5;
+  if (stories.length === 0 || stories.some((story) => story.taskFiles.length === 0) || hasIndex) {
+    throw new WorkspaceError("The index can be written once every story has its task files.");
+  }
+
+  begin({
+    rootDirectory,
+    label: "Step 5: index and Jira CSV",
+    claude: withInputs(commands.generateStep5IndexCommand(cleanChoice(choice)), 5, snapshot, [], STEP_4_UNREAD),
+    verify: async () => (await read(rootDirectory)).status.step5.hasIndex || "index.md was not written.",
   });
 }

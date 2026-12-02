@@ -72,6 +72,14 @@ export async function generateDevPlan(rootDirectory: string, choice?: RunChoice)
   return act(rootDirectory, () => service.generateDevPlan(rootDirectory, choice));
 }
 
+export async function generateStoryTasks(rootDirectory: string, storyId: string, choice?: RunChoice): Promise<StatusResult> {
+  return act(rootDirectory, () => service.generateStoryTasks(rootDirectory, storyId, choice));
+}
+
+export async function generateDevPlanIndex(rootDirectory: string, choice?: RunChoice): Promise<StatusResult> {
+  return act(rootDirectory, () => service.generateDevPlanIndex(rootDirectory, choice));
+}
+
 export async function getFile(rootDirectory: string, filePath: string): Promise<{ text: string } | Failure> {
   return guard(rootDirectory, async () => {
     const text = await readAicontextFile(rootDirectory, filePath);

@@ -3,6 +3,7 @@
  * then step 5. Pure rules over a snapshot of the folder; reading the disk is done elsewhere.
  */
 import { stepConfig } from "../configuration";
+import { PLAN_FILE, parsePlan, storyStatuses, type StoryStatus } from "./dev-plan";
 import { REQUIREMENT_FILE, STEPS, filesOfStep, type StepNumber } from "./step-files";
 
 /** A file as the server found it. */
@@ -67,7 +68,18 @@ export type WorkspaceStatus = {
     /** True when every deliverable that step 5 reads is made or not needed. The others are optional. */
     isRequiredDone: boolean;
   };
-  step5: { isUnlocked: boolean; isDone: boolean; files: AicontextFile[] };
+  step5: {
+    isUnlocked: boolean;
+    /** Every story has its task files, and the index is written. */
+    isDone: boolean;
+    files: AicontextFile[];
+    /** "missing" before phase A; "invalid" when the plan file cannot be read as a plan. */
+    planState: "missing" | "invalid" | "ready";
+    /** The stories of the plan with their folders and task files; [] until the plan is ready. */
+    stories: StoryStatus[];
+    /** `index.md` and the Jira CSV are written (phase C). */
+    hasIndex: boolean;
+  };
 };
 
 /** A Claude run started from ui-wizard. */
@@ -223,6 +235,11 @@ export function checkWorkspace(snapshot: WorkspaceSnapshot): WorkspaceStatus {
   const steps = checkSteps(snapshot);
   const areStepsDone = missingSetup.length === 0 && steps.every((status) => status.state === "done");
   const deliverables = checkDeliverables(snapshot);
+  const devPlanNames = namesOf(snapshot.devPlan);
+  const planned = parsePlan(snapshot.texts[`step-5-dev-plan/${PLAN_FILE}`]);
+  const planState = !devPlanNames.includes(PLAN_FILE) ? "missing" : planned ? "ready" : "invalid";
+  const stories = planned ? storyStatuses(planned, devPlanNames) : [];
+  const hasIndex = devPlanNames.includes("index.md");
   const isRequiredDone = deliverables.every((deliverable) => !STEP_5_NEEDS.includes(deliverable.key) || deliverable.state !== "missing");
 
   return {
@@ -233,8 +250,11 @@ export function checkWorkspace(snapshot: WorkspaceSnapshot): WorkspaceStatus {
     step5: {
       // Step 5 reads only the API contract and the migrations from step 4; the other deliverables are optional.
       isUnlocked: areStepsDone && isRequiredDone,
-      isDone: namesOf(snapshot.devPlan).includes("index.md"),
+      isDone: planState === "ready" && stories.length > 0 && stories.every((story) => story.taskFiles.length > 0) && hasIndex,
       files: snapshot.devPlan,
+      planState,
+      stories,
+      hasIndex,
     },
   };
 }

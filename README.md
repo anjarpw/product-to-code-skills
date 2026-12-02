@@ -176,22 +176,30 @@ flowchart LR
 
 ### Step 5: development plan
 
+Step 5 runs in three phases, so that the heavy work is done one story at a time with only that story's context.
+
 ```mermaid
 flowchart LR
-    F[(S1 to S3 C files<br/>+ step-4 outputs)] --> C[Claude + step-5]
-    C --> P[(.aicontext/step-5-dev-plan)]
-    P --> D([Developer])
-    D -- "complete SUB-x.y.z" --> C2[Claude: /complete-sub-task]
-    P --> J[Jira import]
+    F1[(S1 + S2 C files)] --> A["A: plan<br/>(small)"]
+    A --> P[(task-breakdown-plan.json)]
+    P --> W[UI wizard: story context<br/>by rule, per story]
+    F2[(S1-S3 C files<br/>+ step-4 paths)] --> W
+    W --> X[(STORY-nn-name/<br/>story-context.json)]
+    X --> B["B: one story's tasks"]
+    P --> B
+    B --> T[(STORY-nn-name/<br/>TASK-*.md)]
+    T --> C["C: index + CSV"]
+    C --> I[(index.md, jira-import.csv)]
+    T --> D([Developer]) -- "complete SUB-x.y.z" --> C2[Claude: /complete-sub-task]
 ```
 
 | Step | Input | Process | Output | Done by | Used for | Output goes to |
 |---|---|---|---|---|---|---|
-| Check inputs | S1 to S3 C files, step 4 outputs | Automatic: verify they exist and are not stale | Warnings | Claude | Planning on current design | User |
-| Build hierarchy | Requirements, use cases, decisions | Automatic: Epic; a Story per requirement (its step 1 story, word for word) plus Setup and Release readiness; Tasks (usually backend and frontend) | Plan structure | Claude | Tracing every requirement to work | Developers |
-| Split into sub-tasks | Tasks | Automatic: one commit each, contracts first, tests before code as expected failures, checks commit evidence | `TASK-<n>.<m>-*.md` per task | Claude | Small, reviewable, always-green commits | Developers, reviewers |
-| Check coverage | The plan, the design | Automatic: every requirement, endpoint, table, DTO, NFR and decision traced; gaps listed as open issues | `index.md` | Claude | Proving nothing is missed | Team lead |
-| Export | The plan | Automatic: one CSV row per epic, story and sub-task | `jira-import.csv` | Claude | Importing into Jira | Project manager |
+| A. Plan stories | S1 C file (requirements), S2 C file (use cases) | Automatic, small effort: Epic; a Story per requirement in scope (its step 1 story, word for word) plus Setup first and Release readiness last; use cases assigned to stories; known open issues | `task-breakdown-plan.json` | Claude | The list of stories to work through | UI wizard, phase B |
+| Prepare a story | The plan, S1 to S3 C files, step 4 file list | Automatic, deterministic (no LLM): the story's requirements and criteria, entities, use cases, endpoints, DTOs, tables, decisions, conventions, quality gates, and the step 4 paths | `STORY-nn-name/story-context.json` | UI wizard | Giving phase B only what this story needs | Claude, phase B |
+| B. Write a story's tasks | The plan and that story's context only | Automatic: Tasks (usually backend and frontend), each split into sub-tasks of one commit: contracts first, tests before code as expected failures | `STORY-nn-name/TASK-<n>.<m>-*.md` | Claude | Small, reviewable, always-green commits | Developers, reviewers |
+| Checklist | Story folders | Automatic: a story is done when its folder holds task files | Ticks in the wizard | UI wizard | Seeing which stories are left | User |
+| C. Index and export | The plan and every task file | Automatic: open issues numbered, traceability, one CSV row per epic, story and sub-task | `index.md`, `jira-import.csv` | Claude | Proving nothing is missed; importing into Jira | Team lead, project manager |
 | Execute | One sub-task ID | `/complete-sub-task SUB-4.1.3`: do it, run gates and reviewer, stop before commit | Code changes | Claude, reviewer agent | Building the product | Developer |
 
 ---

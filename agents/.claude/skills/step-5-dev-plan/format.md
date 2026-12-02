@@ -5,7 +5,9 @@ Everything goes in `.aicontext/step-5-dev-plan/`. Keep the layouts and headings 
 ## Folders and file names
 - One folder per story: `STORY-<nn>-<slug>/`, where `<nn>` is the story number with two digits (so folders sort in order) and `<slug>` is the short title in lowercase with hyphens, for example `STORY-04-record-stock-in/`.
 - One file per task inside its story's folder: `TASK-<n>.<m>-<slug>.md`. For feature stories the slug is the side, `backend` or `frontend`. For Setup and Release readiness it names the idea, for example `TASK-1.1-scaffold.md` or `TASK-10.2-definition-of-done.md`.
-- `index.md` and `jira-import.csv` at the top of the folder.
+- `task-breakdown-plan.json` at the top of the folder: the epic and the stories, written in phase A, shaped as in [plan.types.ts](plan.types.ts).
+- `story-context.json` inside a story's folder: the context ui-wizard prepared for that story before phase B. It is input, not output: do not edit it.
+- `index.md` and `jira-import.csv` at the top of the folder, written in phase C.
 
 ## index.md
 

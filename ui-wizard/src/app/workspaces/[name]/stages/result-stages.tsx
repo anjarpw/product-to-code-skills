@@ -19,7 +19,7 @@ export function resultFileOf(id: GroupId, status: WorkspaceStatus): string | nul
   const names = status.files.map((file) => file.name);
   if (id === "step-0") return names.includes(REQUIREMENT_FILE) ? REQUIREMENT_FILE : null;
   if (id === "step-1" || id === "step-2" || id === "step-3") return latestFile(Number(id.slice(5)) as StepNumber, "C", names)?.name ?? null;
-  if (id === "step-5") return status.step5.files.some((file) => file.name === "index.md") ? "step-5-dev-plan/index.md" : null;
+  if (id === "step-5") return status.step5.hasIndex ? "step-5-dev-plan/index.md" : status.step5.planState === "ready" ? "step-5-dev-plan/task-breakdown-plan.json" : null;
   return null;
 }
 

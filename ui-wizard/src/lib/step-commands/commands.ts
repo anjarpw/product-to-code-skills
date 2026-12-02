@@ -16,6 +16,7 @@
 import type { SettingValue } from "../claude-command-prompt";
 import { resultOf } from "../claude-stream";
 import { deliverableConfig, runFlags, substepConfig } from "../configuration";
+import { PLAN_FILE, STORY_CONTEXT_FILE, type StoryStatus } from "./dev-plan";
 import { REQUIREMENT_FILE, countAnswers, filesOfStep, latestFile, stepFileName, type StepNumber, type SubStep } from "./step-files";
 import { isWizardStep, replyInstruction, type WizardStep } from "./wizard-step";
 
@@ -282,20 +283,48 @@ export function generateStep4Command(choice: Step4Choice, files: string[], optio
 // Step 5: development plan  (/step-5-dev-plan)
 // ---------------------------------------------------------------------------------------------------------------
 
-/** One call writes the whole plan. Needs the results of steps 1 to 3. */
-export function generateStep5Command(files: string[], options: CommandOptions = {}): ClaudeArgs {
-  const inputs = (substepConfig(5, "run").needs ?? []).map((step) => `.aicontext/${find(step as StepNumber, "C", files)}`);
+const DEV_PLAN = ".aicontext/step-5-dev-plan";
+const DONE_OR_ERROR = (done: string) =>
+  `Reply with only this JSON on one line: {"done":"${done}"}, or {"error":"<reason>"} if you wrote nothing.`;
+
+/** Phase A: the epic and the stories, from the results of steps 1 and 2. Small: no tasks yet. */
+export function generateStep5PlanCommand(files: string[], options: CommandOptions = {}): ClaudeArgs {
+  const run = substepConfig(5, "A");
+  const inputs = (run.needs ?? []).map((step) => `.aicontext/${find(step as StepNumber, "C", files)}`);
   const query = [
-    `/${substepConfig(5, "run").skill} all`,
-    `Write the whole development plan. Use the skill's recommended default for anything still open.`,
-    `Check the hash chain between the input files first and stop with the error reply if it is broken.`,
-    `Reply with only this JSON on one line: {"done":"<folder you wrote>"}, or {"error":"<reason>"} if you wrote nothing.`,
+    `/${run.skill} plan all`,
+    `Phase A only: plan the epic and the stories. Write no task files.`,
+    `Write exactly one file: ${DEV_PLAN}/${PLAN_FILE}`,
+    DONE_OR_ERROR(`${DEV_PLAN}/${PLAN_FILE}`),
     ``,
     `Inputs: ${inputs.join(", ")}`,
   ].join("\n");
+  return { args: runFlags(run, "generator", options), query };
+}
 
-  const args = runFlags(substepConfig(5, "run"), "generator", options);
-  return { args, query };
+/** Phase B: the task files of one story, from the plan and the story's context, which ui-wizard wrote into its folder. */
+export function generateStep5StoryCommand(story: Pick<StoryStatus, "id" | "name" | "folder">, options: CommandOptions = {}): ClaudeArgs {
+  const run = substepConfig(5, "B");
+  const folder = `${DEV_PLAN}/${story.folder}`;
+  const query = [
+    `/${run.skill} story ${story.id}`,
+    `Phase B only: write the task files of ${story.id} (${story.name}).`,
+    `Read only these two files: ${DEV_PLAN}/${PLAN_FILE} and ${folder}/${STORY_CONTEXT_FILE}. The context file holds everything this story needs from steps 1 to 4.`,
+    `Write the task files, TASK-<n>.<m>-<slug>.md, into ${folder}/ and nowhere else.`,
+    DONE_OR_ERROR(folder),
+  ].join("\n");
+  return { args: runFlags(run, "generator", options), query };
+}
+
+/** Phase C: index.md and the Jira CSV, from the plan and every story's task files. */
+export function generateStep5IndexCommand(options: CommandOptions = {}): ClaudeArgs {
+  const run = substepConfig(5, "C");
+  const query = [
+    `/${run.skill} index`,
+    `Phase C only: read the plan and every task file in ${DEV_PLAN}/, then write ${DEV_PLAN}/index.md and ${DEV_PLAN}/jira-import.csv.`,
+    DONE_OR_ERROR(`${DEV_PLAN}/index.md`),
+  ].join("\n");
+  return { args: runFlags(run, "generator", options), query };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

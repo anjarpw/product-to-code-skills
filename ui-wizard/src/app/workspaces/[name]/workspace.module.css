@@ -656,3 +656,68 @@
     color: #38bdf8;
   }
 }
+
+/* Step 5: the stories as a checklist, each with its folder and task files. */
+.storyList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.storyList li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.storyList li:last-child {
+  border-bottom: 0;
+}
+
+.storyHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.storyCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.storyName {
+  flex: 1;
+  min-width: 0;
+}
+
+.storyHead button {
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 12px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: var(--background);
+  color: inherit;
+}
+
+.storyHead button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.storyFiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-left: 24px;
+  font-size: 12px;
+}
+
+.storyFiles code {
+  opacity: 0.6;
+}

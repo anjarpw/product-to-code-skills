@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { PLAN_FILE } from "./step-commands/dev-plan";
 import { REQUIREMENT_FILE, STEP_FOLDERS, parseStepFileName } from "./step-commands/step-files";
 import type { AicontextFile, WorkspaceSnapshot } from "./step-commands/workspace-status";
 
@@ -90,12 +91,18 @@ export async function readWorkspace(rootDirectory: string): Promise<WorkspaceSna
         }),
     );
 
+  const devPlan = await filesBelow(join(".aicontext", "step-5-dev-plan"));
+  // The plan of step 5 lists the stories whose folders the status checks.
+  const plan = devPlan.some((file) => file.name === PLAN_FILE)
+    ? await readFile(/*turbopackIgnore: true*/ join(".aicontext", "step-5-dev-plan", PLAN_FILE), "utf8").catch(() => undefined)
+    : undefined;
+
   return {
     hasSkills: skills.every(Boolean),
     hasAicontext: await isThere(aicontext),
     files: found.map(({ file }) => file),
-    texts: Object.fromEntries(texts),
+    texts: { ...Object.fromEntries(texts), ...(plan === undefined ? {} : { [`step-5-dev-plan/${PLAN_FILE}`]: plan }) },
     deliverables: await filesBelow(join(".aicontext", "step-4-deliverables")),
-    devPlan: await filesBelow(join(".aicontext", "step-5-dev-plan")),
+    devPlan,
   };
 }

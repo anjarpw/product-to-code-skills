@@ -265,21 +265,45 @@
       "title": "Task planning",
       "narration": {
         "locked": "Locked: the plan needs the design from steps 1 to 3, and the API contract and the migrations from step 4.",
-        "inProgress": "Step 5 is in progress: we break the design into small tasks, each one commit.",
-        "complete": "Congratulations! Your development plan is ready: stories, tasks and sub-tasks, plus a CSV for Jira."
+        "inProgress": "Step 5 is in progress: we plan the stories first, then break each story into small tasks, one commit each.",
+        "complete": "Congratulations! Your development plan is ready: stories, tasks and sub-tasks, an index, and a CSV for Jira."
       },
       "substeps": {
-        "run": {
-          "label": "Write the plan",
+        "A": {
+          "label": "Break down into stories",
           "actor": "agent",
-          "description": "We break the whole design into a development plan: an epic, one story per requirement, tasks for the backend and frontend, and sub-tasks that are each one small commit that compiles and passes the tests. The plan comes with a CSV you can import into Jira.",
+          "description": "We break your requirements into one epic and its stories, from the refined requirement and the architecture: a Setup story first, one story per requirement, and a Release readiness story last. This is a small, quick run; the tasks come next, one story at a time.",
           "skill": "step-5-dev-plan",
-          "needs": [1, 2, 3],
-          "model": "opus",
-          "effort": "high",
+          "needs": [1, 2],
+          "model": "sonnet",
+          "effort": "low",
           "maxBudgetUsd": null,
           "allowedTools": [],
-          "flags": { "max-turns": 200, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+          "flags": { "max-turns": 30, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        },
+        "B": {
+          "label": "Write a story's tasks",
+          "actor": "agent",
+          "description": "For each story, we prepare its context from steps 1 to 4 (its requirements, use cases, endpoints, tables, conventions and so on) and the agent writes its tasks and sub-tasks, each sub-task one small commit, into the story's folder. Run the stories in any order.",
+          "skill": "step-5-dev-plan",
+          "needs": [],
+          "model": "sonnet",
+          "effort": "medium",
+          "maxBudgetUsd": null,
+          "allowedTools": [],
+          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        },
+        "C": {
+          "label": "Write the index and Jira CSV",
+          "actor": "agent",
+          "description": "Every story has its tasks. We now gather them into index.md, with the open issues and the traceability, and into a CSV you can import into Jira.",
+          "skill": "step-5-dev-plan",
+          "needs": [],
+          "model": "sonnet",
+          "effort": "low",
+          "maxBudgetUsd": null,
+          "allowedTools": [],
+          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
         }
       }
     }
