@@ -21,15 +21,15 @@ type Props = {
 /** The one stage to work on: the first that is not complete, or the last when all are. */
 function CurrentStage({ status, context }: { status: WorkspaceStatus; context: StageContext }) {
   // The same stages and states as the sidebar.
-  const current = fileGroups(status).find((group) => group.state && group.state !== "complete")?.title;
+  const current = fileGroups(status).find((group) => group.state && group.state !== "complete")?.id;
 
-  if (current === "Setup") return <SetupStage missing={status.missingSetup} context={context} />;
-  if (current === "Step 0") {
+  if (current === "setup") return <SetupStage missing={status.missingSetup} context={context} />;
+  if (current === "step-0") {
     return <RequirementStage hasFile={status.files.some((file) => file.name === REQUIREMENT_FILE)} context={context} />;
   }
-  const step = status.steps.find((candidate) => current === `Step ${candidate.step}`);
+  const step = status.steps.find((candidate) => current === `step-${candidate.step}`);
   if (step) return <AgentStepStage key={step.step} status={step} context={context} />;
-  if (current === "Step 4") return <DeliverablesStage step4={status.step4} context={context} />;
+  if (current === "step-4") return <DeliverablesStage step4={status.step4} context={context} />;
   return <DevPlanStage step5={status.step5} context={context} />;
 }
 

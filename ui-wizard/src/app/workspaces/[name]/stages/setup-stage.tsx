@@ -7,7 +7,7 @@ export default function SetupStage({ missing, context }: { missing: string[]; co
   const { pending, error, run } = useAction(context.onResult);
 
   return (
-    <Stage title="Setup" mark="⚠️">
+    <Stage title="Setup" mark="warning">
       <p>Missing: {missing.join(", ")}</p>
       <button type="button" onClick={() => run(() => setUpWorkspace(context.rootDirectory))} disabled={pending}>
         {pending ? "Creating..." : "Create the folders"}

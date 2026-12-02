@@ -5,7 +5,7 @@ import { runStep } from "../actions";
 import QuestionForm from "./question-form";
 import { Stage, useAction, type StageContext } from "./stage";
 
-const MARKS = { done: "✅", todo: "⚠️", stale: "⚠️", invalid: "⚠️", blocked: "🔒" };
+const MARKS = { done: "complete", todo: "warning", stale: "warning", invalid: "warning", blocked: "locked" } as const;
 
 type Props = { status: StepStatus; context: StageContext };
 

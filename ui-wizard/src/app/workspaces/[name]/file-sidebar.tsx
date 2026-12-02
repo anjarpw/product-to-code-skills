@@ -1,12 +1,7 @@
-import { fileGroups, type GroupState } from "@/lib/step-commands/file-groups";
+import { fileGroups } from "@/lib/step-commands/file-groups";
 import type { WorkspaceStatus } from "@/lib/step-commands/workspace-status";
+import { StatusIcon } from "./status-icon";
 import styles from "./workspace.module.css";
-
-const MARKS: Record<GroupState, { symbol: string; label: string }> = {
-  complete: { symbol: "✅", label: "Complete" },
-  warning: { symbol: "⚠️", label: "Something is missing" },
-  locked: { symbol: "🔒", label: "Locked: complete the earlier steps first" },
-};
 
 type Props = {
   status: WorkspaceStatus;
@@ -19,15 +14,11 @@ type Props = {
 export default function FileSidebar({ status, active, onOpen }: Props) {
   return (
     <nav aria-label="Workspace files">
-      {fileGroups(status).map(({ title, state, files }) => (
-        <section key={title} className={state === "locked" ? styles.locked : styles.group}>
+      {fileGroups(status).map(({ id, title, state, files }) => (
+        <section key={id} className={state === "locked" ? styles.locked : styles.group}>
           <h2>
             {title}
-            {state && (
-              <span role="img" aria-label={MARKS[state].label} title={MARKS[state].label}>
-                {MARKS[state].symbol}
-              </span>
-            )}
+            {state && <StatusIcon kind={state} />}
           </h2>
           <ul>
             {files.map(({ name, path, isMissing, updatedAt }) => (

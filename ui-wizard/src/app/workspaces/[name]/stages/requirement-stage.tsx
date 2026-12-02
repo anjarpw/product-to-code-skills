@@ -27,7 +27,7 @@ export default function RequirementStage({ hasFile, context }: Props) {
   }
 
   return (
-    <Stage title="Step 0: requirement" mark="⚠️">
+    <Stage title="Step 0: requirement" mark="warning">
       <p>
         Describe the product you want to build: who uses it, what they need to do, and any rules or constraints. A rough
         draft is fine: step 1 asks you about whatever is missing or unclear. Do not include passwords or keys.

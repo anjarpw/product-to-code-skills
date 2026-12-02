@@ -9,7 +9,7 @@ export default function DevPlanStage({ step5, context }: { step5: WorkspaceStatu
   const { isDone } = step5;
 
   return (
-    <Stage title="Step 5: development plan" mark={isDone ? "✅" : "⚠️"}>
+    <Stage title="Step 5: development plan" mark={isDone ? "complete" : "warning"}>
       {isDone ? (
         <p>The plan has been generated.</p>
       ) : (

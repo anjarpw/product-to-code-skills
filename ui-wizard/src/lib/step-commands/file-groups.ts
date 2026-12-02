@@ -8,7 +8,11 @@ export type GroupState = "locked" | "warning" | "complete";
 /** The kinds of file that can be opened, for now. */
 export const isViewable = (filePath: string) => /.(md|json)$/i.test(filePath);
 
+/** Which stage a group stands for. Code matches on this; the title is only for display. */
+export type GroupId = "setup" | "step-0" | "step-1" | "step-2" | "step-3" | "step-4" | "step-5" | "other";
+
 export type FileGroup = {
+  id: GroupId;
   title: string;
   /** Absent for files that belong to no stage. */
   state?: GroupState;
@@ -39,6 +43,7 @@ export function fileGroups(status: WorkspaceStatus): FileGroup[] {
   }
   const groups: FileGroup[] = [
     {
+      id: "setup",
       title: "Setup",
       state: isSetUp ? "complete" : "warning",
       files: [
@@ -47,24 +52,27 @@ export function fileGroups(status: WorkspaceStatus): FileGroup[] {
       ],
     },
     {
+      id: "step-0",
       title: "Step 0: Ideation",
       state: state(isSetUp, isStep0Done),
       files: hasRequirement ? listed(requirement) : [{ name: REQUIREMENT_FILE, isMissing: true }],
     },
     ...steps.map(({ step, state: stepState }) => ({
+      id: `step-${step}` as GroupId,
       title: `Step ${step}:\n${stepDescription[step]}`,
       state: state(isSetUp && isStep0Done && stepState !== "blocked", stepState === "done"),
       files: listed(files.filter((file) => parseStepFileName(file.name)?.step === step)),
     })),
     {
+      id: "step-4",
       title: "Step 4:\nsupporting documents",
       state: state(step4.isUnlocked, step4.deliverables.every((deliverable) => deliverable.state !== "missing")),
       files: listed(step4.files, "step-4-deliverables/"),
     },
-    { title: "Step 5:\nTask Planning", state: state(step5.isUnlocked, step5.isDone), files: listed(step5.files, "step-5-dev-plan/") },
+    { id: "step-5", title: "Step 5:\nTask Planning", state: state(step5.isUnlocked, step5.isDone), files: listed(step5.files, "step-5-dev-plan/") },
   ];
 
   const others = namesOf(files).filter((name) => name !== REQUIREMENT_FILE && !parseStepFileName(name));
-  if (others.length > 0) groups.push({ title: "Other files", files: listed(files.filter((file) => others.includes(file.name))) });
+  if (others.length > 0) groups.push({ id: "other", title: "Other files", files: listed(files.filter((file) => others.includes(file.name))) });
   return groups;
 }

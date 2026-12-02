@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import type { StatusResult } from "@/lib/step-commands/workspace-status";
 import { unreachable } from "../use-workspace-status";
+import { StatusIcon, type StatusKind } from "../status-icon";
 import styles from "../workspace.module.css";
 
 /** What every stage needs to act on the workspace. */
@@ -14,11 +15,11 @@ export type StageContext = {
 };
 
 /** One stage of the pipeline. */
-export function Stage({ title, mark, children }: { title: string; mark: string; children: ReactNode }) {
+export function Stage({ title, mark, children }: { title: string; mark: StatusKind; children: ReactNode }) {
   return (
     <section className={styles.stage}>
       <h2>
-        {mark} {title}
+        <StatusIcon kind={mark} /> {title}
       </h2>
       {children}
     </section>
