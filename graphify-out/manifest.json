@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/claude-jobs.ts": {
-    "mtime": 1796232587.4862049,
-    "seen": 1796232613.3077903,
-    "ast_hash": "d6d6b07dfbedc4030f34c0aed80953a4",
+    "mtime": 1796233920.6072001,
+    "seen": 1796233932.2475717,
+    "ast_hash": "476fcae5dd6830e953e1f5f731004ff3",
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/claude-stream.ts": {
@@ -792,9 +792,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/read-workspace.ts": {
-    "mtime": 1796225822.605787,
-    "seen": 1796231991.9400396,
-    "ast_hash": "d9f203d8f19fb72304625950d77cdd3d",
+    "mtime": 1796233288.973554,
+    "seen": 1796233340.4745138,
+    "ast_hash": "eb1f283d90f085a0b08510da59bc027f",
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/run-command.ts": {

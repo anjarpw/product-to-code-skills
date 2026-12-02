@@ -1,5 +1,6 @@
 import "server-only";
 import { spawn, type ChildProcess } from "node:child_process";
+import { readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { composeClaudeCommandArgs } from "./claude-command-prompt";
 import { applyLine, NO_PROGRESS, tokensOf, type Progress } from "./claude-stream";
@@ -14,7 +15,60 @@ const jobs = (store.claudeJobs ??= new Map<string, Job>());
 /** The running `claude` process of each workspace, so that it can be stopped. */
 const processes = (store.claudeProcesses ??= new Map<string, ChildProcess>());
 
-const keyOf = (rootDirectory: string) => path.resolve(/*turbopackIgnore: true*/ rootDirectory);
+/** The folder whose files a run writes, in the workspace. */
+const OUTPUT_FOLDER = ".aicontext";
+const META_SUFFIX = ".meta.json";
+
+/** The modification time of every file under a folder, by path; meta files left out. Never throws. */
+function filesIn(folder: string, found = new Map<string, number>()): Map<string, number> {
+  try {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      const full = path.join(folder, entry.name);
+      if (entry.isDirectory()) filesIn(full, found);
+      else if (entry.isFile() && !entry.name.endsWith(META_SUFFIX)) found.set(full, statSync(full).mtimeMs);
+    }
+  } catch {
+    // a folder that does not exist has no files
+  }
+  return found;
+}
+
+/** Writes `<file>.meta.json` next to each file the run made or changed since `before`. */
+function writeMeta(rootDirectory: string, before: Map<string, number>, meta: unknown) {
+  const text = JSON.stringify(meta, null, 2) + "\n";
+  for (const [file, mtime] of filesIn(path.join(rootDirectory, OUTPUT_FOLDER))) {
+    if (before.get(file) === mtime) continue;
+    try {
+      writeFileSync(file + META_SUFFIX, text);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+
+/** How a file was made: the run, what it used, and how long it took. */
+function summaryOf(job: Job, endedAt: number) {
+  return {
+    label: job.label,
+    state: job.state,
+    message: job.message,
+    startedAt: job.startedAt ? new Date(job.startedAt).toISOString() : undefined,
+    endedAt: new Date(endedAt).toISOString(),
+    durationSeconds: job.startedAt ? Math.round((endedAt - job.startedAt) / 1000) : undefined,
+    model: job.model,
+    requestedModel: job.requested?.model ?? null,
+    effort: job.requested?.effort ?? null,
+    mcpServers: job.mcpServers ?? [],
+    tools: job.tools ?? [],
+    totalTokens: job.tokens?.total ?? 0,
+    tokens: job.tokens,
+    costUsd: job.costUsd,
+    toolCalls: job.toolCalls,
+    turns: job.turns,
+  };
+}
+
+const keyOf =(rootDirectory: string) => path.resolve(/*turbopackIgnore: true*/ rootDirectory);
 
 export function jobOf(rootDirectory: string): Job | null {
   return jobs.get(keyOf(rootDirectory)) ?? null;
@@ -70,17 +124,33 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
     mcpServers: progress.mcpServers,
   });
   jobs.set(key, running(NO_PROGRESS));
+  const before = filesIn(path.join(key, OUTPUT_FOLDER));
+  /** Every line Claude printed, with when it came: the stream-json event, or the raw text when a line is not JSON. */
+  const logs: { at: string; event?: unknown; text?: string; stderr?: string }[] = [];
+  const log = (line: string) => {
+    if (!line.trim()) return;
+    const at = new Date().toISOString();
+    try {
+      logs.push({ at, event: JSON.parse(line) });
+    } catch {
+      logs.push({ at, text: line });
+    }
+  };
+  const metaOf = (job: Job) => ({ ...summaryOf(job, Date.now()), command: fullCommand, query: claude.query, logs });
 
   // A finished job keeps what it reported, so that the page can show what the run used.
   const finish = (state: Job["state"], message?: string) => {
     processes.delete(key);
-    jobs.set(key, { ...running(progress), state, message });
+    const job: Job = { ...running(progress), state, message };
+    jobs.set(key, job);
+    writeMeta(key, before, metaOf(job));
   };
 
   // The prompt goes in as one argument, without quotes: no shell reads it.
   // The event stream, one line per step, lets the page show what the agent is doing.
   const flags = composeClaudeCommandArgs({ ...claude.args, "output-format": "stream-json", verbose: true }, "").slice(0, -1);
   const [program, ...leading] = command;
+  const fullCommand = [...command, ...flags];
   const child = spawn(program, [...leading, ...flags, claude.query], {
     cwd: key,
     stdio: ["ignore", "pipe", "pipe"],
@@ -94,17 +164,29 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
     stdout += chunk;
     const lines = (pending + chunk).split("\n");
     pending = lines.pop() ?? "";
-    for (const line of lines) progress = applyLine(progress, line);
+    for (const line of lines) {
+      log(line);
+      progress = applyLine(progress, line);
+    }
     if (jobs.get(key)?.state === "running") jobs.set(key, running(progress));
   });
-  child.stderr.setEncoding("utf8").on("data", (chunk: string) => (stderr += chunk));
+  child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+    stderr += chunk;
+    if (chunk.trim()) logs.push({ at: new Date().toISOString(), stderr: chunk });
+  });
   child.on("error", (error) => finish("failed", `Could not start ${program}: ${error.message}`));
   processes.set(key, child);
   child.on("close", async (code) => {
     // The last line may have come without a line break.
+    log(pending);
     progress = applyLine(progress, pending);
     processes.delete(key);
-    if (jobs.get(key)?.state !== "running") return; // already reported by "error", or stopped
+    const current = jobs.get(key);
+    if (current?.state === "stopped") {
+      const job: Job = { ...running(progress), state: "stopped", message: current.message };
+      writeMeta(key, before, metaOf(job));
+    }
+    if (current?.state !== "running") return; // already reported by "error", or stopped
     try {
       const verified = code === 0 && (await verify());
       if (verified === true) finish("done");

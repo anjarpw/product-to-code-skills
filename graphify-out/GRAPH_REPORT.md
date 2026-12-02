@@ -1,17 +1,17 @@
 # Graph Report - product-to-code-skills  (2026-12-03)
 
 ## Corpus Check
-- 257 files · ~228,002 words
+- 257 files · ~228,439 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 21 file(s) not represented in the graph (top: .css 16, (none) 3, .csv 1)
 
 ## Summary
-- 1798 nodes · 2970 edges · 146 communities (128 shown, 18 thin omitted)
+- 1802 nodes · 2980 edges · 150 communities (130 shown, 20 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 23 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e14d587f`
+- Built from commit: `fc061b91`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,12 +25,12 @@
 - JsonView.tsx
 - step-2-architecture/output.types.ts
 - Generate the prototype
-- step-files.ts
+- Submissions
+- Markdown.tsx
 - workspace-service.ts
-- commands.ts
 - workspace-progress.tsx
 - file-tab.tsx
-- TASK-9.2 Frontend: cancel an open sale from the web till after a confirmation, and show a paid or cancelled sale without any edit controls
+- TASK-2.3 Frontend: maintain SKUs in the tablet app with the same list and form, sending the bearer token
 - server.ts
 - configuration.ts
 - Contents
@@ -38,12 +38,11 @@
 - Contents
 - Contents
 - claude-jobs.ts
-- use-workspace-status.ts
+- stage.tsx
 - compilerOptions
 - TASK-1.2 Model the domain in plain TypeScript: entities, value objects and errors
-- workspace-status.ts
+- deliverables-stage.tsx
 - TASK-5.1 Backend: start, change and look up sales through /api/sales, with the Sale aggregate recomputing the subtotal under a row lock and a sequence giving each sale its number
-- dev-plan.ts
 - TASK-1.5 Backend: sign-in, actor guard, error mapping, idempotency and logging
 - step-1-req-refinement/output.types.ts
 - EPIC-1 Inventory management
@@ -52,15 +51,15 @@
 - TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/skus, with the unique code enforced by the database
 - Build the development plan
 - TASK-1.3 Full stack: lay out the folders per domain and write the api-contract schemas, the ports, and use case and adapter classes that throw NotImplementedError, wired in one composition root
-- agent-step-stage.tsx
-- TASK-10.2 Frontend: show the receipt on the web app right after payment and again from a paid-sale lookup on the till
+- requirement-stage.tsx
+- TASK-9.2 Frontend: cancel an open sale from the web till after a confirmation, and show a paid or cancelled sale without any edit controls
 - TASK-6.1 Backend: give, replace or remove a line discount through /api/sales/{saleId}/lines/{lineId}/discount, computed by Money in whole rupiah with half-up rounding and never above the line amount
 - FolderDialog
 - Technical Requirement Document: Point of Sale MVP
 - TASK-1.5 Backend: owner sign-in with one server session for the cookie and the bearer token, a global session guard with the origin check, error mapping, request logging and the HTTP bootstrap
 - TASK-4.1 Backend: hide or offer a SKU through PUT /api/skus/{skuId}/availability, and let the till find and add only active SKUs through /api/sellable-skus and POST /api/sales/{saleId}/lines under a row lock
 - cleancode MCP server
-- Submissions
+- step-3-implementation-detail/output.types.ts
 - TASK-1.1 Scaffold the monorepo from the chosen template, with pinned versions and every quality gate
 - Refined product requirements: point of sale for a café or food counter
 - TASK-8.1 Backend: record one full payment per sale through POST /api/sales/{saleId}/payment, locking the sale row, allocating the sale discount to the lines and returning the receipt in one transaction
@@ -79,14 +78,14 @@
 - Architecturize
 - TASK-1.6 Frontend: build the web app shell with the typed fetch client, formatters, touch-sized ui primitives, TanStack Router and Query providers, sign-in and the protected layout
 - cleancode/package.json
-- react
+- IdDetailProvider.tsx
 - answers.ts
 - ID notation
 - Inventory management: product requirements
 - TASK-1.4 Prepare PostgreSQL: schema, first migration, roles and test harness
 - TASK-3.1 Backend: create and update locations through POST and PATCH /api/locations, refusing to deactivate one that holds stock
 - 4.2 Entities
-- TASK-12.2 Full stack: run the tests behind each definition-of-done item and tick it with a link to the CI run
+- TASK-11.2 Frontend: show one WIB day's sales report in the web app, chosen with a date search parameter
 - README.md
 - TASK-9.1 Backend: cancel an open sale through POST /api/sales/{saleId}/cancellation and prove that a paid sale refuses every change under the row lock
 - Example run of /step-2-architecture
@@ -96,8 +95,8 @@
 - TASK-1.7 Frontend: build the Expo tablet app shell with the bearer-token fetch client and secure token store, formatters, ui theme, providers, sign-in and the protected stack
 - Generate deliverables
 - TASK-7.1 Backend: give, replace or remove a sale discount through /api/sales/{saleId}/discount, applied after line discounts, rounded half up to whole rupiah and never above the subtotal
-- TASK-11.2 Frontend: show one WIB day's sales report in the web app, chosen with a date search parameter
-- TASK-11.1 Backend: report one WIB day's paid sales through GET /api/reports/daily-sales, summing stored whole-rupiah amounts in grouped PostgreSQL queries so every breakdown adds up to the day's total
+- TASK-10.1 Check each non-functional requirement with a test that measures it
+- TASK-3.3 Frontend: maintain categories in the tablet app on one screen with list, create, rename and remove
 - GENERAL_QUESTIONER
 - TASK-2.2 Frontend: maintain SKUs in the web app with a filtered SKU list and a SKU form validated by the api-contract schemas
 - Example run of /step-3-implementation-detail
@@ -106,25 +105,25 @@
 - TASK-6.1 Backend: record a transfer through POST /api/transfers as two paired movements, locking both rows in a fixed order
 - TASK-7.1 Backend: record an adjustment through POST /api/adjustments as the difference from the count, managers only
 - TASK-8.1 Backend: serve stock levels and movements through GET /api/stock-levels and /api/movements, filtered and paged
-- TASK-10.1 Check each non-functional requirement with a test that measures it
 - TASK-10.2 Confirm the definition of done by running the criteria behind each item
+- useWorkspaces
 - plan.types.ts
 - PostgreSQL migrations
 - TASK-6.3 Frontend: give, replace and remove a line discount on the tablet till with a percentage or rupiah form per line
-- TASK-11.3 Frontend: show one WIB day's sales report in the tablet app, chosen with a date picker
+- react
+- TASK-3.2 Frontend: maintain categories in the web app on one screen with list, create, rename and remove
+- text-form.tsx
 - TASK-12.1 Full stack: check each non-functional requirement with a repeatable test or recorded evidence before release
-- TASK-12.3 Full stack: release with every quality gate green in CI, the environment variables filled on the platform and in the Expo build profiles, and the tablet app built for internal distribution
-- TASK-4.3 Frontend: toggle a SKU's availability in the tablet SKU list and search only sellable SKUs on the tablet till
 - [name]/actions.ts
 - TASK-8.2 Frontend: stock and history screens in the stock feature, then check the story end to end
 - Format of the step 5 outputs
-- TASK-5.3 Frontend: ring up a sale on the tablet till, starting or resuming an open sale and showing the lines and totals the API returns
+- TASK-10.2 Frontend: show the receipt on the web app right after payment and again from a paid-sale lookup on the till
 - local-fs: pick a local folder in a Next.js page
-- TASK-5.2 Frontend: ring up a sale on the web till, starting or resuming an open sale and showing the lines and totals the API returns
-- TASK-6.2 Frontend: give, replace and remove a line discount on the web till with a percentage or rupiah form per line
 - TASK-10.3 Frontend: show the receipt on the tablet right after payment and again from a paid-sale lookup on the till
+- TASK-6.2 Frontend: give, replace and remove a line discount on the web till with a percentage or rupiah form per line
+- TASK-11.1 Backend: report one WIB day's paid sales through GET /api/reports/daily-sales, summing stored whole-rupiah amounts in grouped PostgreSQL queries so every breakdown adds up to the day's total
 - TASK-1.6 Frontend: application shell and API client
-- running-job.tsx
+- JsonTree.tsx
 - Select
 - TASK-2.2 Frontend: SKU screen in the skus feature, then check the story end to end
 - TASK-3.2 Frontend: location screen in the locations feature, then check the story end to end
@@ -134,13 +133,17 @@
 - TASK-7.2 Frontend: adjustment form with a required reason, then check the story end to end
 - TASK-9.1 Backend: keep the ledger append-only in the port, the API and the database role
 - 10. Code organisation
-- STORY-09-cancel-before-payment-final-after-payment/TASK-9.1-backend.md
-- TASK-10.1 Backend: return the stored receipt of a paid sale through GET /api/sales/{saleId}/receipt, identical to the one returned at payment
+- TASK-8.2 Frontend: record a cash, card or QR / e-wallet payment from the web till's payment panel and reload the sale before any retry
+- ChoiceField.tsx
 - TASK-7.3 Frontend: give, replace and remove a sale discount on the tablet till from the totals panel
+- TASK-10.1 Backend: return the stored receipt of a paid sale through GET /api/sales/{saleId}/receipt, identical to the one returned at payment
+- TASK-12.2 Full stack: run the tests behind each definition-of-done item and tick it with a link to the CI run
 - 12. Risks and open items
 - 4. Domain and data model
 - 5. API
+- TASK-12.3 Full stack: release with every quality gate green in CI, the environment variables filled on the platform and in the Expo build profiles, and the tablet app built for internal distribution
 - ui-wizard/README.md
+- ProportionField
 - questions.ts
 - 7. Constraints and assumptions
 - 3. Stack and decisions
@@ -168,41 +171,41 @@
 10. `compilerOptions` - 16 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `run()` --indirect_call--> `unreachable()`  [INFERRED]
-  ui-wizard/src/app/workspaces/[name]/stages/stage.tsx → ui-wizard/src/app/workspaces/[name]/use-workspace-status.ts
-- `all()` --calls--> `filesOfStep()`  [EXTRACTED]
-  ui-wizard/src/lib/step-commands/commands.ts → ui-wizard/src/lib/step-commands/step-files.ts
-- `definingFiles()` --indirect_call--> `parseStepFileName()`  [INFERRED]
-  ui-wizard/src/lib/step-commands/definitions.ts → ui-wizard/src/lib/step-commands/step-files.ts
-- `nextAction` --calls--> `filesOfStep()`  [EXTRACTED]
-  ui-wizard/src/lib/step-commands/next-action.ts → ui-wizard/src/lib/step-commands/step-files.ts
 - `ProductRequirementDesc` --references--> `Submissions`  [EXTRACTED]
   agents/.claude/skills/step-1-req-refinement/output.types.ts → agents/.claude/skills/general-questioner/question.types.ts
+- `ImplementationDetail` --references--> `Submissions`  [EXTRACTED]
+  agents/.claude/skills/step-3-implementation-detail/output.types.ts → agents/.claude/skills/general-questioner/question.types.ts
+- `run()` --indirect_call--> `unreachable()`  [INFERRED]
+  ui-wizard/src/app/workspaces/[name]/stages/stage.tsx → ui-wizard/src/app/workspaces/[name]/use-workspace-status.ts
+- `definingFiles()` --indirect_call--> `parseStepFileName()`  [INFERRED]
+  ui-wizard/src/lib/step-commands/definitions.ts → ui-wizard/src/lib/step-commands/step-files.ts
+- `Architecture` --references--> `Submissions`  [EXTRACTED]
+  agents/.claude/skills/step-2-architecture/output.types.ts → agents/.claude/skills/general-questioner/question.types.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (146 total, 18 thin omitted)
+## Communities (150 total, 20 thin omitted)
 
 ### Community 0 - "prototype.js"
 Cohesion: 0.06
 Nodes (81): addMinutes(), applyRole(), attachTooltip(), blockedReason(), categoryById(), categoryDto(), categoryOptions(), copy() (+73 more)
 
 ### Community 1 - "[[...path]]/page.tsx"
-Cohesion: 0.06
-Nodes (38): Content(), decode(), segmentsOf(), sendCommandPrompt(), instant, TextForm(), handleSubmit(), BUILT_INS (+30 more)
+Cohesion: 0.28
+Nodes (8): Content(), decode(), segmentsOf(), getClaudeFile(), isLocallyHosted(), insideClaude(), listClaudeDir(), readClaudeFile()
 
 ### Community 2 - "local-fs.ts"
 Cohesion: 0.16
 Nodes (27): FolderPicker(), Props, cancelled(), fileExists(), forgetHandle(), FsEntry, isFsAccessSupported(), listDir() (+19 more)
 
 ### Community 3 - "TASK-3.1 Backend: create, rename, list and remove categories through /api/categories, refusing a name taken in any letter case and a category that still has SKUs"
-Cohesion: 0.07
-Nodes (26): SUB-2.3.1 Add the tablet SKU hooks, SUB-2.3.2 Build the tablet SKU list screen, SUB-2.3.3 Build the tablet SKU form, SUB-2.3.4 Write the tablet Maestro flow for SKUs, Sub-tasks, TASK-2.3 Frontend: maintain SKUs in the tablet app with the same list and form, sending the bearer token, SUB-3.1.10 Add the create category endpoint API-006, SUB-3.1.11 Add the rename category endpoint API-007 (+18 more)
+Cohesion: 0.13
+Nodes (15): SUB-3.1.10 Add the create category endpoint API-006, SUB-3.1.11 Add the rename category endpoint API-007, SUB-3.1.12 Add the remove category endpoint API-008, SUB-3.1.13 Implement DrizzleCategoryRepository, SUB-3.1.1 Write expected-failure unit tests for CreateCategory and RenameCategory, SUB-3.1.2 Write expected-failure unit tests for RemoveCategory and ListCategories, SUB-3.1.3 Write the catalogue fakes, SUB-3.1.4 Implement Category create and rename (+7 more)
 
 ### Community 4 - "definitions.ts"
-Cohesion: 0.09
-Nodes (29): DetailResult, IdDetailProvider(), showModal(), Shown, cache, Cached, findDefinition(), indexOf() (+21 more)
+Cohesion: 0.12
+Nodes (25): cache, Cached, findDefinition(), indexOf(), ID_PATTERN, ID_PREFIXES, IdPrefix, IDS_IN_TEXT (+17 more)
 
 ### Community 5 - "ui-wizard/package.json"
 Cohesion: 0.06
@@ -210,7 +213,7 @@ Nodes (29): eslint, eslint-config-next, next, react-dom, @types/node, @types/rea
 
 ### Community 6 - "JsonView.tsx"
 Cohesion: 0.15
-Nodes (26): DetailButton(), Cell(), isEmpty(), isObject(), isPrimitive(), isPrimitiveArray(), isShort(), isSimple() (+18 more)
+Nodes (27): DetailButton(), showModal(), Cell(), isEmpty(), isObject(), isPrimitive(), isPrimitiveArray(), isShort() (+19 more)
 
 ### Community 7 - "step-2-architecture/output.types.ts"
 Cohesion: 0.07
@@ -220,37 +223,37 @@ Nodes (29): AccessPolicy, ApiConventions, ApiError, App, CacheEntry, ContentFiel
 Cohesion: 0.20
 Nodes (9): Backend-only prototype, Generate the prototype, Inputs, Output, README, Return, Rules, Verify (+1 more)
 
-### Community 9 - "step-files.ts"
-Cohesion: 0.13
-Nodes (23): aicontextFileNames(), describe(), entriesOf(), isThere(), readWorkspace(), SKILLS, PLAN_FILE, runInputs (+15 more)
+### Community 9 - "Submissions"
+Cohesion: 0.24
+Nodes (6): Submissions, Architecture, sampleSubmissions, WizardDemo(), WizardStep(), WizardStepProps
 
-### Community 10 - "workspace-service.ts"
-Cohesion: 0.23
-Nodes (26): jobOf(), keyOf(), stopJob(), cleanChoice(), isOneOf(), namesOf(), aicontext(), begin() (+18 more)
+### Community 10 - "Markdown.tsx"
+Cohesion: 0.30
+Nodes (11): cellsOf(), inline(), isTableStart(), LinkContext, List(), Markdown(), MdLink(), parseBlocks() (+3 more)
 
-### Community 11 - "commands.ts"
-Cohesion: 0.22
-Nodes (28): mcpOn(), runFlags(), substepConfig(), webOn(), AgentReply, all(), cleancodeLine(), CommandOptions (+20 more)
+### Community 11 - "workspace-service.ts"
+Cohesion: 0.05
+Nodes (106): cleanChoice(), mcpOn(), runFlags(), substepConfig(), webOn(), aicontextFileNames(), describe(), entriesOf() (+98 more)
 
 ### Community 12 - "workspace-progress.tsx"
-Cohesion: 0.19
-Nodes (21): stopRun(), FileSidebar(), Props, CompleteStage(), configOf(), LockedStage(), resultFileOf(), stageTitle() (+13 more)
+Cohesion: 0.21
+Nodes (19): FileSidebar(), Props, CompleteStage(), configOf(), LockedStage(), resultFileOf(), stageTitle(), actionStage() (+11 more)
 
 ### Community 13 - "file-tab.tsx"
-Cohesion: 0.18
-Nodes (17): getClaudeFile(), getFile(), FileTab(), MarkdownContent(), parseJson(), OpenPageLink(), CLAUDE_TAB, claudePathOf() (+9 more)
+Cohesion: 0.17
+Nodes (13): FileTab(), parseJson(), OpenPageLink(), claudePathOf(), isClaudeTab(), OpenTabContext, skillOfPath(), instant (+5 more)
 
-### Community 14 - "TASK-9.2 Frontend: cancel an open sale from the web till after a confirmation, and show a paid or cancelled sale without any edit controls"
-Cohesion: 0.40
-Nodes (5): SUB-9.2.1 Add the web cancel sale hook, SUB-9.2.2 Add cancel and the read-only state to the web till, SUB-9.2.3 Write the web end-to-end test for cancelling a sale, Sub-tasks, TASK-9.2 Frontend: cancel an open sale from the web till after a confirmation, and show a paid or cancelled sale without any edit controls
+### Community 14 - "TASK-2.3 Frontend: maintain SKUs in the tablet app with the same list and form, sending the bearer token"
+Cohesion: 0.25
+Nodes (6): SUB-2.3.1 Add the tablet SKU hooks, SUB-2.3.2 Build the tablet SKU list screen, SUB-2.3.3 Build the tablet SKU form, SUB-2.3.4 Write the tablet Maestro flow for SKUs, Sub-tasks, TASK-2.3 Frontend: maintain SKUs in the tablet app with the same list and form, sending the bearer token
 
 ### Community 15 - "server.ts"
 Cohesion: 0.07
 Nodes (37): Args, Catalog, catalogPath(), errorText(), fail(), Framework, handle(), Id (+29 more)
 
 ### Community 16 - "configuration.ts"
-Cohesion: 0.13
-Nodes (18): generateDeliverable(), DeliverableRow(), DeliverablesStage(), KINDS, RowProps, Level, Props, RunOptions() (+10 more)
+Cohesion: 0.12
+Nodes (20): runStep(), AgentStepStage(), MARKS, Props, Tag, tagOf(), Level, Props (+12 more)
 
 ### Community 17 - "Contents"
 Cohesion: 0.10
@@ -269,12 +272,12 @@ Cohesion: 0.10
 Nodes (21): 3.10 Value object, 3.11 Aggregate, 3.12 Invariants and consistency, 3.13 Aggregate design rules, 3.14 Repository, 3.15 Factory, 3.16 Domain service, 3.17 Application service (+13 more)
 
 ### Community 21 - "claude-jobs.ts"
-Cohesion: 0.15
-Nodes (21): failureReason(), JobRequest, startJob(), store, applyLine(), Block, count(), describeTool() (+13 more)
+Cohesion: 0.09
+Nodes (32): minutes(), number(), RunFacts(), RunningJob(), failureReason(), filesIn(), jobOf(), JobRequest (+24 more)
 
-### Community 23 - "use-workspace-status.ts"
-Cohesion: 0.27
-Nodes (7): getWorkspaceStatus(), instant, unreachable(), useWorkspaceStatus(), poll(), useFileTabs(), WorkspaceView()
+### Community 23 - "stage.tsx"
+Cohesion: 0.22
+Nodes (11): getWorkspaceStatus(), complete(), NarrationContext, ICONS, LABELS, StatusIcon(), StatusKind, unreachable() (+3 more)
 
 ### Community 24 - "compilerOptions"
 Cohesion: 0.11
@@ -284,25 +287,21 @@ Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModu
 Cohesion: 0.22
 Nodes (9): SUB-1.2.1 Create the value objects Quantity (whole, positive units), SkuCode and LocationCode, SUB-1.2.2 Create the Sku entity with code, name, unit and the active and inactive states, SUB-1.2.3 Create the Location entity with code, name and the active and inactive states, SUB-1.2.4 Create the StockLevel aggregate with on hand and the method signatures receive, issue, transferOut, transferIn and adjustTo, each throwing a not-implemented error, SUB-1.2.5 Create the Movement entity with the five movement types, transfer ID and idempotency key, SUB-1.2.6 Create the User and the actor: role (staff, manager, auditor) and assigned locations, SUB-1.2.7 Create the domain errors from the API error codes: InsufficientStock, SkuInactive, LocationInactive, SameLocation, ReasonRequired, LocationHasStock, SkuCodeTaken, LocationCodeTaken, NotAssigned, Forbidden, Sub-tasks (+1 more)
 
-### Community 26 - "workspace-status.ts"
-Cohesion: 0.20
-Nodes (18): storyStatuses(), filesOfStep(), checkDeliverables(), checkResult(), checkStep(), checkSteps(), checkWorkspace(), DeliverableKey (+10 more)
+### Community 26 - "deliverables-stage.tsx"
+Cohesion: 0.31
+Nodes (8): generateDeliverable(), DeliverableRow(), DeliverablesStage(), KINDS, RowProps, deliverableConfig(), stepConfig, Deliverable
 
 ### Community 27 - "TASK-5.1 Backend: start, change and look up sales through /api/sales, with the Sale aggregate recomputing the subtotal under a row lock and a sequence giving each sale its number"
-Cohesion: 0.11
-Nodes (18): SUB-5.1.10 Add the start sale endpoint API-015, SUB-5.1.11 Add the list sales endpoint API-016, SUB-5.1.12 Add the get sale endpoint API-017, SUB-5.1.13 Add the change quantity endpoint API-019, SUB-5.1.14 Add the remove line endpoint API-020, SUB-5.1.15 Implement the sale list query, SUB-5.1.16 Implement SequenceSaleNumberGenerator, SUB-5.1.1 Write expected-failure unit tests for StartSale and ringing up lines (+10 more)
-
-### Community 28 - "dev-plan.ts"
-Cohesion: 0.21
-Nodes (15): buildStoryContext(), byIds(), dtosUsedBy(), guidelineFor(), isObject(), Json, numberOf(), parsePlan() (+7 more)
+Cohesion: 0.05
+Nodes (36): SUB-4.3.1 Add the tablet availability and sellable SKU hooks, SUB-4.3.2 Add the availability toggle to the tablet SKU list, SUB-4.3.3 Build the tablet till SKU search panel, SUB-4.3.4 Write the tablet Maestro flow for hiding a SKU, Sub-tasks, TASK-4.3 Frontend: toggle a SKU's availability in the tablet SKU list and search only sellable SKUs on the tablet till, SUB-5.1.10 Add the start sale endpoint API-015, SUB-5.1.11 Add the list sales endpoint API-016 (+28 more)
 
 ### Community 29 - "TASK-1.5 Backend: sign-in, actor guard, error mapping, idempotency and logging"
 Cohesion: 0.25
 Nodes (8): SUB-1.5.1 Implement OpenID Connect sign-in with PKCE, creating the httpOnly session cookie, SUB-1.5.2 Add the actor guard: resolve the user, role and assigned locations from the session; answer 401 unauthenticated without one, SUB-1.5.3 Add error mapping: each domain error to its status in the API contract, validation errors to 422, every error as ErrorBody, SUB-1.5.4 Add the idempotency check: require the Idempotency-Key header on movement requests and return the first result for a repeated key, SUB-1.5.5 Add structured logs with request ID and user ID, without tokens, SUB-1.5.6 Add metrics: count of refused issues and lock wait time, Sub-tasks, TASK-1.5 Backend: sign-in, actor guard, error mapping, idempotency and logging
 
 ### Community 30 - "step-1-req-refinement/output.types.ts"
-Cohesion: 0.12
-Nodes (16): AcceptanceCriterion, AcceptanceCriterionId, Actor, ActorId, Domain, DomainId, DoneCriterion, DoneId (+8 more)
+Cohesion: 0.11
+Nodes (17): AcceptanceCriterion, AcceptanceCriterionId, Actor, ActorId, Domain, DomainId, DoneCriterion, DoneId (+9 more)
 
 ### Community 31 - "EPIC-1 Inventory management"
 Cohesion: 0.12
@@ -313,8 +312,8 @@ Cohesion: 0.09
 Nodes (22): 1. Goal, 2. Structure, 3. How to, 4. Skills, 5. Skills in detail, a. Run the MCP server, b. Run the UI wizard, How they fit together (+14 more)
 
 ### Community 33 - "dev-plan-stage.tsx"
-Cohesion: 0.57
-Nodes (6): act(), generateDevPlan(), generateDevPlanIndex(), generateStoryTasks(), DevPlanStage(), useRunChoice()
+Cohesion: 0.31
+Nodes (11): act(), generateDevPlan(), generateDevPlanIndex(), generateStoryTasks(), MarkdownContent(), CLAUDE_TAB, claudeTab(), skillTab() (+3 more)
 
 ### Community 34 - "TASK-2.1 Backend: create and update SKUs through POST and PATCH /api/skus, with the unique code enforced by the database"
 Cohesion: 0.22
@@ -328,21 +327,21 @@ Nodes (15): Build the development plan, Example, Feature story tasks, Hierarchy,
 Cohesion: 0.13
 Nodes (15): SUB-1.3.10 Create the extension ports and not-implemented adapters, SUB-1.3.11 Create the session ports and use case stubs, SUB-1.3.12 Create the adapter stubs, SUB-1.3.13 Wire the composition root, SUB-1.3.1 Create the common api-contract schemas, SUB-1.3.2 Create the session schemas, SUB-1.3.3 Create the catalogue request schemas, SUB-1.3.4 Create the catalogue DTOs (+7 more)
 
-### Community 37 - "agent-step-stage.tsx"
-Cohesion: 0.13
-Nodes (24): getQuestions(), runStep(), saveAnswers(), setUpWorkspace(), AgentStepStage(), MARKS, Props, Tag (+16 more)
+### Community 37 - "requirement-stage.tsx"
+Cohesion: 0.22
+Nodes (15): getQuestions(), getRequirement(), saveAnswers(), saveRequirement(), setUpWorkspace(), QuestionForm(), Props, RequirementStage() (+7 more)
 
-### Community 38 - "TASK-10.2 Frontend: show the receipt on the web app right after payment and again from a paid-sale lookup on the till"
-Cohesion: 0.13
-Nodes (11): SUB-9.3.1 Add the tablet cancel sale hook, SUB-9.3.2 Add cancel and the read-only state to the tablet till, SUB-9.3.3 Write the tablet Maestro flow for cancelling a sale, Sub-tasks, TASK-9.3 Frontend: cancel an open sale from the tablet till after a confirmation, and show a paid or cancelled sale without any edit controls, SUB-10.2.1 Add the web receipt hook, SUB-10.2.2 Build the web receipt screen, SUB-10.2.3 Build the web paid-sale lookup (+3 more)
+### Community 38 - "TASK-9.2 Frontend: cancel an open sale from the web till after a confirmation, and show a paid or cancelled sale without any edit controls"
+Cohesion: 0.17
+Nodes (10): SUB-9.2.1 Add the web cancel sale hook, SUB-9.2.2 Add cancel and the read-only state to the web till, SUB-9.2.3 Write the web end-to-end test for cancelling a sale, Sub-tasks, TASK-9.2 Frontend: cancel an open sale from the web till after a confirmation, and show a paid or cancelled sale without any edit controls, SUB-9.3.1 Add the tablet cancel sale hook, SUB-9.3.2 Add cancel and the read-only state to the tablet till, SUB-9.3.3 Write the tablet Maestro flow for cancelling a sale (+2 more)
 
 ### Community 39 - "TASK-6.1 Backend: give, replace or remove a line discount through /api/sales/{saleId}/lines/{lineId}/discount, computed by Money in whole rupiah with half-up rounding and never above the line amount"
 Cohesion: 0.25
 Nodes (8): SUB-6.1.1 Write expected-failure unit tests for DiscountLine, SUB-6.1.2 Implement Sale discountLine and removeLineDiscount, SUB-6.1.3 Implement DiscountLine, SUB-6.1.4 Add the line discount endpoint API-021, SUB-6.1.5 Add the remove line discount endpoint API-022, SUB-6.1.6 Test the line discount columns on PostgreSQL, Sub-tasks, TASK-6.1 Backend: give, replace or remove a line discount through /api/sales/{saleId}/lines/{lineId}/discount, computed by Money in whole rupiah with half-up rounding and never above the line amount
 
 ### Community 40 - "FolderDialog"
-Cohesion: 0.08
-Nodes (34): WorkspaceList(), JsonContent(), NewWorkspaceForm(), handleSubmit(), explore(), ExploreResult, FolderDialog(), goTo() (+26 more)
+Cohesion: 0.15
+Nodes (22): explore(), ExploreResult, FolderDialog(), goTo(), goToTyped(), load(), open(), show() (+14 more)
 
 ### Community 41 - "Technical Requirement Document: Point of Sale MVP"
 Cohesion: 0.14
@@ -360,9 +359,9 @@ Nodes (16): SUB-4.1.10 Add the sellable SKUs endpoint API-014, SUB-4.1.11 Add th
 Cohesion: 0.09
 Nodes (23): catalog.json, Check it in Claude Code, Choosing a stack (step 2), Choosing libraries (step 3), cleancode MCP server, Contents, Data files, Extend the presets (+15 more)
 
-### Community 45 - "Submissions"
-Cohesion: 0.11
-Nodes (16): Submissions, ProductRequirementDesc, Architecture, App, AppRuntime, BoundaryRule, Convention, ConventionId (+8 more)
+### Community 45 - "step-3-implementation-detail/output.types.ts"
+Cohesion: 0.17
+Nodes (11): App, AppRuntime, BoundaryRule, Convention, ConventionId, EnvironmentVariable, FolderEntry, ImplementationDetail (+3 more)
 
 ### Community 46 - "TASK-1.1 Scaffold the monorepo from the chosen template, with pinned versions and every quality gate"
 Cohesion: 0.15
@@ -397,12 +396,12 @@ Cohesion: 0.14
 Nodes (14): SUB-2.1.10 Add the get SKU endpoint API-011, SUB-2.1.11 Add the change SKU endpoint API-012, SUB-2.1.12 Implement DrizzleSkuRepository, SUB-2.1.1 Write expected-failure unit tests for CreateSku, SUB-2.1.2 Write expected-failure unit tests for ChangeSku and BrowseSkus, SUB-2.1.3 Extend the SKU fake, SUB-2.1.4 Implement Sku create and change, SUB-2.1.5 Implement CreateSku (+6 more)
 
 ### Community 54 - "TASK-7.2 Frontend: give, replace and remove a sale discount on the web till from the totals panel"
-Cohesion: 0.29
+Cohesion: 0.40
 Nodes (5): SUB-7.2.1 Add the web sale discount hooks, SUB-7.2.2 Build the web sale discount form, SUB-7.2.3 Write the web end-to-end test for sale discounts, Sub-tasks, TASK-7.2 Frontend: give, replace and remove a sale discount on the web till from the totals panel
 
 ### Community 55 - "ChecklistField.tsx"
-Cohesion: 0.18
-Nodes (8): DEFAULT_TOTAL, withoutOrphans(), visit(), AddItem(), ChecklistField(), toggle(), ProportionField(), RemoveItem()
+Cohesion: 0.21
+Nodes (9): LinkedText(), DEFAULT_TOTAL, withoutOrphans(), visit(), AddItem(), ChecklistField(), toggle(), RemoveItem() (+1 more)
 
 ### Community 56 - "TASK-1.4 Backend: prepare PostgreSQL with the Drizzle schema, the first migrations with their CHECK constraints, the transaction runner, the Testcontainers harness and a development seed"
 Cohesion: 0.17
@@ -413,8 +412,8 @@ Cohesion: 0.18
 Nodes (11): 5. Requirements, REQ-001 Maintain SKUs, REQ-002 Maintain categories, REQ-003 Hide a SKU from sale, REQ-004 Ring up a sale, REQ-005 Discount an item line, REQ-006 Discount the whole sale, REQ-007 Record payment (+3 more)
 
 ### Community 58 - "TASK-4.2 Frontend: toggle a SKU's availability in the web SKU list and search only sellable SKUs on the web till"
-Cohesion: 0.14
-Nodes (11): SUB-3.3.1 Add the tablet category hooks, SUB-3.3.2 Build the tablet categories screen, SUB-3.3.3 Write the tablet Maestro flow for categories, Sub-tasks, TASK-3.3 Frontend: maintain categories in the tablet app on one screen with list, create, rename and remove, SUB-4.2.1 Add the web availability and sellable SKU hooks, SUB-4.2.2 Add the availability toggle to the web SKU list, SUB-4.2.3 Build the web till SKU search panel (+3 more)
+Cohesion: 0.25
+Nodes (6): SUB-4.2.1 Add the web availability and sellable SKU hooks, SUB-4.2.2 Add the availability toggle to the web SKU list, SUB-4.2.3 Build the web till SKU search panel, SUB-4.2.4 Write the web end-to-end test for hiding a SKU, Sub-tasks, TASK-4.2 Frontend: toggle a SKU's availability in the web SKU list and search only sellable SKUs on the web till
 
 ### Community 59 - "Refined technical guideline"
 Cohesion: 0.22
@@ -436,13 +435,13 @@ Nodes (10): SUB-1.6.1 Create the web request wrapper, SUB-1.6.2 Create the web f
 Cohesion: 0.20
 Nodes (9): description, engines, node, name, private, scripts, start, type (+1 more)
 
-### Community 64 - "react"
-Cohesion: 0.19
-Nodes (10): Option, react, showModal(), OpenIdContext, LinkedText(), OTHER_VALUE, ChoiceField(), OptionList() (+2 more)
+### Community 64 - "IdDetailProvider.tsx"
+Cohesion: 0.15
+Nodes (8): Props, StandaloneFile(), getDetail(), DetailResult, IdDetailProvider(), showModal(), Shown, OpenIdContext
 
 ### Community 65 - "answers.ts"
-Cohesion: 0.21
-Nodes (16): FieldWithAnswer, Submission, AnyAnswer, boundsError(), fieldError(), finishSubmission(), isAnswered(), withAnswer() (+8 more)
+Cohesion: 0.24
+Nodes (14): FieldWithAnswer, Submission, AnyAnswer, boundsError(), fieldError(), finishSubmission(), isAnswered(), withAnswer() (+6 more)
 
 ### Community 66 - "ID notation"
 Cohesion: 0.22
@@ -464,9 +463,9 @@ Nodes (9): SUB-3.1.1 Write failing unit tests for Maintain locations (USC-002) f
 Cohesion: 0.22
 Nodes (9): 4.1 Domains, 4.2 Entities, 4.3 Relationships, 4. Domain model, ENT-001 SKU, ENT-002 Category, ENT-003 Sale, ENT-004 Sale line (+1 more)
 
-### Community 71 - "TASK-12.2 Full stack: run the tests behind each definition-of-done item and tick it with a link to the CI run"
-Cohesion: 0.22
-Nodes (7): SUB-12.2.1 Check DOD-001 catalogue maintenance, SUB-12.2.2 Check DOD-002 ringing up and discounts, SUB-12.2.3 Check DOD-003 payment and finality, SUB-12.2.4 Check DOD-004 on-screen receipt, SUB-12.2.5 Check DOD-005 daily sales report, Sub-tasks, TASK-12.2 Full stack: run the tests behind each definition-of-done item and tick it with a link to the CI run
+### Community 71 - "TASK-11.2 Frontend: show one WIB day's sales report in the web app, chosen with a date search parameter"
+Cohesion: 0.17
+Nodes (10): SUB-11.2.1 Add the web daily sales report hook, SUB-11.2.2 Build the web report screen, SUB-11.2.3 Write the web end-to-end test for the report, Sub-tasks, TASK-11.2 Frontend: show one WIB day's sales report in the web app, chosen with a date search parameter, SUB-11.3.1 Add the tablet daily sales report hook, SUB-11.3.2 Build the tablet report screen, SUB-11.3.3 Write the tablet Maestro flow for the report (+2 more)
 
 ### Community 72 - "README.md"
 Cohesion: 0.32
@@ -504,13 +503,13 @@ Nodes (5): 1. Check the inputs, 2. Choose, 3. Run the skills, 4. Report, Generat
 Cohesion: 0.25
 Nodes (8): SUB-7.1.1 Write expected-failure unit tests for DiscountSale, SUB-7.1.2 Implement Sale discountSale and removeSaleDiscount, SUB-7.1.3 Implement DiscountSale, SUB-7.1.4 Add the sale discount endpoint API-023, SUB-7.1.5 Add the remove sale discount endpoint API-024, SUB-7.1.6 Test the sale discount columns on PostgreSQL, Sub-tasks, TASK-7.1 Backend: give, replace or remove a sale discount through /api/sales/{saleId}/discount, applied after line discounts, rounded half up to whole rupiah and never above the subtotal
 
-### Community 81 - "TASK-11.2 Frontend: show one WIB day's sales report in the web app, chosen with a date search parameter"
-Cohesion: 0.25
-Nodes (5): SUB-11.2.1 Add the web daily sales report hook, SUB-11.2.2 Build the web report screen, SUB-11.2.3 Write the web end-to-end test for the report, Sub-tasks, TASK-11.2 Frontend: show one WIB day's sales report in the web app, chosen with a date search parameter
+### Community 81 - "TASK-10.1 Check each non-functional requirement with a test that measures it"
+Cohesion: 0.29
+Nodes (7): SUB-10.1.1 Check NFR-001: run the concurrent issue test with 20 parallel requests on one SKU, SUB-10.1.2 Check NFR-002: every movement records who and when, SUB-10.1.3 Check NFR-003: load 20 locations and 50,000 SKUs, and page through stock and history, SUB-10.1.4 Check NFR-004: drop the response of a movement request and retry it, SUB-10.1.5 Check NFR-005: measure the stock lookup time on the NFR-003 data set, Sub-tasks, TASK-10.1 Check each non-functional requirement with a test that measures it
 
-### Community 82 - "TASK-11.1 Backend: report one WIB day's paid sales through GET /api/reports/daily-sales, summing stored whole-rupiah amounts in grouped PostgreSQL queries so every breakdown adds up to the day's total"
-Cohesion: 0.25
-Nodes (8): SUB-11.1.1 Write expected-failure unit tests for ReportDailySales, SUB-11.1.2 Write the daily sales report fake, SUB-11.1.3 Implement ReportDailySales, SUB-11.1.4 Add the daily sales report endpoint API-028, SUB-11.1.5 Implement DrizzleDailySalesReportQuery, SUB-11.1.6 Test the WIB day boundaries and paid-only filter on PostgreSQL, Sub-tasks, TASK-11.1 Backend: report one WIB day's paid sales through GET /api/reports/daily-sales, summing stored whole-rupiah amounts in grouped PostgreSQL queries so every breakdown adds up to the day's total
+### Community 82 - "TASK-3.3 Frontend: maintain categories in the tablet app on one screen with list, create, rename and remove"
+Cohesion: 0.29
+Nodes (5): SUB-3.3.1 Add the tablet category hooks, SUB-3.3.2 Build the tablet categories screen, SUB-3.3.3 Write the tablet Maestro flow for categories, Sub-tasks, TASK-3.3 Frontend: maintain categories in the tablet app on one screen with list, create, rename and remove
 
 ### Community 83 - "GENERAL_QUESTIONER"
 Cohesion: 0.25
@@ -544,13 +543,13 @@ Nodes (7): SUB-7.1.1 Write failing unit tests for Adjust after a count (USC-006)
 Cohesion: 0.29
 Nodes (7): SUB-8.1.1 Write failing unit tests for View stock and history (USC-007) from its acceptance criteria, mocking StockLevelRepository and MovementRepository (read methods), SUB-8.1.2 Implement ListStockLevels and ListMovements: any signed-in user; filters and cursor pages (default 50, at most 200), SUB-8.1.3 Add the endpoint GET /api/stock-levels (API-008): query validated, 200 with StockLevelPage, and the errors unauthenticated, invalid_filter, SUB-8.1.4 Add the endpoint GET /api/movements (API-009): query validated, 200 with MovementPage, and the errors unauthenticated, invalid_filter, SUB-8.1.5 Implement the repository read queries with filters and cursor paging, using the (sku_id, location_id, recorded_at) index, Sub-tasks, TASK-8.1 Backend: serve stock levels and movements through GET /api/stock-levels and /api/movements, filtered and paged
 
-### Community 91 - "TASK-10.1 Check each non-functional requirement with a test that measures it"
-Cohesion: 0.14
-Nodes (11): SUB-10.1.1 Check NFR-001: run the concurrent issue test with 20 parallel requests on one SKU, SUB-10.1.2 Check NFR-002: every movement records who and when, SUB-10.1.3 Check NFR-003: load 20 locations and 50,000 SKUs, and page through stock and history, SUB-10.1.4 Check NFR-004: drop the response of a movement request and retry it, SUB-10.1.5 Check NFR-005: measure the stock lookup time on the NFR-003 data set, Sub-tasks, TASK-10.1 Check each non-functional requirement with a test that measures it, SUB-10.3.1 Run every quality gate in CI on the main branch (+3 more)
+### Community 91 - "TASK-10.2 Confirm the definition of done by running the criteria behind each item"
+Cohesion: 0.11
+Nodes (14): SUB-9.2.1 Write the end-to-end test: a wrong receipt is corrected by an adjustment, and both stay in the history, Sub-tasks, TASK-9.2 Frontend: show a correction as a new movement in the history, and check it end to end, SUB-10.2.1 Confirm DOD-001: SKUs and locations can be maintained with their rules, SUB-10.2.2 Confirm DOD-002: Receipts and issues keep stock correct and never negative, also under concurrency, SUB-10.2.3 Confirm DOD-003: Transfers are all-or-nothing, SUB-10.2.4 Confirm DOD-004: Adjustments are manager-only and always explained, SUB-10.2.5 Confirm DOD-005: Stock and a permanent, attributed history are visible (+6 more)
 
-### Community 92 - "TASK-10.2 Confirm the definition of done by running the criteria behind each item"
-Cohesion: 0.29
-Nodes (7): SUB-10.2.1 Confirm DOD-001: SKUs and locations can be maintained with their rules, SUB-10.2.2 Confirm DOD-002: Receipts and issues keep stock correct and never negative, also under concurrency, SUB-10.2.3 Confirm DOD-003: Transfers are all-or-nothing, SUB-10.2.4 Confirm DOD-004: Adjustments are manager-only and always explained, SUB-10.2.5 Confirm DOD-005: Stock and a permanent, attributed history are visible, Sub-tasks, TASK-10.2 Confirm the definition of done by running the criteria behind each item
+### Community 92 - "useWorkspaces"
+Cohesion: 0.17
+Nodes (12): WorkspaceList(), JsonContent(), NewWorkspaceForm(), handleSubmit(), subscribe(), useLocalStorage(), save(), neverChanges() (+4 more)
 
 ### Community 93 - "plan.types.ts"
 Cohesion: 0.29
@@ -561,28 +560,28 @@ Cohesion: 0.29
 Nodes (6): Files, Notes for the implementer, ORM migrations folder, PostgreSQL migrations, Roll back, Run
 
 ### Community 95 - "TASK-6.3 Frontend: give, replace and remove a line discount on the tablet till with a percentage or rupiah form per line"
-Cohesion: 0.29
+Cohesion: 0.40
 Nodes (5): SUB-6.3.1 Add the tablet line discount hooks, SUB-6.3.2 Build the tablet line discount form, SUB-6.3.3 Write the tablet Maestro flow for line discounts, Sub-tasks, TASK-6.3 Frontend: give, replace and remove a line discount on the tablet till with a percentage or rupiah form per line
 
-### Community 96 - "TASK-11.3 Frontend: show one WIB day's sales report in the tablet app, chosen with a date picker"
-Cohesion: 0.29
-Nodes (5): SUB-11.3.1 Add the tablet daily sales report hook, SUB-11.3.2 Build the tablet report screen, SUB-11.3.3 Write the tablet Maestro flow for the report, Sub-tasks, TASK-11.3 Frontend: show one WIB day's sales report in the tablet app, chosen with a date picker
+### Community 96 - "react"
+Cohesion: 0.36
+Nodes (6): react, BUILT_INS, CodeView(), highlight(), KEYWORDS, ExpandablePre()
 
-### Community 97 - "TASK-12.1 Full stack: check each non-functional requirement with a repeatable test or recorded evidence before release"
-Cohesion: 0.29
+### Community 97 - "TASK-3.2 Frontend: maintain categories in the web app on one screen with list, create, rename and remove"
+Cohesion: 0.40
+Nodes (5): SUB-3.2.1 Add the web category hooks, SUB-3.2.2 Build the web categories screen, SUB-3.2.3 Write the web end-to-end test for categories, Sub-tasks, TASK-3.2 Frontend: maintain categories in the web app on one screen with list, create, rename and remove
+
+### Community 98 - "text-form.tsx"
+Cohesion: 0.23
+Nodes (9): sendCommandPrompt(), instant, TextForm(), handleSubmit(), ProcessWrapper, useAsyncProcessWithPending(), composeClaudeCommandArgs(), ProcessResult (+1 more)
+
+### Community 99 - "TASK-12.1 Full stack: check each non-functional requirement with a repeatable test or recorded evidence before release"
+Cohesion: 0.20
 Nodes (7): SUB-12.1.1 Check NFR-001 touch use on desktop and tablet, SUB-12.1.2 Check NFR-002 behaviour when the connection is lost, SUB-12.1.3 Check NFR-003 exact rupiah amounts, SUB-12.1.4 Check NFR-004 sizing for one shop, SUB-12.1.5 Check NFR-005 owner-only access, Sub-tasks, TASK-12.1 Full stack: check each non-functional requirement with a repeatable test or recorded evidence before release
 
-### Community 98 - "TASK-12.3 Full stack: release with every quality gate green in CI, the environment variables filled on the platform and in the Expo build profiles, and the tablet app built for internal distribution"
-Cohesion: 0.29
-Nodes (7): SUB-12.3.1 Check every quality gate in CI, SUB-12.3.2 Fill the API environment variables on the platform, SUB-12.3.3 Deploy the API with the web app and run the migrations, SUB-12.3.4 Fill the Expo build profiles and build the tablet app, SUB-12.3.5 Run the Maestro flows on the release build, Sub-tasks, TASK-12.3 Full stack: release with every quality gate green in CI, the environment variables filled on the platform and in the Expo build profiles, and the tablet app built for internal distribution
-
-### Community 99 - "TASK-4.3 Frontend: toggle a SKU's availability in the tablet SKU list and search only sellable SKUs on the tablet till"
-Cohesion: 0.25
-Nodes (6): SUB-4.3.1 Add the tablet availability and sellable SKU hooks, SUB-4.3.2 Add the availability toggle to the tablet SKU list, SUB-4.3.3 Build the tablet till SKU search panel, SUB-4.3.4 Write the tablet Maestro flow for hiding a SKU, Sub-tasks, TASK-4.3 Frontend: toggle a SKU's availability in the tablet SKU list and search only sellable SKUs on the tablet till
-
 ### Community 100 - "[name]/actions.ts"
-Cohesion: 0.14
-Nodes (15): Props, StandaloneFile(), Failure, getDetail(), getRequirement(), guard(), saveRequirement(), RequirementStage() (+7 more)
+Cohesion: 0.24
+Nodes (9): Failure, getFile(), guard(), stopRun(), copyFolder(), readAicontextFile(), NOT_COPIED, setupWorkspace() (+1 more)
 
 ### Community 101 - "TASK-8.2 Frontend: stock and history screens in the stock feature, then check the story end to end"
 Cohesion: 0.33
@@ -592,33 +591,33 @@ Nodes (6): SUB-8.2.1 Add the listStockLevels and listMovements calls, with infin
 Cohesion: 0.33
 Nodes (5): A task file, Folders and file names, Format of the step 5 outputs, index.md, jira-import.csv
 
-### Community 103 - "TASK-5.3 Frontend: ring up a sale on the tablet till, starting or resuming an open sale and showing the lines and totals the API returns"
+### Community 103 - "TASK-10.2 Frontend: show the receipt on the web app right after payment and again from a paid-sale lookup on the till"
 Cohesion: 0.25
-Nodes (6): SUB-5.3.1 Add the tablet sale hooks, SUB-5.3.2 Build the tablet sale lines and totals, SUB-5.3.3 Build the tablet till screen, SUB-5.3.4 Write the tablet Maestro flow for ringing up a sale, Sub-tasks, TASK-5.3 Frontend: ring up a sale on the tablet till, starting or resuming an open sale and showing the lines and totals the API returns
+Nodes (6): SUB-10.2.1 Add the web receipt hook, SUB-10.2.2 Build the web receipt screen, SUB-10.2.3 Build the web paid-sale lookup, SUB-10.2.4 Write the web end-to-end test for the receipt, Sub-tasks, TASK-10.2 Frontend: show the receipt on the web app right after payment and again from a paid-sale lookup on the till
 
 ### Community 104 - "local-fs: pick a local folder in a Next.js page"
 Cohesion: 0.33
 Nodes (5): 1. Folder picker with the hook (like a file upload, for a folder), 2. Ready-made button, 3. Single file, exactly like an upload, local-fs: pick a local folder in a Next.js page, Things to know
 
-### Community 105 - "TASK-5.2 Frontend: ring up a sale on the web till, starting or resuming an open sale and showing the lines and totals the API returns"
-Cohesion: 0.33
-Nodes (6): SUB-5.2.1 Add the web sale hooks, SUB-5.2.2 Build the web sale lines and totals, SUB-5.2.3 Build the web till screen, SUB-5.2.4 Write the web end-to-end test for ringing up a sale, Sub-tasks, TASK-5.2 Frontend: ring up a sale on the web till, starting or resuming an open sale and showing the lines and totals the API returns
+### Community 105 - "TASK-10.3 Frontend: show the receipt on the tablet right after payment and again from a paid-sale lookup on the till"
+Cohesion: 0.25
+Nodes (6): SUB-10.3.1 Add the tablet receipt hook, SUB-10.3.2 Build the tablet receipt screen, SUB-10.3.3 Build the tablet paid-sale lookup, SUB-10.3.4 Write the tablet Maestro flow for the receipt, Sub-tasks, TASK-10.3 Frontend: show the receipt on the tablet right after payment and again from a paid-sale lookup on the till
 
 ### Community 106 - "TASK-6.2 Frontend: give, replace and remove a line discount on the web till with a percentage or rupiah form per line"
-Cohesion: 0.29
+Cohesion: 0.40
 Nodes (5): SUB-6.2.1 Add the web line discount hooks, SUB-6.2.2 Build the web line discount form, SUB-6.2.3 Write the web end-to-end test for line discounts, Sub-tasks, TASK-6.2 Frontend: give, replace and remove a line discount on the web till with a percentage or rupiah form per line
 
-### Community 107 - "TASK-10.3 Frontend: show the receipt on the tablet right after payment and again from a paid-sale lookup on the till"
-Cohesion: 0.33
-Nodes (6): SUB-10.3.1 Add the tablet receipt hook, SUB-10.3.2 Build the tablet receipt screen, SUB-10.3.3 Build the tablet paid-sale lookup, SUB-10.3.4 Write the tablet Maestro flow for the receipt, Sub-tasks, TASK-10.3 Frontend: show the receipt on the tablet right after payment and again from a paid-sale lookup on the till
+### Community 107 - "TASK-11.1 Backend: report one WIB day's paid sales through GET /api/reports/daily-sales, summing stored whole-rupiah amounts in grouped PostgreSQL queries so every breakdown adds up to the day's total"
+Cohesion: 0.25
+Nodes (8): SUB-11.1.1 Write expected-failure unit tests for ReportDailySales, SUB-11.1.2 Write the daily sales report fake, SUB-11.1.3 Implement ReportDailySales, SUB-11.1.4 Add the daily sales report endpoint API-028, SUB-11.1.5 Implement DrizzleDailySalesReportQuery, SUB-11.1.6 Test the WIB day boundaries and paid-only filter on PostgreSQL, Sub-tasks, TASK-11.1 Backend: report one WIB day's paid sales through GET /api/reports/daily-sales, summing stored whole-rupiah amounts in grouped PostgreSQL queries so every breakdown adds up to the day's total
 
 ### Community 108 - "TASK-1.6 Frontend: application shell and API client"
 Cohesion: 0.50
 Nodes (4): SUB-1.6.1 Build the frontend shell: router, query client provider, layout and the redirect to sign-in, SUB-1.6.2 Build the API client base: fetch with the session cookie, typed errors from ErrorBody, and an Idempotency-Key generated once per intended movement, Sub-tasks, TASK-1.6 Frontend: application shell and API client
 
-### Community 109 - "running-job.tsx"
+### Community 109 - "JsonTree.tsx"
 Cohesion: 0.32
-Nodes (5): minutes(), number(), RunFacts(), RunningJob(), Job
+Nodes (6): isContainer(), JsonTree(), Node(), NodeProps, Props, sizeOf()
 
 ### Community 110 - "Select"
 Cohesion: 0.40
@@ -649,24 +648,32 @@ Cohesion: 0.40
 Nodes (5): SUB-7.2.1 Add the recordAdjustment call with the Idempotency-Key, and the useRecordAdjustment hook, SUB-7.2.2 Build the adjust screen: counted quantity and a required reason, SUB-7.2.3 Write the end-to-end test: a manager counts 95 of 100 with reason "damaged"; on hand is 95 and the adjustment is -5, Sub-tasks, TASK-7.2 Frontend: adjustment form with a required reason, then check the story end to end
 
 ### Community 117 - "TASK-9.1 Backend: keep the ledger append-only in the port, the API and the database role"
-Cohesion: 0.20
-Nodes (8): SUB-9.1.1 Write a contract test: MovementRepository offers append and reads only, with no update or delete, SUB-9.1.2 Write an HTTP test: no route edits or deletes a movement, SUB-9.1.3 Write an integration test: as the app role, UPDATE and DELETE on stock_movements fail, Sub-tasks, TASK-9.1 Backend: keep the ledger append-only in the port, the API and the database role, SUB-9.2.1 Write the end-to-end test: a wrong receipt is corrected by an adjustment, and both stay in the history, Sub-tasks, TASK-9.2 Frontend: show a correction as a new movement in the history, and check it end to end
+Cohesion: 0.40
+Nodes (5): SUB-9.1.1 Write a contract test: MovementRepository offers append and reads only, with no update or delete, SUB-9.1.2 Write an HTTP test: no route edits or deletes a movement, SUB-9.1.3 Write an integration test: as the app role, UPDATE and DELETE on stock_movements fail, Sub-tasks, TASK-9.1 Backend: keep the ledger append-only in the port, the API and the database role
 
 ### Community 118 - "10. Code organisation"
 Cohesion: 0.40
 Nodes (5): 10.1 Folder structure (main paths), 10.2 Conventions, 10.3 Boundary enforcement, 10.4 Quality gates, 10. Code organisation
 
-### Community 119 - "STORY-09-cancel-before-payment-final-after-payment/TASK-9.1-backend.md"
-Cohesion: 0.15
+### Community 119 - "TASK-8.2 Frontend: record a cash, card or QR / e-wallet payment from the web till's payment panel and reload the sale before any retry"
+Cohesion: 0.17
 Nodes (10): SUB-8.2.1 Add the web record payment hook, SUB-8.2.2 Build the web payment panel, SUB-8.2.3 Write the web end-to-end test for payment, Sub-tasks, TASK-8.2 Frontend: record a cash, card or QR / e-wallet payment from the web till's payment panel and reload the sale before any retry, SUB-8.3.1 Add the tablet record payment hook, SUB-8.3.2 Build the tablet payment panel, SUB-8.3.3 Write the tablet Maestro flow for payment (+2 more)
 
-### Community 121 - "TASK-10.1 Backend: return the stored receipt of a paid sale through GET /api/sales/{saleId}/receipt, identical to the one returned at payment"
-Cohesion: 0.29
-Nodes (7): SUB-10.1.1 Write expected-failure unit tests for ShowReceipt, SUB-10.1.2 Implement Sale receipt, SUB-10.1.3 Implement ShowReceipt, SUB-10.1.4 Add the show receipt endpoint API-027, SUB-10.1.5 Test the receipt reload on PostgreSQL, Sub-tasks, TASK-10.1 Backend: return the stored receipt of a paid sale through GET /api/sales/{saleId}/receipt, identical to the one returned at payment
+### Community 121 - "ChoiceField.tsx"
+Cohesion: 0.33
+Nodes (5): Option, OTHER_VALUE, ChoiceField(), OptionList(), Props
 
 ### Community 122 - "TASK-7.3 Frontend: give, replace and remove a sale discount on the tablet till from the totals panel"
 Cohesion: 0.40
 Nodes (5): SUB-7.3.1 Add the tablet sale discount hooks, SUB-7.3.2 Build the tablet sale discount form, SUB-7.3.3 Write the tablet Maestro flow for sale discounts, Sub-tasks, TASK-7.3 Frontend: give, replace and remove a sale discount on the tablet till from the totals panel
+
+### Community 123 - "TASK-10.1 Backend: return the stored receipt of a paid sale through GET /api/sales/{saleId}/receipt, identical to the one returned at payment"
+Cohesion: 0.29
+Nodes (7): SUB-10.1.1 Write expected-failure unit tests for ShowReceipt, SUB-10.1.2 Implement Sale receipt, SUB-10.1.3 Implement ShowReceipt, SUB-10.1.4 Add the show receipt endpoint API-027, SUB-10.1.5 Test the receipt reload on PostgreSQL, Sub-tasks, TASK-10.1 Backend: return the stored receipt of a paid sale through GET /api/sales/{saleId}/receipt, identical to the one returned at payment
+
+### Community 124 - "TASK-12.2 Full stack: run the tests behind each definition-of-done item and tick it with a link to the CI run"
+Cohesion: 0.29
+Nodes (7): SUB-12.2.1 Check DOD-001 catalogue maintenance, SUB-12.2.2 Check DOD-002 ringing up and discounts, SUB-12.2.3 Check DOD-003 payment and finality, SUB-12.2.4 Check DOD-004 on-screen receipt, SUB-12.2.5 Check DOD-005 daily sales report, Sub-tasks, TASK-12.2 Full stack: run the tests behind each definition-of-done item and tick it with a link to the CI run
 
 ### Community 125 - "12. Risks and open items"
 Cohesion: 0.50
@@ -679,6 +686,10 @@ Nodes (4): 4.1 Aggregates and invariants, 4.2 Tables, 4.3 How database constrain
 ### Community 127 - "5. API"
 Cohesion: 0.50
 Nodes (4): 5.1 Conventions, 5.2 Endpoints, 5.3 Use cases, 5. API
+
+### Community 128 - "TASK-12.3 Full stack: release with every quality gate green in CI, the environment variables filled on the platform and in the Expo build profiles, and the tablet app built for internal distribution"
+Cohesion: 0.29
+Nodes (7): SUB-12.3.1 Check every quality gate in CI, SUB-12.3.2 Fill the API environment variables on the platform, SUB-12.3.3 Deploy the API with the web app and run the migrations, SUB-12.3.4 Fill the Expo build profiles and build the tablet app, SUB-12.3.5 Run the Maestro flows on the release build, Sub-tasks, TASK-12.3 Full stack: release with every quality gate green in CI, the environment variables filled on the platform and in the Expo build profiles, and the tablet app built for internal distribution
 
 ### Community 129 - "ui-wizard/README.md"
 Cohesion: 0.50
@@ -699,22 +710,22 @@ Nodes (3): 3.1 Stack, 3.2 Architecture decisions, 3. Stack and decisions
 ## Knowledge Gaps
 - **936 isolated node(s):** `FieldType`, `WizardDefinition`, `FieldBase`, `ActorId`, `DomainId` (+931 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1000 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `[[...path]]/page.tsx`, `local-fs.ts`, `answers.ts`, `[name]/actions.ts`, `ui-wizard/package.json`, `agent-step-stage.tsx`, `definitions.ts`, `FolderDialog`, `workspace-progress.tsx`, `file-tab.tsx`, `Submissions`, `running-job.tsx`, `configuration.ts`, `types.ts`, `ChecklistField.tsx`, `use-workspace-status.ts`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
-- **Why does `Submissions` connect `Submissions` to `answers.ts`, `[name]/actions.ts`, `agent-step-stage.tsx`, `questions.ts`, `step-2-architecture/output.types.ts`, `workspace-service.ts`, `types.ts`, `step-1-req-refinement/output.types.ts`?**
+- **Why does `react` connect `react` to `[[...path]]/page.tsx`, `local-fs.ts`, `ui-wizard/package.json`, `JsonView.tsx`, `Submissions`, `Markdown.tsx`, `workspace-progress.tsx`, `file-tab.tsx`, `configuration.ts`, `claude-jobs.ts`, `stage.tsx`, `dev-plan-stage.tsx`, `requirement-stage.tsx`, `FolderDialog`, `types.ts`, `ChecklistField.tsx`, `IdDetailProvider.tsx`, `answers.ts`, `useWorkspaces`, `text-form.tsx`, `JsonTree.tsx`, `ChoiceField.tsx`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **Why does `Submissions` connect `Submissions` to `answers.ts`, `[name]/actions.ts`, `requirement-stage.tsx`, `questions.ts`, `step-2-architecture/output.types.ts`, `workspace-service.ts`, `step-3-implementation-detail/output.types.ts`, `types.ts`, `step-1-req-refinement/output.types.ts`?**
   _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Why does `TASK-1.3 Full stack: lay out the folders per domain and write the api-contract schemas, the ports, and use case and adapter classes that throw NotImplementedError, wired in one composition root` connect `TASK-1.3 Full stack: lay out the folders per domain and write the api-contract schemas, the ports, and use case and adapter classes that throw NotImplementedError, wired in one composition root` to `TASK-1.4 Backend: prepare PostgreSQL with the Drizzle schema, the first migrations with their CHECK constraints, the transaction runner, the Testcontainers harness and a development seed`?**
-  _High betweenness centrality (0.007) - this node is a cross-community bridge._
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **What connects `FieldType`, `WizardDefinition`, `FieldBase` to the rest of the system?**
   _936 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `prototype.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05877742946708464 - nodes in this community are weakly interconnected._
-- **Should `[[...path]]/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06289308176100629 - nodes in this community are weakly interconnected._
 - **Should `TASK-3.1 Backend: create, rename, list and remove categories through /api/categories, refusing a name taken in any letter case and a category that still has SKUs` be split into smaller, more focused modules?**
-  _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `definitions.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.1206896551724138 - nodes in this community are weakly interconnected._

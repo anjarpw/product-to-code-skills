@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/app/workspaces/[name]/running-job.tsx": {
-    "mtime": 1796226307.5525799,
-    "seen": 1796231991.939985,
-    "ast_hash": "30b72983240c07760c690c4cd72aaa6d",
+    "mtime": 1796232587.488211,
+    "seen": 1796232613.3022182,
+    "ast_hash": "6966c8057570d69fccb5b30108bf7105",
     "semantic_hash": ""
   },
   "ui-wizard/src/app/workspaces/[name]/stages/action-goal.tsx": {
@@ -726,15 +726,15 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/claude-jobs.ts": {
-    "mtime": 1796226286.796681,
-    "seen": 1796231991.940032,
-    "ast_hash": "13c8abc32e3ab62664893b8f7531de38",
+    "mtime": 1796233329.2874973,
+    "seen": 1796233340.4736557,
+    "ast_hash": "5ef586f86210ea68c2c613525bed48a7",
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/claude-stream.ts": {
-    "mtime": 1796226286.7928803,
-    "seen": 1796231991.9400327,
-    "ast_hash": "b532b00caad3e6427ed3f5b2c4a003ca",
+    "mtime": 1796232587.4855063,
+    "seen": 1796232613.3077917,
+    "ast_hash": "fc002aec241abb42c647bb6ee2fc5db3",
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/configuration.ts": {
@@ -792,9 +792,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/read-workspace.ts": {
-    "mtime": 1796225822.605787,
-    "seen": 1796231991.9400396,
-    "ast_hash": "d9f203d8f19fb72304625950d77cdd3d",
+    "mtime": 1796233288.973554,
+    "seen": 1796233340.4745138,
+    "ast_hash": "eb1f283d90f085a0b08510da59bc027f",
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/run-command.ts": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/step-commands/workspace-status.ts": {
-    "mtime": 1796226286.7948875,
-    "seen": 1796231991.940048,
-    "ast_hash": "119942385b996f9c8ded5cd3e067bd66",
+    "mtime": 1796232587.4862049,
+    "seen": 1796232613.309763,
+    "ast_hash": "bfa2d0217024bef387bc2aaff301f88a",
     "semantic_hash": ""
   },
   "ui-wizard/src/lib/workspace-service.ts": {

@@ -27,10 +27,14 @@ const isThere = (target: string) =>
     () => false,
   );
 
-/** Entries of a folder; a folder that does not exist has none. */
+/** A run writes `<file>.meta.json` next to each file it makes: how it was made, hidden from the listings. */
+export const isMetaFile = (name: string) => name.endsWith(".meta.json");
+
+/** Entries of a folder, without meta files; a folder that does not exist has none. */
 async function entriesOf(dir: string, recursive = false) {
   try {
-    return await readdir(/*turbopackIgnore: true*/ dir, { withFileTypes: true, recursive });
+    // A run's `<file>.meta.json` records how a file was made; it is not a file of the workspace.
+    return (await readdir(/*turbopackIgnore: true*/ dir, { withFileTypes: true, recursive })).filter((entry) => !isMetaFile(entry.name));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
