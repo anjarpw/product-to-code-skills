@@ -4,6 +4,7 @@
 import type { Submissions } from "../general-questioner/question.types";
 
 export type ActorId = `ACT-${string}`;
+export type DomainId = `DOM-${string}`;
 export type EntityId = `ENT-${string}`;
 export type RequirementId = `REQ-${string}`;
 export type AcceptanceCriterionId = `ACC-${string}`;
@@ -25,6 +26,8 @@ export interface ProductRequirementDesc {
     out_of_scope: string[];
   };
   actors: Actor[];
+  /** Business areas the product splits into. One domain when the product is small. */
+  domains: Domain[];
   entities: Entity[];
   relationships: Relationship[];
   requirements: Requirement[];
@@ -48,6 +51,20 @@ export interface Actor {
   id: ActorId;
   name: string;
   goals: string[];
+}
+
+export interface Domain {
+  id: DomainId;
+  /** Named in the business's own words. */
+  name: string;
+  /** What the domain is responsible for, and what it is not. */
+  responsibility: string;
+  /** Each entity belongs to exactly one domain. */
+  entities: EntityId[];
+  /** Each requirement belongs to exactly one domain. */
+  requirements: RequirementId[];
+  /** Other domains this one depends on or exchanges data with, and why. */
+  relations: { with: DomainId; description: string }[];
 }
 
 export interface Entity {

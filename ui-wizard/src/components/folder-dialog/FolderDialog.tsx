@@ -14,10 +14,12 @@ type Props = {
   /** The chosen folder, or null when none is chosen yet. */
   value: string | null;
   onChange: (fullPath: string) => void;
+  /** Class for the button that opens the dialog. */
+  triggerClassName?: string;
 };
 
 /** A button that opens a dialog for choosing a folder on the server's machine. */
-export function FolderDialog({ value, onChange }: Props) {
+export function FolderDialog({ value, onChange, triggerClassName }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [typed, setTyped] = useState("");
   const [dirs, setDirs] = useState<DirMap>({});
@@ -84,7 +86,7 @@ export function FolderDialog({ value, onChange }: Props) {
 
   return (
     <>
-      <button type="button" onClick={open}>
+      <button type="button" className={triggerClassName} onClick={open}>
         {value ? "Change folder..." : "Choose folder..."}
       </button>
 

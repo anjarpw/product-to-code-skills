@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { FolderDialog } from "@/components/folder-dialog";
 import { useWorkspaces } from "@/lib/workspaces";
-import styles from "../../page.module.css";
+import styles from "./new-workspace.module.css";
 
 export default function NewWorkspaceForm() {
   const router = useRouter();
@@ -30,25 +30,41 @@ export default function NewWorkspaceForm() {
   return (
     <>
       {/* Outside the form: the dialog has a form of its own, and forms cannot be nested. */}
-      <div>
-        <p>1. Choose the folder</p>
-        <FolderDialog value={rootDirectory} onChange={setRootDirectory} />
-        {rootDirectory && <p>Root directory: {rootDirectory}</p>}
-      </div>
+      <section className={styles.step}>
+        <h2 className={styles.stepTitle}>
+          <span className={styles.number}>1</span>
+          Choose the folder
+        </h2>
+        <p className={styles.hint}>The project folder where the skills are installed and the outputs are written.</p>
+        <FolderDialog value={rootDirectory} onChange={setRootDirectory} triggerClassName={styles.pick} />
+        {rootDirectory && (
+          <p className={styles.chosen} title={rootDirectory}>
+            <span aria-hidden>📁</span>
+            <span className={styles.path}>{rootDirectory}</span>
+          </p>
+        )}
+      </section>
 
-      <form onSubmit={handleSubmit} className={styles.form}>
+      <form onSubmit={handleSubmit} className={styles.step}>
         <label className={styles.field}>
-          2. Workspace name (an alias for that folder)
+          <span className={styles.stepTitle}>
+            <span className={styles.number}>2</span>
+            Workspace name
+          </span>
+          <span className={styles.hint}>An alias for that folder.</span>
           <input type="text" value={name} onChange={(event) => setName(event.target.value)} required />
         </label>
-        {isTaken && <p role="alert">A workspace with this name already exists.</p>}
-        {isReserved && <p role="alert">This name is reserved. Choose another one.</p>}
-        <button type="submit" disabled={!isComplete}>
-          Save
-        </button>
+        {isTaken && <p role="alert" className={styles.error}>A workspace with this name already exists.</p>}
+        {isReserved && <p role="alert" className={styles.error}>This name is reserved. Choose another one.</p>}
+        <div className={styles.actions}>
+          <Link href="/" className={styles.cancel}>
+            Cancel
+          </Link>
+          <button type="submit" className={styles.save} disabled={!isComplete}>
+            Save
+          </button>
+        </div>
       </form>
-
-      <Link href="/">Cancel</Link>
     </>
   );
 }

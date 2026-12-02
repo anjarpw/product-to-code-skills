@@ -1,4 +1,4 @@
-import styles from "../../page.module.css";
+import styles from "./new-workspace.module.css";
 import NewWorkspaceForm from "./new-workspace-form";
 
 export default function NewWorkspacePage() {

@@ -43,6 +43,7 @@ Every ID and question key is a prefix of at least three capital letters, a hyphe
 |---|---|
 | `QRQ-` | a question of this step (`Question.key`) |
 | `ACT-` | an actor |
+| `DOM-` | a domain |
 | `ENT-` | an entity |
 | `REQ-` | a requirement |
 | `ACC-` | an acceptance criterion |
@@ -55,20 +56,22 @@ These are shared knowledge docs in `.claude/doc/`, next to the skills. Read only
 | Document | Sections | Use them for |
 |---|---|---|
 | `${CLAUDE_SKILL_DIR}/../../doc/domain-driven-design.md` | 3.1 Ubiquitous language | Naming actors, entities and attributes in the business's own words |
+| `${CLAUDE_SKILL_DIR}/../../doc/domain-driven-design.md` | 3.3-3.5 Bounded context, context map, subdomains | Splitting the product into domains: where the language changes, who owns which entities, how domains relate |
 | `${CLAUDE_SKILL_DIR}/../../doc/domain-driven-design.md` | 3.9-3.12 Entity, value object, aggregate, invariants | The entity model: identity, attributes, states and the rules that must always hold |
 
 ## Steps
 
 ### Phase A: ask
 A1. Read the PRD, and every earlier A and B file. Check the PRD hash against `source.sha256` of an existing output, if any.
-A2. Extract, in your head, the summary, actors, entities and relationships, business rules, requirements, acceptance criteria and non-functional needs. Cover failure and edge cases, not only the happy path. Note every gap and contradiction.
+A2. Extract, in your head, the summary, actors, domains, entities and relationships, business rules, requirements, acceptance criteria and non-functional needs. Cover failure and edge cases, not only the happy path. Note every gap and contradiction.
+A2b. Look for domain boundaries: groups of entities and requirements that use their own words, change for different reasons, or are owned by different people (for example catalogue, inventory, billing). Always ask the user about the split, with one question about domains (weight 0.8): propose the split you found as a `choice` (for example "one domain" or "split into A, B and C") with `allowOther`, and say why it matters (it shapes the module and layer structure in step 2). Ask it once; skip it only when the PRD already names the domains. Do not split a small, single-purpose product: one domain is a valid answer.
 A3. Turn the gaps into questions (`Question[]`): a `key` such as `QRQ-001`, a `prompt` that says what you noticed and why it matters, a `weight` (0 to 1: 1 when the answer would change the entity model or scope, 0.2 for a detail) and `fields` that say how to answer. Prefer a `choice` with `allowOther`. Heaviest first; ask nothing the PRD already answers. From the second time on, read the answers first as the general-questioner skill describes and ask only what is still open: an `INVALID` answer, a question of weight 0.8 or more that is `NEED_ELABORATION` or `UNANSWERED`, or a gap the answers opened. Write the array to `.aicontext/S1<nn>A-req-refinement-wizard-questions.json` and stop. Write no other file. When nothing more needs asking, go on to Phase C instead.
 
 ### Phase C: complete
 C1. Extract the content as in step A2, and apply the answers: write what the user concluded into the matching requirement, constraint or assumption. Mark any criterion you added as `"origin": "inferred"`.
 C2. If the output file already exists, summarize what would change and ask before overwriting (ui-wizard asks for you). Keep existing IDs stable and never reuse a removed ID.
 C3. Write the JSON. Record the PRD hash (`sha256sum` or `shasum -a 256`). `assessmentResults` holds every Submission of every round, each with its `round`; `openQuestions` holds the ones that are not `CONCLUDED`, plus every question in an A file that has no Submission, as `UNANSWERED` with its fields kept and marked `"skipped": true`. Most questions should end `CONCLUDED`; leave one at `NEED_ELABORATION` only when it is not urgent (a low weight, and nothing else waits on it).
-C4. Verify: the file parses; every requirement has a `story` in the pattern above and at least one acceptance criterion; every referenced ID exists. Report counts and list the open questions, heaviest first. Suggest `/step-2-architecture` next.
+C4. Verify: the file parses; every entity and every requirement is in exactly one domain, and every domain relation points to an existing domain; every requirement has a `story` in the pattern above and at least one acceptance criterion; every referenced ID exists. Report counts and list the open questions, heaviest first. Suggest `/step-2-architecture` next.
 
 ## Example
 For a worked example, see [examples/prd.md](examples/prd.md) (the input) and [examples/S103C-req-refinement-prd.json](examples/S103C-req-refinement-prd.json) (the output). It shows the expected level of detail, including inferred edge cases and open questions. [examples/S101A-req-refinement-wizard-questions.json](examples/S101A-req-refinement-wizard-questions.json) shows the questions (A) and [examples/S102B-req-refinement-wizard-submissions.json](examples/S102B-req-refinement-wizard-submissions.json) the answers (B). The example is illustrative: never copy its content into a real output.

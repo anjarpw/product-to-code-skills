@@ -159,6 +159,9 @@ function checkSteps(snapshot: WorkspaceSnapshot): StepStatus[] {
   });
 }
 
+/** The step 4 deliverables that step 5 reads. */
+const STEP_5_NEEDS: DeliverableKey[] = ["api-contract", "migrations"];
+
 const SQL_DATABASE = /postgres|mysql|maria|sqlite|sql ?server|mssql|oracle/i;
 const nonEmpty = (value: unknown) => Array.isArray(value) && value.length > 0;
 
@@ -204,7 +207,10 @@ export function checkWorkspace(snapshot: WorkspaceSnapshot): WorkspaceStatus {
     steps,
     step4: { isUnlocked: areStepsDone, deliverables, files: snapshot.deliverables },
     step5: {
-      isUnlocked: areStepsDone && deliverables.every((deliverable) => deliverable.state !== "missing"),
+      // Step 5 reads only the API contract and the migrations from step 4; the other deliverables are optional.
+      isUnlocked:
+        areStepsDone &&
+        deliverables.every((deliverable) => !STEP_5_NEEDS.includes(deliverable.key) || deliverable.state !== "missing"),
       isDone: namesOf(snapshot.devPlan).includes("index.md"),
       files: snapshot.devPlan,
     },

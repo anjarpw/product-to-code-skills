@@ -1,101 +1,202 @@
 # product-to-code-skills
 
-Turn a product requirement document (PRD) into a technical design, and then into deliverables, grounded in Clean Code, Clean Architecture and Domain-Driven Design.
+## 1. Goal
 
-## What's in this repository
+Turn a product requirement document (PRD) into a development-ready package: a refined requirement model, an architecture, library and convention choices, deliverables (migrations, API contract, prototype, refined PRD, TRD) and a development plan of small, one-commit sub-tasks. The design follows Clean Code, Clean Architecture and Domain-Driven Design.
 
+Claude does the thinking, but you make every decision that is expensive to reverse. Each step asks you questions written from what it found, records your answers, and saves its result as files in `.aicontext/`, where the next step, your team and your tools can read them. You can drive it from the terminal, or through a local web page (the UI wizard) that shows each set of questions as a form.
+
+<!-- Screenshots: add here -->
+
+## 2. Structure
+
+Three parts work together: **Skills** (the instructions for each step), the **MCP server** (preset options for stacks, libraries and scaffolds) and **`.aicontext/`** (the files every step reads and writes).
+
+```mermaid
+flowchart LR
+    subgraph Claude["Claude Code (started in agents/)"]
+        C[Claude]
+    end
+    C <--> MCP["MCP server<br/>cleancode<br/>(options, scaffolds)"]
+    C <--> SK["Skills<br/>step-1 ... step-5<br/>(agents/.claude/skills)"]
+    C <--> AC[(".aicontext/<br/>JSON, Markdown, SQL, HTML")]
 ```
-product-to-code-skills/
-├── agents/               # where you work: start Claude Code here
-│   ├── .claude/
-│   │   ├── skills/       # 1. the skills
-│   │   ├── doc/          # 2. shared knowledge the skills reference
-│   │   ├── rules/        # short always-on rules
-│   │   ├── commands/     # /complete-sub-task, /run-pipeline
-│   │   ├── agents/       # read-only reviewers
-│   │   └── settings.json # denies reading .env and key files
-│   └── sample-outcomes/  # 3. what the skills produce, for a sample PRD
-├── mcp/                  # 4. standalone MCP server
-└── ui-wizard/            # local web page: pick a project, install .claude, see step status, read .aicontext
+
+With the UI wizard, the wizard sits in front of Claude and moves the files between you and Claude:
+
+```mermaid
+flowchart LR
+    U([User]) <--> W["UI wizard<br/>(local web page)"]
+    W -- "runs claude -p" --> C[Claude]
+    C -- "follows" --> S[Skill]
+    S -- "generates" --> A[(".aicontext/")]
+    A -- "questions, results" --> W
+    W -- "your answers" --> A
 ```
 
-| Part | Where | What it is |
+## 3. How to
+
+### a. Run the MCP server
+
+Optional: without it, the skills use the model's own knowledge for stack and library options and say so.
+
+```bash
+cd mcp/cleancode
+npm start            # Node.js 22.6 or later; leave it running
+```
+
+It listens on `http://127.0.0.1:3333/mcp`. Then start Claude Code in `agents/`, approve the `cleancode` server, and run `/mcp`: it should show 11 tools.
+
+```bash
+cd agents
+claude
+```
+
+Put a PRD in `agents/` and run the steps in order: `/step-1-req-refinement docs/prd.md`, `/step-2-architecture`, `/step-3-implementation-detail`, `/step-4-deliverables`, `/step-5-dev-plan`. Outputs go to `agents/.aicontext/`. Stdio, Docker, tools and troubleshooting: [server README](mcp/cleancode/README.md).
+
+### b. Run the UI wizard
+
+Needs Node.js and the `claude` CLI on your PATH. Start the MCP server first (above) if you want its options.
+
+```bash
+cd ui-wizard
+npm install          # first time only
+npm run dev          # http://127.0.0.1:3000
+```
+
+1. Open the page and create a workspace: pick your project folder.
+2. If `.claude/` or `.aicontext/` is missing, press **Create the folders**: the wizard installs the skills into your project.
+3. Paste your PRD, then work through the steps. Each time Claude has questions, the wizard shows a form; your answers are saved and Claude is run again, until the step is complete.
+4. Step 4 is a checklist of deliverables you generate one by one; step 5 builds the plan. Every output can be read in the page.
+
+The wizard binds to `127.0.0.1` only. It is a work in progress.
+
+## 4. Skills
+
+| Step | Skill | One line |
 |---|---|---|
-| **1. Skills** | [`agents/.claude/skills/`](agents/.claude/skills/) | A five-step pipeline: PRD, then architecture, then implementation guideline, then deliverables, then a development plan. Each step asks the decisions that matter; steps 1-3 write a JSON file the next step reads. |
-| **2. Shared knowledge** | [`agents/.claude/doc/`](agents/.claude/doc/) | Clean Code, Clean Architecture and DDD: 20 points each, with do's and don'ts. Steps 1-3 reference specific sections; the docs also stand alone as a reading guide. |
-| **3. Sample outcomes** | [`agents/sample-outcomes/`](agents/sample-outcomes/) | The skills' full output for a sample inventory PRD: the three step files, migrations, API contracts, a clickable prototype, a refined PRD, a technical requirement document, and a development plan with its Jira import. |
-| **4. Standalone MCP server** | [`mcp/cleancode/`](mcp/cleancode/) | `cleancode`: preset languages, frameworks, libraries, external managed services and scaffolds. The skills use it when present, and any MCP client can use it on its own. |
+| 1 | `/step-1-req-refinement <prd>` | PRD to a clean requirement model: actors, entities, stories, Given-When-Then, definition of done. No technology. |
+| 2 | `/step-2-architecture` | Asks the stack and structure questions, then designs layers, use cases, data model, API contract and security. |
+| 3 | `/step-3-implementation-detail` | Chooses libraries, scaffold, conventions and quality gates inside the architecture. |
+| 4 | `/step-4-deliverables [what]` | Generates migrations, API contract, prototype, refined PRD and TRD. |
+| 5 | `/step-5-dev-plan [scope]` | Breaks the design into Epic, Stories, Tasks and one-commit Sub-tasks, plus a Jira CSV. |
+| - | `general-questioner` | Helper: writes the questions (choice, scale, text, checklist...) and reads the answers back. Used by steps 1 to 3. |
 
-Parts 1 and 2 together are the Claude configuration: copy `agents/.claude/` into any project to use them there. The rules, commands, agents and settings in the same folder are described in [Rules, commands and agents](#rules-commands-and-agents).
+Also in `agents/.claude/`: `doc/` (Clean Code, Clean Architecture, DDD guides), `rules/`, `commands/` (`/run-pipeline`, `/complete-sub-task`) and `agents/` (read-only reviewers). See [Reference](#reference).
 
-New here? Read the [sample outcomes](#3-sample-outcomes) first to see what the pipeline produces, then follow the [quick start](#quick-start).
+## 5. Skills in detail
 
-## Quick start
+**Actors**: **User**; **UI wizard** (shows forms, saves answers; optional); **Claude** (follows the skill); **MCP** (the `cleancode` server); **Web** (web search); **Files** (`.aicontext/`).
 
-1. Start the MCP server in its own terminal and leave it running (Node.js 22.6 or later). This is optional: the skills work without the server.
-   ```bash
-   cd mcp/cleancode
-   npm start
-   ```
-2. Start Claude Code in `agents/`, where the skills and the MCP config are:
-   ```bash
-   cd agents
-   claude
-   ```
-   Approve the `cleancode` server if asked, then run `/mcp` to check that it shows 11 tools. If you skip this step, steps 2 and 3 still run, but they tell you that options and scaffolds come from the model's own knowledge instead of the server.
-3. Put a PRD in `agents/`, for example `docs/prd.md`, and run the step commands in order:
-   ```
-   /step-1-req-refinement docs/prd.md
-   /step-2-architecture
-   /step-3-implementation-detail
-   /step-4-deliverables
-   /step-5-dev-plan
-   ```
+**The loop (steps 1 to 3).** Files are named `S<step><nn><A|B|C>-...json`. **A** = questions (written by Claude), **B** = answers (written by the UI wizard, or by Claude from your chat replies), **C** = the result (written by Claude). A and B repeat until nothing more needs asking; C comes once.
 
-Outputs go to `agents/.aicontext/`.
+### Step 1: requirement refinement
+
+```mermaid
+flowchart LR
+    U([User]) -- "PRD" --> W[UI wizard]
+    W -- "S0-requirement.md" --> C[Claude + step-1]
+    C -- "S1..A questions" --> W
+    W -- "form" --> U
+    U -- "answers" --> W
+    W -- "S1..B submissions" --> C
+    C -- "S1..C prd.json" --> F[(.aicontext)]
+```
+
+| Step | Input | Process | Output | Done by | Used for | Output goes to |
+|---|---|---|---|---|---|---|
+| Provide the PRD | The PRD text or file | Manual: paste or point to it | `S0-requirement.md` | User, UI wizard | Source of truth for the step | Claude |
+| Find gaps (A) | PRD, earlier B files | Automatic: read the PRD, extract actors, entities and rules, turn gaps and contradictions into weighted questions | `S1nnA-...-wizard-questions.json` | Claude | Asking only what the PRD does not answer | UI wizard, then User |
+| Answer | The questions | Answering questions | `S1nnB-...-wizard-submissions.json` | User, via UI wizard | Settling scope and entity model | Claude (next run) |
+| Repeat | B files | Automatic: ask again only for invalid, vague or heavy open answers | More A and B files | Claude, User | Closing gaps | Claude |
+| Complete (C) | PRD, all B files | Automatic: write summary, actors, entities, requirements with stories, Given-When-Then, NFRs, definition of done, assumptions, open questions | `S1nnC-req-refinement-prd.json` | Claude | The requirement model | Steps 2 to 5; the team |
+
+### Step 2: architecture
+
+```mermaid
+flowchart LR
+    F1[(S1 C file)] --> C[Claude + step-2]
+    C <-- "stack options" --> M[MCP]
+    C -- "A questions" --> W[UI wizard]
+    W <--> U([User])
+    W -- "B answers" --> C
+    C -- "S2..C design.json" --> F2[(.aicontext)]
+```
+
+| Step | Input | Process | Output | Done by | Used for | Output goes to |
+|---|---|---|---|---|---|---|
+| Check inputs | S1 C file, existing code | Automatic: verify the hash, carry over architecture-relevant open questions, inspect the code | Warnings | Claude | Catching stale input | User |
+| Get options | Topic (frontend, backend, database, services) | Automatic: call the MCP tools (or fall back to model knowledge and say so) | Option lists | Claude, MCP | Offering real choices | Claude |
+| Ask (A) | Requirements, options, answers so far | Automatic: write questions with a recommendation citing REQ and NFR IDs: scope, frontend, backend, communication, cache, databases, auth, deployment, code structure, managed services | `S2nnA-...-wizard-questions.json` | Claude | Decisions that are expensive to reverse | UI wizard, then User |
+| Answer | The questions | Answering questions | `S2nnB-...-wizard-submissions.json` | User, via UI wizard | Recording each decision with tags | Claude |
+| Complete (C) | S1 C file, all B files | Automatic: design layers, use cases, data model, API contract, security, decisions (ADRs) | `S2nnC-architecture-design.json` | Claude | The architecture | Steps 3 to 5; developers |
+
+### Step 3: implementation detail
+
+```mermaid
+flowchart LR
+    F[(S1 + S2 C files)] --> C[Claude + step-3]
+    C <-- "libraries, scaffolds" --> M[MCP]
+    C -- "A: one question per aspect" --> W[UI wizard]
+    W <--> U([User])
+    W -- "B choices" --> C
+    C <-- "validate each choice" --> Web[Web search]
+    C -- "S3..C guideline.json" --> O[(.aicontext)]
+```
+
+| Step | Input | Process | Output | Done by | Used for | Output goes to |
+|---|---|---|---|---|---|---|
+| Derive aspects | S1 and S2 C files | Automatic: list what the design needs (ORM, validation, auth, testing, SDK per service...) and ask the user to remove or add | A checklist question | Claude | Not missing a concern | User |
+| Get options | Aspect, language, framework, service | Automatic: MCP library lookup, filtered to fit the architecture; existing manifest wins | Candidates with a recommendation | Claude, MCP | Offering real choices | User |
+| Choose | One question per aspect and one for the scaffold | Answering questions | `S3nnB-...-wizard-submissions.json` | User, via UI wizard | Picking libraries and scaffold | Claude |
+| Validate | Each chosen library | Automatic: web search for version, maintenance, advisories, license, compatibility; ask again if it fails | Follow-up questions, if any | Claude, Web | Not adopting a dead or unsafe library | User |
+| Complete (C) | All choices | Automatic: pick the folder structure (MCP scaffold), write conventions citing the concept docs, integration of each service, quality gates | `S3nnC-implementation-detail-guideline.json` | Claude | Coding standards | Step 5; developers; reviewers |
+
+### Step 4: deliverables
+
+```mermaid
+flowchart LR
+    F[(S1 to S3 C files)] --> C[Claude + step-4]
+    C -- "which ones? format?" --> U([User])
+    U -- "choices" --> C
+    C -- "forks one subagent each" --> G["Generators:<br/>migrations, api-contract,<br/>prototype, refined-prd, trd"]
+    G --> O[(.aicontext/step-4-deliverables)]
+```
+
+| Step | Input | Process | Output | Done by | Used for | Output goes to |
+|---|---|---|---|---|---|---|
+| Check inputs | S1 to S3 C files | Automatic: check each deliverable's inputs and the hash chain | Warnings, what applies | Claude | Avoiding stale output | User |
+| Choose | Applicable deliverables | Answering questions: which documents, API format, SQL dialect, prototype script | Choices passed as arguments | User | Settling every choice up front, since generators cannot ask | Generators |
+| Migrations | S1, S2 | Automatic | `migrations/<dialect>/` (up, down, seed) | Generator subagent | Creating the database | Developers, DBAs |
+| API contract | S1, S2 | Automatic | `api/openapi.yaml`, `swagger.yaml`, Postman collection | Generator subagent | Agreeing on the API | Frontend and backend developers, testers |
+| Prototype | S1, S2 | Automatic | `prototype/index.html` and one page per screen | Generator subagent | Showing screens with dummy data | Stakeholders, frontend developers |
+| Refined PRD | S1 | Automatic | `prd-refined.md` | Generator subagent | A readable requirement document with no technology | Business stakeholders |
+| TRD | S1 to S3 | Automatic | `trd.md` | Generator subagent | One document of every technical decision | Development team |
+| Report | Generator results | Automatic | Table of files, checks, open issues | Claude | Seeing gaps the design had | User |
+
+### Step 5: development plan
+
+```mermaid
+flowchart LR
+    F[(S1 to S3 C files<br/>+ step-4 outputs)] --> C[Claude + step-5]
+    C --> P[(.aicontext/step-5-dev-plan)]
+    P --> D([Developer])
+    D -- "complete SUB-x.y.z" --> C2[Claude: /complete-sub-task]
+    P --> J[Jira import]
+```
+
+| Step | Input | Process | Output | Done by | Used for | Output goes to |
+|---|---|---|---|---|---|---|
+| Check inputs | S1 to S3 C files, step 4 outputs | Automatic: verify they exist and are not stale | Warnings | Claude | Planning on current design | User |
+| Build hierarchy | Requirements, use cases, decisions | Automatic: Epic; a Story per requirement (its step 1 story, word for word) plus Setup and Release readiness; Tasks (usually backend and frontend) | Plan structure | Claude | Tracing every requirement to work | Developers |
+| Split into sub-tasks | Tasks | Automatic: one commit each, contracts first, tests before code as expected failures, checks commit evidence | `TASK-<n>.<m>-*.md` per task | Claude | Small, reviewable, always-green commits | Developers, reviewers |
+| Check coverage | The plan, the design | Automatic: every requirement, endpoint, table, DTO, NFR and decision traced; gaps listed as open issues | `index.md` | Claude | Proving nothing is missed | Team lead |
+| Export | The plan | Automatic: one CSV row per epic, story and sub-task | `jira-import.csv` | Claude | Importing into Jira | Project manager |
+| Execute | One sub-task ID | `/complete-sub-task SUB-4.1.3`: do it, run gates and reviewer, stop before commit | Code changes | Claude, reviewer agent | Building the product | Developer |
 
 ---
 
-## Local web page (work in progress)
-
-[`ui-wizard/`](ui-wizard/) is a dependency-free Node page (`cd ui-wizard && npm start`) that installs the `.claude` folder into a project, shows which steps are up to date by comparing the recorded hashes, and renders everything in `.aicontext/`. It does not run Claude yet.
-
-## 1. Skills
-
-```
-PRD
- └─ /step-1-req-refinement <path-to-prd>   → .aicontext/S1*C-req-refinement-prd.json
-     └─ /step-2-architecture          → .aicontext/S2*C-architecture-design.json
-         └─ /step-3-implementation-detail → .aicontext/S3*C-implementation-detail-guideline.json
-             └─ /step-4-deliverables        → .aicontext/step-4-deliverables/  (what you choose)
-                 └─ /step-5-dev-plan → .aicontext/step-5-dev-plan/  (one file per task, plus a Jira CSV)
-```
-
-| Step | Command | What it does |
-|---|---|---|
-| 1 | `/step-1-req-refinement <path>` | Summary, actors, entity model, requirements as Given-When-Then, definition of done, open questions. No technology yet. |
-| 2 | `/step-2-architecture` | Asks questions written from what it found (scope, stack, storage, auth, structure, repo layout, external managed services), records each answer with tags, then designs layers, use cases, data model, API contract and security. |
-| 3 | `/step-3-implementation-detail` | For each aspect the design needs (ORM, validation, state, a service's SDK, ...), offers options, lets you choose, checks the choice with a web search, then records how each managed service is integrated, picks a scaffold, and writes conventions and quality gates. |
-| 4 | `/step-4-deliverables [what]` | Asks which deliverables you want, then runs one generator skill per deliverable. |
-| 5 | `/step-5-dev-plan [scope]` | Breaks the design into an Epic; Stories, one per requirement, each with its story from step 1; Tasks, the main idea for meeting each goal, usually one backend and one frontend; and Sub-tasks, atomic operations of one commit each, test first and inside out. Every sub-task is one small commit that compiles and passes the tests, with a What to do description you can hand to Claude ("complete SUB-4.1.3"). Writes one Markdown file per task and a CSV for Jira's importer. |
-
-Each output records the hash of the file it was built from, so a later step can tell when an earlier one is out of date. Re-run the earlier step when it warns you.
-
-**What each skill folder holds.** `SKILL.md` (the instructions), and for steps 1-3 also `output.types.ts` (the exact shape of the JSON it writes) and `examples/` (a sample output, and for steps 2-3 a walkthrough of the questions and tool calls). Step 5 writes Markdown, so its folder has `format.md` (the layout of the plan files and the CSV columns) instead of a type file.
-
-### Step 4 deliverables
-
-`/step-4-deliverables` asks every question up front, then runs each generator as a forked subagent. The generators cannot ask questions, so they get their choices as arguments.
-
-| Deliverable | Skill | Output in `.aicontext/step-4-deliverables/` |
-|---|---|---|
-| SQL migrations, DDL and DML, up and down | `step-4-deliverables-migrations <dialect>` | `migrations/<dialect>/` |
-| API contract | `step-4-deliverables-api-contract <openapi\|swagger\|postman\|all>` | `api/openapi.yaml`, `api/swagger.yaml`, `api/*.postman_collection.json` |
-| Prototype: HTML pages, dummy data, tooltips for each server call | `step-4-deliverables-prototype <external\|inline>` | `prototype/index.html` and one page per screen |
-| Refined PRD | `step-4-deliverables-refined-prd` | `prd-refined.md` |
-| Technical requirement document | `step-4-deliverables-trd` | `trd.md` |
-
-Examples: `/step-4-deliverables` asks everything; `/step-4-deliverables api-contract postman` only makes the Postman collection. Generated files never change the step 1-3 files or your code.
+## Reference
 
 ### Rules, commands and agents
 
@@ -114,9 +215,7 @@ The steps themselves stay as skills, because a skill is already a slash command.
 
 The skills are project-level, so they load only when Claude Code starts in `agents/`. To use them in another project, copy `agents/.claude/skills/` and `agents/.claude/doc/` into that project's `.claude/`, plus `rules/`, `commands/` and `agents/` if you want them. If the project already has a `.claude/settings.json`, merge the `deny` list from ours into it; do not overwrite it, or into `~/.claude/` to use them everywhere. Copy all ten skill folders together, because steps 2 to 5 read the type files in the other skills' folders, and steps 1-3 and 5 read the concept docs at `../../doc/` from their own folder. Without the docs, the skills continue without them.
 
----
-
-## 2. Shared knowledge: Clean Code, Clean Architecture and DDD
+## Shared knowledge: Clean Code, Clean Architecture and DDD
 
 These docs live in `agents/.claude/doc/`, next to the skills, so they travel with them.
 
@@ -149,7 +248,7 @@ They support each other: DDD's domain model sits in Clean Architecture's inner c
 
 ---
 
-## 3. Sample outcomes
+## Sample outcomes
 
 [`agents/sample-outcomes/`](agents/sample-outcomes/) is laid out like a project that ran the skills: its input PRD is in `docs/prd.md` and the output is in `.aicontext/`. The PRD describes an inventory system with SKUs, several warehouses, stock in and out, transfers and count adjustments.
 
@@ -175,7 +274,7 @@ The step 1-3 files are the same as the skills' own examples. Running the skills 
 
 ---
 
-## 4. Standalone MCP server: cleancode
+## Standalone MCP server: cleancode
 
 [`mcp/cleancode/`](mcp/cleancode/) is a dependency-free MCP server in TypeScript, run locally over HTTP at `http://127.0.0.1:3333/mcp` (stdio and Docker still work). It serves preset choices from data files you edit and share: `options.json` (languages, frameworks, libraries, external managed services, databases), `catalog.json` (the scaffolds to search) and `scaffolds/` (one YAML folder tree per scaffold, 12 so far). The skills call it when it is available and fall back to their own suggestions when it is not.
 
@@ -197,7 +296,7 @@ Registration is in [`agents/.mcp.json`](agents/.mcp.json), which Claude Code loa
 ```
 product-to-code-skills/
 ├── README.md
-├── ui-wizard/                                    # local web UI (milestone 1), see its README
+├── ui-wizard/                                    # local web UI: runs the skills through forms
 ├── mcp/                                          # 4. standalone MCP server
 │   └── cleancode/
 │       ├── README.md                             # how to run, use and extend the server
@@ -213,7 +312,7 @@ product-to-code-skills/
     │   ├── commands/                             # complete-sub-task.md, run-pipeline.md
     │   ├── agents/                               # code-review.md, plan-checker.md, deliverable-reviewer.md
     │   ├── settings.json                         # denies reading .env, keys and secrets/
-    │   ├── doc/                                  # 2. shared knowledge the skills reference
+    │   ├── doc/                                  # shared knowledge the skills reference
     │   │   ├── clean-code.md
     │   │   ├── clean-architecture.md
     │   │   └── domain-driven-design.md

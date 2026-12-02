@@ -292,18 +292,22 @@ export type Step4Choice = {
  * which a bare "Edit" did not.
  */
 export function generateStep4Command(choice: Step4Choice, files: string[], options: CommandOptions = {}): ClaudeArgs {
-  const needed: [StepNumber, string][] = [
-    [1, "PRD output"],
-    [2, "architecture design"],
-    [3, "technical guideline"],
-  ];
-  const inputLines = needed.map(([step, label]) => `${label}: .aicontext/${find(step, "C", files)}`);
+  // Each generator reads only what it needs, so the run does not carry the other step files.
+  const labels: Record<StepNumber, string> = { 1: "PRD output", 2: "architecture design", 3: "technical guideline" };
+  const needed: Record<Step4Deliverable, StepNumber[]> = {
+    migrations: [2, 3],
+    "api-contract": [2],
+    prototype: [2],
+    "refined-prd": [1],
+    trd: [2, 3],
+  };
+  const inputLines = needed[choice.deliverable].map((step) => `${labels[step]}: .aicontext/${find(step, "C", files)}`);
 
   const skillArguments = [choice.deliverable, choice.dialect, choice.apiFormat].filter(Boolean).join(" ");
   const query = [
     `/step-4-deliverables ${skillArguments}`,
     `Generate this one deliverable. Everything is chosen in the arguments above; use the skill's recommended default for anything still open.`,
-    `Check the hash chain between the input files first and stop with the error reply if it is broken.`,
+    `If you were given more than one input file, check the hash chain between them first and stop with the error reply if it is broken.`,
     `Reply with only this JSON on one line: {"done":"<file or folder you wrote>"}, or {"error":"<reason>"} if you wrote nothing.`,
     ``,
     ...inputLines,

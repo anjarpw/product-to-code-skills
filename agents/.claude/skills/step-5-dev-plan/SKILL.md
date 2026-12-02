@@ -6,7 +6,7 @@ argument-hint: "[scope: must | must-should | all] [no-csv]"
 
 # Build the development plan
 
-Input: `.aicontext/S1*C-req-refinement-prd.json`, `.aicontext/S2*C-architecture-design.json` and `.aicontext/S3*C-implementation-detail-guideline.json` (all required), and `.aicontext/step-4-deliverables/` if present. Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-1-req-refinement/`, `../step-2-architecture/` and `../step-3-implementation-detail/`.
+Input: `.aicontext/S1*C-req-refinement-prd.json`, `.aicontext/S2*C-architecture-design.json` and `.aicontext/S3*C-implementation-detail-guideline.json` (all required), and from `.aicontext/step-4-deliverables/` the API contract and the migrations (required when they apply). Read no other step 4 file: not the prototype, the refined PRD or the TRD. Shapes: the `output.types.ts` files in `${CLAUDE_SKILL_DIR}/../step-1-req-refinement/`, `../step-2-architecture/` and `../step-3-implementation-detail/`.
 Output: the folder `.aicontext/step-5-dev-plan/`:
 ```
 .aicontext/step-5-dev-plan/
@@ -58,7 +58,7 @@ Every sub-task:
 - Has a **What to do** description of one or two paragraphs, written so that someone, or Claude, can do the sub-task from it alone. It names the files to change, what to put in them, the design items involved with their actual values (the Given-When-Then of each criterion, the error codes with their status, the field names), how to check it, and what is out of scope for this commit.
 - Has a `Refs` line: the path up the hierarchy first (`EPIC-1 › STORY-5 › TASK-5.1`), then every design ID it implements or checks (`ACC-`, `ENT-`, `API-`, `ADR-`, `CONV-`, `NFR-`, `DOD-`, table names, DTO names).
 - Has a `Where` line with the files or folders it touches, taken from `folder_structure` in step 3, a `Done when` line with a check someone else can run, and a `Commit` line with the commit message: `SUB-<n>.<m>.<k>: <short imperative summary>`.
-- Points to a step 4 file when one exists: the migration, the OpenAPI operation, the prototype page.
+- Points to a step 4 file when one exists: the migration or the OpenAPI operation.
 - Says `Blocked by OI-<n>` when it waits on an open issue. Open issues are the `openQuestions` of steps 1 to 3 with weight 0.8 or more, unverified libraries from step 3, and gaps you find while planning, such as a screen that needs an endpoint the design does not have. Number them `OI-1`, `OI-2`, and so on.
 
 ### Setup story
@@ -84,14 +84,14 @@ Test first, then inside out. Use these sub-tasks in this order. Omit a sub-task 
 
 **Frontend task**
 8. **Frontend data.** The API client call and the query or mutation hook.
-9. **Frontend screen.** One sub-task per screen, with its component tests, following the prototype page if there is one.
+9. **Frontend screen.** One sub-task per screen, with its component tests, following the API contract's response shapes.
 10. **End-to-end test.** An end-to-end test of the story's main acceptance criteria. It is the last sub-task of the story's last task, or of the backend task when there is no frontend.
 
 ### Release readiness story
 One task for non-functional requirements, with a sub-task per `NFR-` that says how it is checked. One task for the definition of done, with a sub-task per `DOD-` that runs its `verified_by` criteria. A last task for the release: run every quality gate in CI, and fill the environment variables.
 
 ## Steps
-1. **Check the inputs.** Read the three JSON files. Check the hash chain: step 2 `input.sha256` must match step 1, and step 3 `input.sha256` must match step 2. If it breaks, warn that the plan would be built on stale inputs and ask whether to continue. List the step 4 deliverables you found.
+1. **Check the inputs.** Read the three JSON files. Check the hash chain: step 2 `input.sha256` must match step 1, and step 3 `input.sha256` must match step 2. If it breaks, warn that the plan would be built on stale inputs and ask whether to continue. Then check step 4: `api/` must hold a contract when step 2 `api` is not empty, and `migrations/` must hold SQL files when `stack.databases` has a SQL database. If one is missing, stop and tell the user to run `/step-4-deliverables api-contract` or `/step-4-deliverables migrations`. Do not ask for the other deliverables.
 2. **Choose.** Take the options from `$ARGUMENTS`. Otherwise ask only what is open, in one AskUserQuestion call:
    - **Scope,** only when requirements have different priorities: Must only / Must and Should / All. Stories outside the scope are listed under "Not planned", never dropped silently.
    - **Overwrite,** only when the output exists: replace it, keeping IDs stable, or stop.

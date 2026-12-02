@@ -1,0 +1,152 @@
+.page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.container {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.container h1 {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid #8884;
+  border-radius: 12px;
+  background: #88888410;
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.number {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 13px;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.hint {
+  font-size: 13px;
+  opacity: 0.65;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field input {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid #8888;
+  border-radius: 8px;
+  color: inherit;
+  background: var(--background);
+}
+
+.field input:focus-visible,
+.pick:focus-visible,
+.save:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.pick {
+  align-self: flex-start;
+  font: inherit;
+  cursor: pointer;
+  padding: 9px 14px;
+  border: 1px dashed #888;
+  border-radius: 8px;
+  color: inherit;
+  background: var(--background);
+}
+
+.pick:hover {
+  border-style: solid;
+  border-color: var(--foreground);
+}
+
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #22c55e1f;
+  border: 1px solid #22c55e66;
+}
+
+.path {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* Shows the end of a long path, where the folder name is. */
+  direction: rtl;
+  text-align: left;
+}
+
+.error {
+  font-size: 13px;
+  color: #ef4444;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.cancel {
+  padding: 9px 14px;
+  border-radius: 8px;
+  opacity: 0.75;
+}
+
+.cancel:hover {
+  opacity: 1;
+  background: #8882;
+}
+
+.save {
+  font: inherit;
+  cursor: pointer;
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.save:disabled {
+  cursor: default;
+  opacity: 0.35;
+}

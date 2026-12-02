@@ -13,6 +13,7 @@ A prefix of at least three capital letters, a hyphen and a three-digit number, s
 |---|---|
 | `QRQ-` | question |
 | `ACT-` | actor |
+| `DOM-` | domain |
 | `ENT-` | entity |
 | `REQ-` | requirement |
 | `ACC-` | acceptance criterion |
