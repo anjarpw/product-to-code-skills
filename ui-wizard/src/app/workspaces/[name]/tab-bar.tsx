@@ -1,6 +1,6 @@
 import Image from "next/image";
 import pin from "@/assets/icons/pin.svg";
-import { isSkillTab, skillOf } from "./open-tab";
+import { claudePathOf, isClaudeTab, skillOfPath } from "./open-tab";
 import styles from "./workspace.module.css";
 
 type Props = {
@@ -23,7 +23,8 @@ export default function TabBar({ files, active, onSelect, onClose }: Props) {
       </span>
 
       {files.map((filePath) => {
-        const name = isSkillTab(filePath) ? `SKILL.md (${skillOf(filePath).replace(/^step-/, "")})` : filePath.split("/").pop();
+        const skill = isClaudeTab(filePath) ? skillOfPath(claudePathOf(filePath)) : null;
+        const name = skill ? `SKILL.md (${skill.replace(/^step-/, "")})` : filePath.split("/").pop();
         return (
           <span key={filePath} className={active === filePath ? styles.activeTab : styles.tab}>
             <button type="button" aria-current={active === filePath} title={filePath} onClick={() => onSelect(filePath)}>

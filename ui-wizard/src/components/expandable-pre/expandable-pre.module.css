@@ -1,0 +1,54 @@
+.wrapper {
+  position: relative;
+}
+
+.pre {
+  overflow: hidden;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgb(136 136 136 / 12%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Fades the cut-off text and holds the button over the lower edge. */
+.overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 96px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 12px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(to bottom, transparent, var(--background) 85%);
+  pointer-events: none;
+}
+
+.overlay button,
+.collapse {
+  pointer-events: auto;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  color: inherit;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--background);
+}
+
+.overlay button:hover,
+.collapse:hover {
+  background: rgb(136 136 136 / 14%);
+}
+
+.collapse {
+  display: block;
+  margin: 8px auto 0;
+}

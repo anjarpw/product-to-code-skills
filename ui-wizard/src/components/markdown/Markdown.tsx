@@ -1,12 +1,88 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { createContext, useContext, type ReactNode } from "react";
 import styles from "./markdown.module.css";
 
 /**
  * Shows Markdown formatted: headings, paragraphs, lists, tables, code, quotes and the usual inline marks.
  * It builds React elements itself, so the text can never inject HTML. It is not a full CommonMark parser.
  */
-export function Markdown({ text }: { text: string }) {
-  return <div className={styles.markdown}>{parseBlocks(stripFrontmatter(text).split(/\r?\n/))}</div>;
+export function Markdown({
+  text,
+  baseDir,
+  onOpenPath,
+  hrefBase,
+}: {
+  text: string;
+  baseDir?: string;
+  onOpenPath?: (path: string) => void;
+  hrefBase?: string;
+}) {
+  return (
+    <LinkContext.Provider value={{ baseDir, onOpenPath, hrefBase }}>
+      <div className={styles.markdown}>{parseBlocks(stripFrontmatter(text).split(/\r?\n/))}</div>
+    </LinkContext.Provider>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Links
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * `baseDir` is the folder of the file being shown, relative to some root (such as `skills/step-1-req-refinement`).
+ * A relative link is translated against it into a path from that root. `onOpenPath` opens that path (a tab);
+ * `hrefBase` links to it as an address instead (a page whose address mirrors the folder).
+ * Without either, a relative link is shown as plain text.
+ */
+const LinkContext = createContext<{ baseDir?: string; onOpenPath?: (path: string) => void; hrefBase?: string }>({});
+
+/** `dir` + `href` as a path from the root, or null when it leads above the root. */
+function translate(dir: string, href: string): string | null {
+  const parts: string[] = [];
+  for (const part of `${dir}/${href.split(/[?#]/)[0]}`.split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") {
+      if (parts.pop() === undefined) return null;
+    } else parts.push(part);
+  }
+  return parts.join("/") || null;
+}
+
+function MdLink({ href, children }: { href: string; children: ReactNode }) {
+  const { baseDir, onOpenPath, hrefBase } = useContext(LinkContext);
+
+  if (/^(https?:\/\/|mailto:)/i.test(href)) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer">
+        {children}
+      </a>
+    );
+  }
+  // Other schemes (such as a script address) and links inside the page are not followed.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("#")) return <>{children}</>;
+
+  const target = baseDir !== undefined && (onOpenPath || hrefBase !== undefined) ? translate(baseDir, href) : null;
+  if (!target) return <>{children}</>;
+  if (!onOpenPath) {
+    return (
+      <a href={`${hrefBase}/${target.split("/").map(encodeURIComponent).join("/")}`} title={`.claude/${target}`}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <a
+      href={`#${target}`}
+      title={`.claude/${target}`}
+      onClick={(event) => {
+        event.preventDefault();
+        onOpenPath!(target);
+      }}
+    >
+      {children}
+    </a>
+  );
 }
 
 const stripFrontmatter = (text: string) => text.replace(/^﻿?---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
@@ -16,7 +92,6 @@ const stripFrontmatter = (text: string) => text.replace(/^﻿?---\r?\n[\s\S]*?\r
 // ---------------------------------------------------------------------------------------------------------------
 
 const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)\s]+\))|(\*[^*\s][^*]*\*)/g;
-const SAFE_URL = /^(https?:\/\/|mailto:|#|\.{0,2}\/)/i;
 
 function inline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -29,15 +104,10 @@ function inline(text: string): ReactNode[] {
     else if (token.startsWith("**")) out.push(<strong key={at}>{inline(token.slice(2, -2))}</strong>);
     else if (token.startsWith("[")) {
       const [, label, url] = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token)!;
-      // Only plain links are followed; anything else, such as a script address, stays as text.
       out.push(
-        SAFE_URL.test(url) ? (
-          <a key={at} href={url} target="_blank" rel="noreferrer">
-            {inline(label)}
-          </a>
-        ) : (
-          token
-        ),
+        <MdLink key={at} href={url}>
+          {inline(label)}
+        </MdLink>,
       );
     } else out.push(<em key={at}>{inline(token.slice(1, -1))}</em>);
     last = at + token.length;

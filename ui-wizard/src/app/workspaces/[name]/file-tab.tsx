@@ -5,8 +5,8 @@ import { JsonView } from "@/components/json-view";
 import { LinkedText } from "@/components/linked-text";
 import { Markdown } from "@/components/markdown/Markdown";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { getFile, getSkill } from "./actions";
-import { isSkillTab, skillOf } from "./open-tab";
+import { getClaudeFile, getFile } from "./actions";
+import { claudePathOf, claudeTab, isClaudeTab, useOpenTab } from "./open-tab";
 import styles from "./workspace.module.css";
 
 /** The parsed value, or undefined when the file is not JSON that can be read. */
@@ -20,12 +20,19 @@ function parseJson(filePath: string, text: string): unknown {
 }
 
 /** The file's path, then what changes how it is shown (a switcher, if any), then a separator line. */
-function FileHeader({ label, children }: { label: string; children?: ReactNode }) {
+function FileHeader({ label, pageHref, children }: { label: string; pageHref?: string; children?: ReactNode }) {
   return (
     <>
       <div className={styles.fileHeader}>
         <p className={styles.filePath}>{label}</p>
-        {children}
+        <div className={styles.headerActions}>
+          {pageHref && (
+            <a href={pageHref} target="_blank" rel="noreferrer" className={styles.openPage}>
+              Open in a new page ↗
+            </a>
+          )}
+          {children}
+        </div>
       </div>
       <hr className={styles.separator} />
     </>
@@ -47,13 +54,13 @@ function Switch({ label, plainLabel, isPlain, onChange }: { label: string; plain
 }
 
 /** A JSON file, formatted for reading or as plain JSON. The choice is remembered for all files. */
-function JsonContent({ filePath, json }: { filePath: string; json: unknown }) {
+function JsonContent({ label, json, pageHref }: { label: string; json: unknown; pageHref?: string }) {
   const [mode, setMode] = useLocalStorage("ui-wizard-json-mode");
   const isPlain = mode === "plain";
 
   return (
     <>
-      <FileHeader label={`.aicontext/${filePath}`}>
+      <FileHeader label={label} pageHref={pageHref}>
         <Switch label="How to show the JSON" plainLabel="Plain JSON" isPlain={isPlain} onChange={(plain) => setMode(plain ? "plain" : "view")} />
       </FileHeader>
       {isPlain ? (
@@ -68,27 +75,32 @@ function JsonContent({ filePath, json }: { filePath: string; json: unknown }) {
 }
 
 /** A Markdown file, formatted for reading or as plain text. */
-function MarkdownContent({ label, text, pageHref }: { label: string; text: string; pageHref?: string }) {
+function MarkdownContent({
+  label,
+  text,
+  pageHref,
+  baseDir,
+}: {
+  label: string;
+  text: string;
+  pageHref?: string;
+  /** The file's folder under `.claude`, so that its relative links can be followed. */
+  baseDir?: string;
+}) {
   const [isPlain, setIsPlain] = useState(false);
+  const openTab = useOpenTab();
 
   return (
     <>
-      <FileHeader label={label}>
-        <div className={styles.headerActions}>
-          {pageHref && (
-            <a href={pageHref} target="_blank" rel="noreferrer" className={styles.openPage}>
-              Open in a new page ↗
-            </a>
-          )}
-          <Switch label="How to show the Markdown" plainLabel="Plain text" isPlain={isPlain} onChange={setIsPlain} />
-        </div>
+      <FileHeader label={label} pageHref={pageHref}>
+        <Switch label="How to show the Markdown" plainLabel="Plain text" isPlain={isPlain} onChange={setIsPlain} />
       </FileHeader>
       {isPlain ? (
         <pre className={styles.fileContent}>
           <LinkedText text={text} />
         </pre>
       ) : (
-        <Markdown text={text} />
+        <Markdown text={text} baseDir={baseDir} onOpenPath={openTab ? (target) => openTab(claudeTab(target)) : undefined} />
       )}
     </>
   );
@@ -100,7 +112,7 @@ export default function FileTab({ rootDirectory, filePath }: { rootDirectory: st
 
   useEffect(() => {
     let isCurrent = true;
-    (isSkillTab(filePath) ? getSkill(skillOf(filePath)) : getFile(rootDirectory, filePath))
+    (isClaudeTab(filePath) ? getClaudeFile(claudePathOf(filePath)) : getFile(rootDirectory, filePath))
       .catch(() => ({ error: "Could not reach the server." }))
       .then((next) => isCurrent && setFile(next));
     return () => {
@@ -111,13 +123,27 @@ export default function FileTab({ rootDirectory, filePath }: { rootDirectory: st
   if (!file) return <p>Opening...</p>;
   if ("error" in file) return <p role="alert">{file.error}</p>;
 
-  if (isSkillTab(filePath)) {
-    const skill = skillOf(filePath);
-    return <MarkdownContent label={`.claude/skills/${skill}/SKILL.md`} text={file.text} pageHref={`/skills/${skill}`} />;
+  // A file of `.claude`: its links are relative to its own folder, and its page is at /agent-claude/<path>.
+  if (isClaudeTab(filePath)) {
+    const claudePath = claudePathOf(filePath);
+    const label = `.claude/${claudePath}`;
+    const pageHref = `/agent-claude/${claudePath.split("/").map(encodeURIComponent).join("/")}`;
+    const claudeJson = parseJson(claudePath, file.text);
+    if (claudeJson !== undefined) return <JsonContent label={label} json={claudeJson} pageHref={pageHref} />;
+    if (claudePath.toLowerCase().endsWith(".md")) {
+      const baseDir = claudePath.split("/").slice(0, -1).join("/");
+      return <MarkdownContent label={label} text={file.text} baseDir={baseDir} pageHref={pageHref} />;
+    }
+    return (
+      <>
+        <FileHeader label={label} pageHref={pageHref} />
+        <pre className={styles.fileContent}>{file.text}</pre>
+      </>
+    );
   }
 
   const json = parseJson(filePath, file.text);
-  if (json !== undefined) return <JsonContent filePath={filePath} json={json} />;
+  if (json !== undefined) return <JsonContent label={`.aicontext/${filePath}`} json={json} />;
   if (filePath.toLowerCase().endsWith(".md")) return <MarkdownContent label={`.aicontext/${filePath}`} text={file.text} />;
 
   return (

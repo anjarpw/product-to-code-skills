@@ -21,7 +21,7 @@ export function StepGoal({ step, text }: { step: GoalStep; text?: string }) {
         <>
           {" "}
           <a
-            href={`/skills/${config.skillLink}`}
+            href={`/agent-claude/skills/${config.skillLink}/SKILL.md`}
             className={styles.skillLink}
             target="_blank"
             rel="noreferrer"
