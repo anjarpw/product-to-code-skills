@@ -1,5 +1,6 @@
 "use client";
 
+import { RunningJob } from "./running-job";
 import { fileGroups } from "@/lib/step-commands/file-groups";
 import { REQUIREMENT_FILE } from "@/lib/step-commands/step-files";
 import type { StatusResult, WorkspaceStatus } from "@/lib/step-commands/workspace-status";
@@ -41,7 +42,7 @@ export default function WorkspaceProgress({ rootDirectory, result, onResult }: P
 
   return (
     <>
-      {job?.state === "running" && <p role="status">⏳ Claude is working on: {job.label}. This can take several minutes.</p>}
+      {job?.state === "running" && <RunningJob job={job} />}
       {job?.state === "failed" && (
         <p role="alert">
           {job.label} failed: {job.message}

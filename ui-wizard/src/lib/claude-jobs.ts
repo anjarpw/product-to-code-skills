@@ -2,6 +2,7 @@ import "server-only";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { composeClaudeCommandArgs } from "./claude-command-prompt";
+import { applyLine, NO_PROGRESS, type Progress } from "./claude-stream";
 import { parseAgentReply, type ClaudeArgs } from "./step-commands/commands";
 import type { Job } from "./step-commands/workspace-status";
 
@@ -45,12 +46,14 @@ function failureReason(stdout: string, stderr: string): string {
 export function startJob({ rootDirectory, label, claude, verify, command = ["claude"] }: JobRequest): boolean {
   const key = keyOf(rootDirectory);
   if (jobs.get(key)?.state === "running") return false;
-  jobs.set(key, { label, state: "running" });
+  const startedAt = Date.now();
+  jobs.set(key, { label, state: "running", startedAt, ...NO_PROGRESS });
 
   const finish = (state: Job["state"], message?: string) => jobs.set(key, { label, state, message });
 
   // The prompt goes in as one argument, without quotes: no shell reads it.
-  const flags = composeClaudeCommandArgs(claude.args, "").slice(0, -1);
+  // The event stream, one line per step, lets the page show what the agent is doing.
+  const flags = composeClaudeCommandArgs({ ...claude.args, "output-format": "stream-json", verbose: true }, "").slice(0, -1);
   const [program, ...leading] = command;
   const child = spawn(program, [...leading, ...flags, claude.query], {
     cwd: key,
@@ -60,7 +63,15 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
 
   let stdout = "";
   let stderr = "";
-  child.stdout.setEncoding("utf8").on("data", (chunk: string) => (stdout += chunk));
+  let progress: Progress = NO_PROGRESS;
+  let pending = "";
+  child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+    stdout += chunk;
+    const lines = (pending + chunk).split("\n");
+    pending = lines.pop() ?? "";
+    for (const line of lines) progress = applyLine(progress, line);
+    if (jobs.get(key)?.state === "running") jobs.set(key, { label, state: "running", startedAt, ...progress });
+  });
   child.stderr.setEncoding("utf8").on("data", (chunk: string) => (stderr += chunk));
   child.on("error", (error) => finish("failed", `Could not start ${program}: ${error.message}`));
   child.on("close", async (code) => {

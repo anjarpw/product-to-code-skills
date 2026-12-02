@@ -62,7 +62,16 @@ export type WorkspaceStatus = {
 };
 
 /** A Claude run started from ui-wizard. */
-export type Job = { label: string; state: "running" | "done" | "failed"; message?: string };
+export type Job = {
+  label: string;
+  state: "running" | "done" | "failed";
+  message?: string;
+  /** Set while running, from the agent's event stream. */
+  startedAt?: number;
+  activity?: string;
+  toolCalls?: number;
+  turns?: number;
+};
 
 /** What the server tells the browser about a workspace. */
 export type StatusResult = { status: WorkspaceStatus; job: Job | null } | { error: string };

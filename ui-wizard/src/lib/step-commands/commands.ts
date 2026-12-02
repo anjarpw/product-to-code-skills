@@ -14,6 +14,7 @@
  * Feed the result to `composeClaudeCommandArgs(args, query)` and run it with cwd `../agents`.
  */
 import type { SettingValue } from "../claude-command-prompt";
+import { resultOf } from "../claude-stream";
 import { REQUIREMENT_FILE, STEPS, countAnswers, latestFile, stepFileName, type StepNumber, type SubStep } from "./step-files";
 import { isWizardStep, replyInstruction, type WizardStep } from "./wizard-step";
 
@@ -380,11 +381,11 @@ export type AgentReply =
   | { kind: "unknown"; text: string };
 
 /**
- * Reads the agent's one-line JSON reply from `--output-format json` (its `result` field).
+ * Reads the agent's one-line JSON reply from `--output-format json` (its `result` field, or the closing `result` event of `stream-json`).
  * Treat it as a claim: confirm that the file named by `wizardStep` now exists in `.aicontext/`.
  */
 export function parseAgentReply(stdout: string): AgentReply {
-  let text = stdout.trim();
+  let text = (resultOf(stdout) ?? stdout).trim();
   try {
     const outer = JSON.parse(text) as { result?: unknown };
     if (typeof outer.result === "string") text = outer.result.trim();
