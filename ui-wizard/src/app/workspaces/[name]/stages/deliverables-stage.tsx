@@ -3,6 +3,7 @@
 import type { WorkspaceStatus } from "@/lib/step-commands/workspace-status";
 import { generateDeliverable } from "../actions";
 import { StatusIcon } from "../status-icon";
+import { StepGoal } from "./step-goal";
 import { Stage, useAction, type StageContext } from "./stage";
 import styles from "../workspace.module.css";
 
@@ -15,6 +16,7 @@ export default function DeliverablesStage({ step4, context }: { step4: Workspace
 
   return (
     <Stage title="Step 4: deliverables" mark="warning">
+      <StepGoal step={4} />
       <ul className={styles.deliverables}>
         {deliverables.map(({ key, label, state }) => (
           <li key={key}>

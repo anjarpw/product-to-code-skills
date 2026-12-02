@@ -7,6 +7,7 @@ import { useWorkspaces } from "@/lib/workspaces";
 import { getDetail } from "./actions";
 import FileSidebar from "./file-sidebar";
 import FileTab from "./file-tab";
+import { OpenTabContext } from "./open-tab";
 import TabBar from "./tab-bar";
 import { useWorkspaceStatus } from "./use-workspace-status";
 import WorkspaceProgress from "./workspace-progress";
@@ -62,6 +63,7 @@ export default function WorkspaceView({ name }: { name: string }) {
           {workspace ? (
             // IDs in the current actions and in the file tabs open their detail.
             <IdDetailProvider load={loadDetail}>
+              <OpenTabContext.Provider value={tabs.open}>
               <TabBar files={tabs.files} active={tabs.active} onSelect={tabs.select} onClose={tabs.close} />
               {/* Hidden rather than removed, so that half-filled answers survive a look at a file. */}
               <div className={styles.content} hidden={tabs.active !== null}>
@@ -72,6 +74,7 @@ export default function WorkspaceView({ name }: { name: string }) {
                   <FileTab key={tabs.active} rootDirectory={workspace.rootDirectory} filePath={tabs.active} />
                 </div>
               )}
+              </OpenTabContext.Provider>
             </IdDetailProvider>
           ) : (
             isLoaded && (

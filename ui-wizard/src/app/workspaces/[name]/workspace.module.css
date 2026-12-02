@@ -8,7 +8,7 @@
 
 .header {
   padding: 12px 16px;
-  border-bottom: 1px solid #888;
+  border-bottom: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -33,7 +33,7 @@
 .sidebar {
   overflow: auto;
   padding: 16px;
-  border-right: 1px solid #888;
+  border-right: 1px solid var(--line);
   font-size: 13px;
 }
 
@@ -47,22 +47,36 @@
   top: 0;
   z-index: 1;
   display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 8px 12px 0;
   overflow-x: auto;
-  background: var(--background);
-  border-bottom: 1px solid #888;
+  background: var(--tab-bar);
 }
 
+/* No borders: the open tab has the page's background, so it joins the content below it. */
 .tab,
 .activeTab {
   display: flex;
+  align-items: center;
   flex-shrink: 0;
-  border-right: 1px solid #888;
-  border-bottom: 2px solid transparent;
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
+  transition: background 0.15s;
+}
+
+.tab {
+  opacity: 0.65;
+}
+
+.tab:hover {
+  opacity: 1;
+  background: rgb(136 136 136 / 14%);
 }
 
 .activeTab {
-  border-bottom-color: var(--foreground);
-  font-weight: bold;
+  background: var(--background);
+  font-weight: 600;
 }
 
 .tabs button,
@@ -75,8 +89,18 @@
 }
 
 .tabs button {
-  padding: 8px 10px;
+  padding: 8px 12px;
   font-size: 13px;
+}
+
+/* The close button sits close to its name, and shows only a quiet x. */
+.tabs button + button {
+  padding: 8px 10px 8px 0;
+  opacity: 0.5;
+}
+
+.tabs button + button:hover {
+  opacity: 1;
 }
 
 /* Setting `display` on .content would otherwise override the hidden attribute. */
@@ -170,7 +194,7 @@
   .sidebar {
     order: 1;
     border-right: 0;
-    border-top: 1px solid #888;
+    border-top: 1px solid var(--line);
   }
 }
 
@@ -246,4 +270,121 @@
 .switch button[aria-pressed="true"] {
   color: var(--background);
   background: var(--foreground);
+}
+
+/* What Claude is doing now: quiet, like a log line. */
+.telemetry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-style: italic;
+  opacity: 0.75;
+}
+
+/* A status as a small uppercase pill. */
+.statusLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.statusDetail {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tag-ink);
+  background: var(--tag-bg);
+  --tag-ink: #4b5563;
+  --tag-bg: rgb(107 114 128 / 15%);
+}
+
+.tag[data-tone="blue"] {
+  --tag-ink: #0369a1;
+  --tag-bg: rgb(56 189 248 / 20%);
+}
+
+.tag[data-tone="green"] {
+  --tag-ink: #15803d;
+  --tag-bg: rgb(22 163 74 / 15%);
+}
+
+.tag[data-tone="orange"] {
+  --tag-ink: #c2410c;
+  --tag-bg: rgb(249 115 22 / 16%);
+}
+
+.tag[data-tone="red"] {
+  --tag-ink: #8a0303;
+  --tag-bg: rgb(138 3 3 / 14%);
+}
+
+/* The file path with its switcher on one line, then a separator before the content. */
+.fileHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filePath {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+
+.separator {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A quiet button that looks like the switcher beside it. */
+.openPage {
+  font-size: 13px;
+  padding: 4px 12px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.openPage:hover {
+  background: rgb(136 136 136 / 14%);
+}
+
+/* The link at the end of a step's description stands out from the text. */
+.skillLink {
+  color: #0369a1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.skillLink:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-color-scheme: dark) {
+  .skillLink {
+    color: #38bdf8;
+  }
 }

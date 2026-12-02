@@ -2,6 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import { getRequirement, saveRequirement } from "../actions";
+import { StepGoal } from "./step-goal";
 import { Stage, useAction, type StageContext } from "./stage";
 
 type Props = { hasFile: boolean; context: StageContext };
@@ -28,11 +29,7 @@ export default function RequirementStage({ hasFile, context }: Props) {
 
   return (
     <Stage title="Step 0: requirement" mark="warning">
-      <p>
-        Describe the product you want to build: who uses it, what they need to do, and any rules or constraints. A rough
-        draft is fine: step 1 asks you about whatever is missing or unclear. Do not include passwords or keys.
-      </p>
-      <p>It is saved as .aicontext/S0-requirement.md and is the input of step 1.</p>
+      <StepGoal step={0} />
       {isOpen ? (
         <form onSubmit={handleSubmit}>
           <textarea

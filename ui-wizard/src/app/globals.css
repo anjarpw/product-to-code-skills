@@ -1,12 +1,18 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* A soft gray for the dividers between panels. */
+  --line: #e5e7eb;
+  /* The strip behind the tabs. */
+  --tab-bar: #f3f4f6;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --line: #2f2f2f;
+    --tab-bar: #171717;
   }
 }
 

@@ -1,3 +1,6 @@
+import Image from "next/image";
+import pin from "@/assets/icons/pin.svg";
+import { isSkillTab, skillOf } from "./open-tab";
 import styles from "./workspace.module.css";
 
 type Props = {
@@ -15,12 +18,12 @@ export default function TabBar({ files, active, onSelect, onClose }: Props) {
     <div className={styles.tabs}>
       <span className={active === null ? styles.activeTab : styles.tab}>
         <button type="button" aria-current={active === null} onClick={() => onSelect(null)}>
-          📌 Current actions
+          <Image src={pin} alt="" width={14} height={14} style={{ verticalAlign: "text-bottom" }} /> Current actions
         </button>
       </span>
 
       {files.map((filePath) => {
-        const name = filePath.split("/").pop();
+        const name = isSkillTab(filePath) ? `SKILL.md (${skillOf(filePath).replace(/^step-/, "")})` : filePath.split("/").pop();
         return (
           <span key={filePath} className={active === filePath ? styles.activeTab : styles.tab}>
             <button type="button" aria-current={active === filePath} title={filePath} onClick={() => onSelect(filePath)}>

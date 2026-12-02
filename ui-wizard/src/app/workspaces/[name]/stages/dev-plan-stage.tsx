@@ -2,6 +2,7 @@
 
 import type { WorkspaceStatus } from "@/lib/step-commands/workspace-status";
 import { generateDevPlan } from "../actions";
+import { StepGoal } from "./step-goal";
 import { Stage, useAction, type StageContext } from "./stage";
 
 export default function DevPlanStage({ step5, context }: { step5: WorkspaceStatus["step5"]; context: StageContext }) {
@@ -10,6 +11,7 @@ export default function DevPlanStage({ step5, context }: { step5: WorkspaceStatu
 
   return (
     <Stage title="Step 5: development plan" mark={isDone ? "complete" : "warning"}>
+      <StepGoal step={5} />
       {isDone ? (
         <p>The plan has been generated.</p>
       ) : (

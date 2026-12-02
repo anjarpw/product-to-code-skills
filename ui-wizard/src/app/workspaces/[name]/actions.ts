@@ -5,6 +5,7 @@ import type { Submissions } from "@/components/wizard/types";
 import { findDefinition } from "@/lib/definition-index";
 import { isLocallyHosted } from "@/lib/only-local";
 import { readAicontextFile } from "@/lib/read-aicontext-file";
+import { readSkill } from "@/lib/read-skill";
 import { setupWorkspace } from "@/lib/setup-workspace";
 import type { Definition } from "@/lib/step-commands/definitions";
 import type { StepNumber } from "@/lib/step-commands/step-files";
@@ -75,6 +76,13 @@ export async function getFile(rootDirectory: string, filePath: string): Promise<
     const text = await readAicontextFile(rootDirectory, filePath);
     return text === null ? { error: "This file cannot be shown: only .md and .json files of .aicontext up to 1 MB can be opened." } : { text };
   });
+}
+
+/** The SKILL.md of one of the step skills, to show in a tab. */
+export async function getSkill(skill: string): Promise<{ text: string } | Failure> {
+  if (!(await isLocallyHosted())) return { error: "Workspaces can only be used from this machine." };
+  const text = await readSkill(skill);
+  return text === null ? { error: "This skill cannot be shown." } : { text };
 }
 
 /** The definition of an ID such as "ENT-001"; `detail` is null when the workspace does not define it. */

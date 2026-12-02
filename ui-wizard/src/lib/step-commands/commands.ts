@@ -15,6 +15,7 @@
  */
 import type { SettingValue } from "../claude-command-prompt";
 import { resultOf } from "../claude-stream";
+import { deliverableConfig, runFlags, substepConfig } from "../configuration";
 import { REQUIREMENT_FILE, STEPS, countAnswers, latestFile, stepFileName, type StepNumber, type SubStep } from "./step-files";
 import { isWizardStep, replyInstruction, type WizardStep } from "./wizard-step";
 
@@ -34,51 +35,12 @@ export type CommandOptions = {
 // Shared pieces
 // ---------------------------------------------------------------------------------------------------------------
 
-/** Stable text for the cached system prompt. Never put file names or counters here. */
-const HEADLESS_PROTOCOL = [
-  "You run headless inside ui-wizard. Nobody can answer you, so never ask the user anything.",
-  "Write only the single file the request names, inside .aicontext/. Never write S*B-* files; ui-wizard owns them.",
-  "Do not edit anything outside .aicontext/. Do not commit.",
-  "Write the file's JSON itself with the Write tool: only the JSON, no code fences. Never write a script or program to build it; none can be run.",
-  "If the files you need are missing or unreadable, write nothing and reply with the error JSON the request names.",
-  "Finish with the one line of JSON that the request asks for, and nothing else.",
-].join(" ");
-
-const STEP_4_PROTOCOL = [
-  "You run headless inside ui-wizard. Nobody can answer you, so never ask the user anything.",
-  "Settle anything left open with the recommended default of the skill, and say which defaults you used.",
-  "Read from .aicontext/. Write only under .aicontext/. Do not commit.",
-  "No program can be run: write every file with the Write tool, and never write a script to build one. Do the skill's checks by reading, and report the checks that need a program as not run.",
-  "If the files you need are missing, write nothing and reply {\"error\":\"<reason>\"}.",
-  "When done, finish with one line of JSON only: {\"done\":\"<file or folder>\"}.",
-].join(" ");
-
-/** Additional flags per step, added as they are. `allowedTools` is added to the default tools. */
-const STEP_PRESETS = {
-  1: { allowedTools: [], "max-turns": 25, "strict-mcp-config": true, "mcp-config": '{"mcpServers":{}}' },
-  2: { allowedTools: ["mcp__cleancode__*"], "max-turns": 40 },
-  3: { allowedTools: ["mcp__cleancode__*", "WebSearch", "WebFetch"], "max-turns": 60 },
-} as const satisfies Record<StepNumber, Record<string, SettingValue | readonly string[]>>;
-
 /**
- * Flags of an agent turn in step 1 to 3. Order matters: composeClaudeCommandArgs puts the prompt after the
- * flags, and --allowedTools and --mcp-config take several values, so a single-value flag must come last.
+ * Flags of an agent turn in step 1 to 3, from configuration.json (`steps.<n>.substeps.<A|C>`).
+ * A is the first round of questions; C concludes or asks more.
  */
-function stepArgs(step: StepNumber, options: CommandOptions = {}): Record<string, SettingValue> {
-  const preset = STEP_PRESETS[step];
-  const tools = ["Read", "Glob", "Grep", "Edit(.aicontext/**)", "Bash(sha256sum *)"];
-  return {
-    ...preset,
-    allowedTools: [...tools, ...preset.allowedTools].join(","),
-    "permission-mode": "dontAsk",
-    "append-system-prompt": HEADLESS_PROTOCOL,
-    "exclude-dynamic-system-prompt-sections": true,
-    "no-session-persistence": true,
-    model: options.model,
-    effort: options.effort,
-    "max-budget-usd": options.maxBudgetUsd,
-    "output-format": "json",
-  };
+function stepArgs(step: StepNumber, subStep: "A" | "C", options: CommandOptions = {}): Record<string, SettingValue> {
+  return runFlags(substepConfig(step, subStep), "wizard", options);
 }
 
 /** Finds an existing file by the naming convention. Throws, so a missing input never starts a paid run. */
@@ -127,7 +89,7 @@ export function generateStep1ForFirstRoundQuestions(files: string[], next: Wizar
     `Write exactly one file: .aicontext/${questions}`,
     replyInstruction([next]),
   ].join("\n");
-  return { args: stepArgs(1, options), query };
+  return { args: stepArgs(1, "A", options), query };
 }
 
 /** 1B: the user's answers are saved. Ask more, or complete. */
@@ -159,7 +121,7 @@ export function generateStep1FinalConclusionOrFollowingQuestionFallback(
     `- final output:   .aicontext/${output}`,
     replyInstruction([{ ...next, subStep: "A" }, next]),
   ].join("\n");
-  return { args: stepArgs(1, options), query };
+  return { args: stepArgs(1, "C", options), query };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -180,7 +142,7 @@ export function generateStep2ForFirstRoundQuestions(files: string[], next: Wizar
     `Write exactly one file: .aicontext/${questions}`,
     replyInstruction([next]),
   ].join("\n");
-  return { args: stepArgs(2, options), query };
+  return { args: stepArgs(2, "A", options), query };
 }
 
 /** 2B: answers saved. Ask follow-ups on dependent topics, or complete. */
@@ -212,7 +174,7 @@ export function generateStep2FinalConclusionOrFollowingQuestionFallback(
     `- final output:   .aicontext/${output}`,
     replyInstruction([{ ...next, subStep: "A" }, next]),
   ].join("\n");
-  return { args: stepArgs(2, options), query };
+  return { args: stepArgs(2, "C", options), query };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -235,7 +197,7 @@ export function generateStep3ForFirstRoundQuestions(files: string[], next: Wizar
     `Write exactly one file: .aicontext/${questions}`,
     replyInstruction([next]),
   ].join("\n");
-  return { args: stepArgs(3, options), query };
+  return { args: stepArgs(3, "A", options), query };
 }
 
 /** 3B: answers saved. Validate the chosen libraries, then ask more or complete. */
@@ -270,7 +232,7 @@ export function generateStep3FinalConclusionOrFollowingQuestionFallback(
     `- final output:   .aicontext/${output}`,
     replyInstruction([{ ...next, subStep: "A" }, next]),
   ].join("\n");
-  return { args: stepArgs(3, options), query };
+  return { args: stepArgs(3, "C", options), query };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -295,14 +257,11 @@ export type Step4Choice = {
 export function generateStep4Command(choice: Step4Choice, files: string[], options: CommandOptions = {}): ClaudeArgs {
   // Each generator reads only what it needs, so the run does not carry the other step files.
   const labels: Record<StepNumber, string> = { 1: "PRD output", 2: "architecture design", 3: "technical guideline" };
-  const needed: Record<Step4Deliverable, StepNumber[]> = {
-    migrations: [2, 3],
-    "api-contract": [2],
-    prototype: [2],
-    "refined-prd": [1],
-    trd: [2, 3],
-  };
-  const inputLines = needed[choice.deliverable].map((step) => `${labels[step]}: .aicontext/${find(step, "C", files)}`);
+  const run = deliverableConfig(choice.deliverable);
+  const inputLines = (run.needs ?? []).map((step) => {
+    const stepNumber = step as StepNumber;
+    return `${labels[stepNumber]}: .aicontext/${find(stepNumber, "C", files)}`;
+  });
 
   const skillArguments = [choice.deliverable, choice.dialect, choice.apiFormat].filter(Boolean).join(" ");
   const query = [
@@ -314,24 +273,7 @@ export function generateStep4Command(choice: Step4Choice, files: string[], optio
     ...inputLines,
   ].join("\n");
 
-  const args: Record<string, SettingValue> = {
-    allowedTools: [
-      "Read", "Glob", "Grep", "Edit(.aicontext/**)", "Bash(sha256sum *)",
-      "Skill(step-4-deliverables-migrations)", "Skill(step-4-deliverables-api-contract)", "Skill(step-4-deliverables-prototype)",
-      "Skill(step-4-deliverables-refined-prd)", "Skill(step-4-deliverables-trd)",
-    ].join(","),
-    "strict-mcp-config": true,
-    "mcp-config": '{"mcpServers":{}}',
-    "permission-mode": "dontAsk",
-    "max-turns": 60,
-    "append-system-prompt": STEP_4_PROTOCOL,
-    "exclude-dynamic-system-prompt-sections": true,
-    "no-session-persistence": true,
-    model: options.model,
-    effort: options.effort,
-    "max-budget-usd": options.maxBudgetUsd,
-    "output-format": "json",
-  };
+  const args = runFlags(run, "generator", options);
   return { args, query };
 }
 
@@ -341,7 +283,7 @@ export function generateStep4Command(choice: Step4Choice, files: string[], optio
 
 /** One call writes the whole plan. Needs the results of steps 1 to 3. */
 export function generateStep5Command(files: string[], options: CommandOptions = {}): ClaudeArgs {
-  const inputs = ([1, 2, 3] as const).map((step) => `.aicontext/${find(step, "C", files)}`);
+  const inputs = (substepConfig(5, "run").needs ?? []).map((step) => `.aicontext/${find(step as StepNumber, "C", files)}`);
   const query = [
     `/step-5-dev-plan all`,
     `Write the whole development plan. Use the skill's recommended default for anything still open.`,
@@ -351,20 +293,7 @@ export function generateStep5Command(files: string[], options: CommandOptions = 
     `Inputs: ${inputs.join(", ")}`,
   ].join("\n");
 
-  const args: Record<string, SettingValue> = {
-    allowedTools: ["Read", "Glob", "Grep", "Edit(.aicontext/**)", "Bash(sha256sum *)"].join(","),
-    "strict-mcp-config": true,
-    "mcp-config": '{"mcpServers":{}}',
-    "permission-mode": "dontAsk",
-    "max-turns": 200,
-    "append-system-prompt": STEP_4_PROTOCOL,
-    "exclude-dynamic-system-prompt-sections": true,
-    "no-session-persistence": true,
-    model: options.model,
-    effort: options.effort,
-    "max-budget-usd": options.maxBudgetUsd,
-    "output-format": "json",
-  };
+  const args = runFlags(substepConfig(5, "run"), "generator", options);
   return { args, query };
 }
 

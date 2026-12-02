@@ -2,6 +2,7 @@
  * The chronological check of a workspace: setup, then steps 1 to 3 in order, then the step 4 checklist,
  * then step 5. Pure rules over a snapshot of the folder; reading the disk is done elsewhere.
  */
+import { stepConfig } from "../configuration";
 import { REQUIREMENT_FILE, STEPS, filesOfStep, type StepNumber } from "./step-files";
 
 /** A file as the server found it. */
@@ -36,6 +37,8 @@ export type StepStatus = {
   step: StepNumber;
   state: StepState;
   detail: string;
+  /** For a step that is not done: whether anything has been written for it yet. */
+  progress?: "not-started" | "in-progress";
   /** What to do now, in words. Only the first unfinished step has one. */
   action?: string;
   /** What that action is: run the agent, or answer the questions in `file`. */
@@ -141,15 +144,16 @@ function checkStep(step: StepNumber, snapshot: WorkspaceSnapshot): StepStatus {
       step,
       state: "todo",
       detail: "Not started.",
+      progress: "not-started",
       action: needsRequirement ? `Add the requirement (${REQUIREMENT_FILE})` : "Run the agent to write the first questions",
       next: needsRequirement ? undefined : "run",
     };
   }
   if (latest.subStep === "A") {
-    return { step, state: "todo", detail: `Questions waiting: ${latest.name}`, action: "Answer the questions", next: "answer", file: latest.name };
+    return { step, state: "todo", detail: `Questions waiting: ${latest.name}`, progress: "in-progress", action: "Answer the questions", next: "answer", file: latest.name };
   }
   if (latest.subStep === "B") {
-    return { step, state: "todo", detail: `Answers saved: ${latest.name}`, action: "Run the agent to conclude or ask more", next: "run" };
+    return { step, state: "todo", detail: `Answers saved: ${latest.name}`, progress: "in-progress", action: "Run the agent to conclude or ask more", next: "run" };
   }
   return { step, ...checkResult(step, latest.name, snapshot) };
 }
@@ -168,8 +172,10 @@ function checkSteps(snapshot: WorkspaceSnapshot): StepStatus[] {
   });
 }
 
-/** The step 4 deliverables that step 5 reads. */
-const STEP_5_NEEDS: DeliverableKey[] = ["api-contract", "migrations"];
+/** The step 4 deliverables that step 5 reads, from configuration.json (`requiredForStep5`). */
+const STEP_5_NEEDS = Object.entries(stepConfig(4).deliverables ?? {})
+  .filter(([, deliverable]) => deliverable.requiredForStep5)
+  .map(([key]) => key as DeliverableKey);
 
 const SQL_DATABASE = /postgres|mysql|maria|sqlite|sql ?server|mssql|oracle/i;
 const nonEmpty = (value: unknown) => Array.isArray(value) && value.length > 0;

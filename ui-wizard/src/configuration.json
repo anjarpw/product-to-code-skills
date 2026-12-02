@@ -1,0 +1,252 @@
+{
+  "_about": "One place for what each step is (setup first, then steps 0 to 5), which skills and model it uses, and how its `claude -p` command runs. Substeps: A = the agent asks, B = the user answers (no agent), C = the agent concludes or asks more. `model`, `effort` and `maxBudgetUsd` are recommendations; null leaves them to the Claude CLI. `flags` are CLI flags without the leading --, `allowedTools` is added to common.allowedTools.",
+
+  "common": {
+    "allowedTools": ["Read", "Glob", "Grep", "Edit(.aicontext/**)", "Bash(sha256sum *)"],
+    "flags": {
+      "permission-mode": "dontAsk",
+      "exclude-dynamic-system-prompt-sections": true,
+      "no-session-persistence": true,
+      "output-format": "json"
+    },
+    "protocols": {
+      "wizard": "You run headless inside ui-wizard. Nobody can answer you, so never ask the user anything. Write only the single file the request names, inside .aicontext/. Never write S*B-* files; ui-wizard owns them. Do not edit anything outside .aicontext/. Do not commit. Write the file's JSON itself with the Write tool: only the JSON, no code fences. Never write a script or program to build it; none can be run. If the files you need are missing or unreadable, write nothing and reply with the error JSON the request names. Finish with the one line of JSON that the request asks for, and nothing else.",
+      "generator": "You run headless inside ui-wizard. Nobody can answer you, so never ask the user anything. Settle anything left open with the recommended default of the skill, and say which defaults you used. Read from .aicontext/. Write only under .aicontext/. Do not commit. No program can be run: write every file with the Write tool, and never write a script to build one. Do the skill's checks by reading, and report the checks that need a program as not run. If the files you need are missing, write nothing and reply {\"error\":\"<reason>\"}. When done, finish with one line of JSON only: {\"done\":\"<file or folder>\"}."
+    }
+  },
+
+  "messages": {
+    "redo": "The input changed or this result is not valid, so the agent will build the step again."
+  },
+
+  "steps": {
+    "setup": {
+      "title": "Setup",
+      "description": "We prepare your project folder so the agent has what it needs: the skills, rules and reference guides are copied into .claude/, and an empty .aicontext/ folder is created, where every question, answer and result of the steps is saved. Anything that already exists in your project is left as it is, so it is safe to run again.",
+      "skillLink": null,
+      "substeps": {
+        "setup": {
+          "label": "Create the folders",
+          "actor": "user",
+          "description": "You press the button and ui-wizard copies .claude/ into the project and creates .aicontext/. No agent runs.",
+          "skills": []
+        }
+      }
+    },
+
+    "0": {
+      "title": "Requirement",
+      "description": "Describe the product you want to build: who uses it, what they need to do, and any rules or constraints. A rough draft is fine, because step 1 asks about whatever is missing or unclear. Do not include passwords or keys. It is saved as .aicontext/S0-requirement.md and is the input of step 1.",
+      "skillLink": "step-1-req-refinement",
+      "substeps": {
+        "S0": {
+          "label": "Write the requirement",
+          "actor": "user",
+          "description": "You paste or write the requirement and ui-wizard saves it as S0-requirement.md. No agent runs.",
+          "skills": []
+        }
+      }
+    },
+
+    "1": {
+      "title": "Requirement refinement",
+      "description": "We analyze your idea and ask the questions that make the requirement solid: gaps, contradictions, who the users are and how the business splits into domains. Once you have answered, the agent writes a clear requirement model with actors, entities, user stories and acceptance criteria. This can take a few minutes.",
+      "skillLink": "step-1-req-refinement",
+      "substeps": {
+        "A": {
+          "label": "Ask the first questions",
+          "actor": "agent",
+          "description": "Reads the requirement and writes the questions about what it leaves open or unclear.",
+          "skills": ["step-1-req-refinement", "general-questioner"],
+          "model": "sonnet",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": [],
+          "flags": { "max-turns": 25, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        },
+        "B": {
+          "label": "Answer the questions",
+          "actor": "user",
+          "description": "You answer in the form and ui-wizard saves the answers. No agent runs.",
+          "skills": []
+        },
+        "C": {
+          "label": "Conclude or ask more",
+          "actor": "agent",
+          "description": "We read your answers and decide whether anything is still unclear. If so, the agent asks a few follow-up questions; if not, it writes the final result for this step.",
+          "skills": ["step-1-req-refinement", "general-questioner"],
+          "model": "sonnet",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": [],
+          "flags": { "max-turns": 25, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        }
+      }
+    },
+
+    "2": {
+      "title": "Software architecture",
+      "description": "We read the refined requirements and ask about the choices that are expensive to change later: the frontend and backend stack, database, authentication, deployment and code structure. Once you have answered, the agent designs the layers, use cases, data model and API contract.",
+      "skillLink": "step-2-architecture",
+      "substeps": {
+        "A": {
+          "label": "Ask the stack questions",
+          "actor": "agent",
+          "description": "Reads the requirement model and writes the stack and architecture questions, with options from the cleancode MCP server.",
+          "skills": ["step-2-architecture", "general-questioner"],
+          "model": "sonnet",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": ["mcp__cleancode__*"],
+          "flags": { "max-turns": 40 }
+        },
+        "B": {
+          "label": "Answer the questions",
+          "actor": "user",
+          "description": "You answer in the form and ui-wizard saves the answers. No agent runs.",
+          "skills": []
+        },
+        "C": {
+          "label": "Conclude or ask more",
+          "actor": "agent",
+          "description": "We read your answers and decide whether anything is still unclear. If so, the agent asks a few follow-up questions; if not, it writes the final result for this step.",
+          "skills": ["step-2-architecture", "general-questioner"],
+          "model": "opus",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": ["mcp__cleancode__*"],
+          "flags": { "max-turns": 40 }
+        }
+      }
+    },
+
+    "3": {
+      "title": "Technical implementation",
+      "description": "We read the requirements and the architecture and ask which libraries, scaffold and conventions you prefer for each concern, such as ORM, validation and testing. Each choice is checked on the web for maintenance, security and compatibility before the agent writes the coding guidelines and quality gates.",
+      "skillLink": "step-3-implementation-detail",
+      "substeps": {
+        "A": {
+          "label": "Ask the library questions",
+          "actor": "agent",
+          "description": "Reads the requirement model and the architecture and writes one question per aspect, with options from the cleancode MCP server.",
+          "skills": ["step-3-implementation-detail", "general-questioner"],
+          "model": "sonnet",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": ["mcp__cleancode__*", "WebSearch", "WebFetch"],
+          "flags": { "max-turns": 60 }
+        },
+        "B": {
+          "label": "Choose the libraries",
+          "actor": "user",
+          "description": "You choose in the form and ui-wizard saves the answers. No agent runs.",
+          "skills": []
+        },
+        "C": {
+          "label": "Validate, then conclude or ask more",
+          "actor": "agent",
+          "description": "We read your choices, check each library on the web, and either ask follow-ups about the ones that fail or write the coding guidelines and quality gates.",
+          "skills": ["step-3-implementation-detail", "general-questioner"],
+          "model": "sonnet",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": ["mcp__cleancode__*", "WebSearch", "WebFetch"],
+          "flags": { "max-turns": 60 }
+        }
+      }
+    },
+
+    "4": {
+      "title": "Supporting documents",
+      "description": "We turn the design into documents and files you can use right away: the API contract, SQL migrations, a clickable prototype, a refined requirement document and a technical requirement document. Each one is generated separately, so make only the ones you need. The API contract and the migrations are required before step 5.",
+      "skillLink": "step-4-deliverables",
+      "deliverables": {
+        "migrations": {
+          "label": "Migration scripts",
+          "actor": "agent",
+          "description": "SQL migrations (up, down and a development seed) for the chosen database, built from the data model.",
+          "skills": ["step-4-deliverables", "step-4-deliverables-migrations"],
+          "needs": [2, 3],
+          "requiredForStep5": true,
+          "model": "sonnet",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": ["Skill(step-4-deliverables-migrations)"],
+          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        },
+        "api-contract": {
+          "label": "API contract",
+          "actor": "agent",
+          "description": "An OpenAPI, Swagger or Postman description of every endpoint, built from the design's API and DTOs.",
+          "skills": ["step-4-deliverables", "step-4-deliverables-api-contract"],
+          "needs": [2],
+          "requiredForStep5": true,
+          "model": "sonnet",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": ["Skill(step-4-deliverables-api-contract)"],
+          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        },
+        "prototype": {
+          "label": "Prototype",
+          "actor": "agent",
+          "description": "Clickable HTML pages with sample data when there is a frontend, or a small mock API service when there is only a backend, with a short README.",
+          "skills": ["step-4-deliverables", "step-4-deliverables-prototype"],
+          "needs": [2],
+          "requiredForStep5": false,
+          "model": "sonnet",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": ["Skill(step-4-deliverables-prototype)"],
+          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        },
+        "refined-prd": {
+          "label": "Refined PRD",
+          "actor": "agent",
+          "description": "A readable requirement document with no technology, rendered from the requirement model.",
+          "skills": ["step-4-deliverables", "step-4-deliverables-refined-prd"],
+          "needs": [1],
+          "requiredForStep5": false,
+          "model": "haiku",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": ["Skill(step-4-deliverables-refined-prd)"],
+          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        },
+        "trd": {
+          "label": "Technical requirement document",
+          "actor": "agent",
+          "description": "One document of every technical decision: architecture, data model, API, libraries and conventions.",
+          "skills": ["step-4-deliverables", "step-4-deliverables-trd"],
+          "needs": [2, 3],
+          "requiredForStep5": false,
+          "model": "sonnet",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": ["Skill(step-4-deliverables-trd)"],
+          "flags": { "max-turns": 60, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        }
+      }
+    },
+
+    "5": {
+      "title": "Task planning",
+      "description": "We break the whole design into a development plan: an epic, one story per requirement, tasks for the backend and frontend, and sub-tasks that are each one small commit that compiles and passes the tests. The plan comes with a CSV you can import into Jira.",
+      "skillLink": "step-5-dev-plan",
+      "substeps": {
+        "run": {
+          "label": "Write the plan",
+          "actor": "agent",
+          "description": "Reads the requirement model, the architecture, the guidelines, the API contract and the migrations, and writes the plan as one file per task plus a Jira CSV.",
+          "skills": ["step-5-dev-plan"],
+          "needs": [1, 2, 3],
+          "model": "opus",
+          "effort": null,
+          "maxBudgetUsd": null,
+          "allowedTools": [],
+          "flags": { "max-turns": 200, "strict-mcp-config": true, "mcp-config": "{\"mcpServers\":{}}" }
+        }
+      }
+    }
+  }
+}

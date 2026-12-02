@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Job } from "@/lib/step-commands/workspace-status";
+import styles from "./workspace.module.css";
 
 const minutes = (ms: number) => {
   const seconds = Math.max(0, Math.floor(ms / 1000));
@@ -17,7 +18,7 @@ export function RunningJob({ job }: { job: Job }) {
   }, []);
 
   return (
-    <div role="status">
+    <div role="status" className={styles.telemetry}>
       <p>
         ⏳ Claude is working on: {job.label}
         {job.startedAt && <> ({minutes(now - job.startedAt)})</>}
