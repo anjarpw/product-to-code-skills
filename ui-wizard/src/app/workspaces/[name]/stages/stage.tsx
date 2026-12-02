@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import type { StatusResult } from "@/lib/step-commands/workspace-status";
 import { unreachable } from "../use-workspace-status";
 import { StatusIcon, type StatusKind } from "../status-icon";
@@ -14,13 +14,18 @@ export type StageContext = {
   onResult: (result: StatusResult) => void;
 };
 
+/** The sentence a stage shows under its heading, set by whoever shows the stage. */
+export const NarrationContext = createContext<string | undefined>(undefined);
+
 /** One stage of the pipeline. */
 export function Stage({ title, mark, children }: { title: string; mark: StatusKind; children: ReactNode }) {
+  const narration = useContext(NarrationContext);
   return (
     <section className={styles.stage}>
       <h2>
         <StatusIcon kind={mark} /> {title}
       </h2>
+      {narration && <p className={styles.narration}>{narration}</p>}
       {children}
     </section>
   );

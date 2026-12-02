@@ -60,7 +60,13 @@ export type WorkspaceStatus = {
   /** Files directly in `.aicontext/`. */
   files: AicontextFile[];
   steps: StepStatus[];
-  step4: { isUnlocked: boolean; deliverables: Deliverable[]; files: AicontextFile[] };
+  step4: {
+    isUnlocked: boolean;
+    deliverables: Deliverable[];
+    files: AicontextFile[];
+    /** True when every deliverable that step 5 reads is made or not needed. The others are optional. */
+    isRequiredDone: boolean;
+  };
   step5: { isUnlocked: boolean; isDone: boolean; files: AicontextFile[] };
 };
 
@@ -72,6 +78,8 @@ export type Job = {
   /** Set while running, from the agent's event stream. */
   startedAt?: number;
   activity?: string;
+  /** The latest distinct activities, oldest first. */
+  recent?: string[];
   toolCalls?: number;
   turns?: number;
 };
@@ -215,17 +223,16 @@ export function checkWorkspace(snapshot: WorkspaceSnapshot): WorkspaceStatus {
   const steps = checkSteps(snapshot);
   const areStepsDone = missingSetup.length === 0 && steps.every((status) => status.state === "done");
   const deliverables = checkDeliverables(snapshot);
+  const isRequiredDone = deliverables.every((deliverable) => !STEP_5_NEEDS.includes(deliverable.key) || deliverable.state !== "missing");
 
   return {
     missingSetup,
     files: snapshot.files,
     steps,
-    step4: { isUnlocked: areStepsDone, deliverables, files: snapshot.deliverables },
+    step4: { isUnlocked: areStepsDone, deliverables, files: snapshot.deliverables, isRequiredDone },
     step5: {
       // Step 5 reads only the API contract and the migrations from step 4; the other deliverables are optional.
-      isUnlocked:
-        areStepsDone &&
-        deliverables.every((deliverable) => !STEP_5_NEEDS.includes(deliverable.key) || deliverable.state !== "missing"),
+      isUnlocked: areStepsDone && isRequiredDone,
       isDone: namesOf(snapshot.devPlan).includes("index.md"),
       files: snapshot.devPlan,
     },

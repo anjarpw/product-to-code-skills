@@ -47,7 +47,16 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
   const key = keyOf(rootDirectory);
   if (jobs.get(key)?.state === "running") return false;
   const startedAt = Date.now();
-  jobs.set(key, { label, state: "running", startedAt, ...NO_PROGRESS });
+  const running = (progress: Progress): Job => ({
+    label,
+    state: "running",
+    startedAt,
+    activity: progress.activity,
+    recent: progress.recent,
+    toolCalls: progress.toolCalls,
+    turns: progress.turns,
+  });
+  jobs.set(key, running(NO_PROGRESS));
 
   const finish = (state: Job["state"], message?: string) => jobs.set(key, { label, state, message });
 
@@ -70,7 +79,7 @@ export function startJob({ rootDirectory, label, claude, verify, command = ["cla
     const lines = (pending + chunk).split("\n");
     pending = lines.pop() ?? "";
     for (const line of lines) progress = applyLine(progress, line);
-    if (jobs.get(key)?.state === "running") jobs.set(key, { label, state: "running", startedAt, ...progress });
+    if (jobs.get(key)?.state === "running") jobs.set(key, running(progress));
   });
   child.stderr.setEncoding("utf8").on("data", (chunk: string) => (stderr += chunk));
   child.on("error", (error) => finish("failed", `Could not start ${program}: ${error.message}`));

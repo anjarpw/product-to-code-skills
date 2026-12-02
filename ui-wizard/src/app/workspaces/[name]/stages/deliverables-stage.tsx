@@ -22,7 +22,10 @@ function DeliverableRow({ item: { key, label, state }, context, pending, start }
     <li>
       <strong className={styles.deliverableName}>
         <StatusIcon kind={KINDS[state]} /> {label}
-        {state === "not-needed" && " (not needed for this design)"}
+        {state === "not-needed" && " (not needed for this design)"}{" "}
+        <span className={styles.tag} data-tone={run.requiredForStep5 ? "orange" : "gray"}>
+          {run.requiredForStep5 ? "Required for step 5" : "Optional"}
+        </span>
       </strong>
       {/* What this action does, and the skill it starts from: each deliverable has its own. */}
       <ActionGoal action={run} />
@@ -44,7 +47,7 @@ export default function DeliverablesStage({ step4, context }: { step4: Workspace
   const { deliverables } = step4;
 
   return (
-    <Stage title="Step 4: deliverables" mark="warning">
+    <Stage title="Step 4: deliverables" mark={step4.isRequiredDone ? "complete" : "warning"}>
       <p>{stepConfig(4).intro}</p>
       <ul className={styles.deliverables}>
         {deliverables.map((item) => (

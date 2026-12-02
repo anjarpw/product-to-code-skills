@@ -5,6 +5,8 @@ import type { StatusResult } from "@/lib/step-commands/workspace-status";
 import { getWorkspaceStatus } from "./actions";
 
 const POLL_MS = 5000;
+/** While Claude runs, so that what it is doing stays close to what it is doing now. */
+const RUNNING_POLL_MS = 1500;
 
 export const unreachable = (): StatusResult => ({ error: "Could not reach the server." });
 
@@ -25,7 +27,8 @@ export function useWorkspaceStatus(rootDirectory: string | undefined) {
       const next = await getWorkspaceStatus(dir).catch(unreachable);
       if (!isCurrent) return;
       setResult(next);
-      timer = setTimeout(poll, POLL_MS, dir);
+      const isRunning = "status" in next && next.job?.state === "running";
+      timer = setTimeout(poll, isRunning ? RUNNING_POLL_MS : POLL_MS, dir);
     }
 
     poll(rootDirectory);

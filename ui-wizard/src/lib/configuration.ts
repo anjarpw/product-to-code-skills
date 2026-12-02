@@ -25,6 +25,8 @@ export type RunConfig = {
 
 export type StepConfig = {
   title: string;
+  /** What the page says about the step when it is locked, in progress or complete. */
+  narration?: { locked?: string; inProgress?: string; complete?: string };
   /** Step 4 only: what the checklist of deliverables is for. Every other text is on the action it belongs to. */
   intro?: string;
   substeps?: Record<string, RunConfig>;

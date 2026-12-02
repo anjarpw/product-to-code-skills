@@ -66,7 +66,7 @@ export function fileGroups(status: WorkspaceStatus): FileGroup[] {
     {
       id: "step-4",
       title: "Step 4:\nsupporting documents",
-      state: state(step4.isUnlocked, step4.deliverables.every((deliverable) => deliverable.state !== "missing")),
+      state: state(step4.isUnlocked, step4.isRequiredDone),
       files: listed(step4.files, "step-4-deliverables/"),
     },
     { id: "step-5", title: "Step 5:\nTask Planning", state: state(step5.isUnlocked, step5.isDone), files: listed(step5.files, "step-5-dev-plan/") },
@@ -76,3 +76,7 @@ export function fileGroups(status: WorkspaceStatus): FileGroup[] {
   if (others.length > 0) groups.push({ id: "other", title: "Other files", files: listed(files.filter((file) => others.includes(file.name))) });
   return groups;
 }
+
+/** The step to work on: the first that is not complete, or the last when all are. */
+export const currentStepOf = (status: WorkspaceStatus): GroupId =>
+  fileGroups(status).find((group) => group.state && group.state !== "complete")?.id ?? "step-5";

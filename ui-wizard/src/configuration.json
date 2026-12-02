@@ -1,5 +1,5 @@
 {
-  "_about": "One place for every action of the wizard (setup first, then steps 0 to 5): what it does (`description`, shown to the user before the action), the single SKILL.md it starts from (`skill`, which may refer to other skills), and how its `claude -p` command runs. Substeps: A = the agent asks, B = the user answers (no agent), C = the agent concludes or asks more. `model` and `effort` are the recommended levels, which the user can change before a run (the choices are under `choices`); `maxBudgetUsd` null leaves the budget to the Claude CLI. `flags` are CLI flags without the leading --, `allowedTools` is added to common.allowedTools.",
+  "_about": "One place for every action of the wizard (setup first, then steps 0 to 5): what it does (`description`, shown to the user before the action), the single SKILL.md it starts from (`skill`, which may refer to other skills), and how its `claude -p` command runs. Substeps: A = the agent asks, B = the user answers (no agent), C = the agent concludes or asks more. `model` and `effort` are the recommended levels, which the user can change before a run (the choices are under `choices`); `maxBudgetUsd` null leaves the budget to the Claude CLI. Each step has three `narration` texts, shown for the step when it is locked, in progress or complete (the actions of a step have their own `description`). `flags` are CLI flags without the leading --, `allowedTools` is added to common.allowedTools.",
 
   "choices": {
     "models": [
@@ -37,6 +37,10 @@
   "steps": {
     "setup": {
       "title": "Setup",
+      "narration": {
+        "inProgress": "Setup prepares your project folder. It takes one click.",
+        "complete": "Congratulations! Your project folder is ready: the skills are installed in .claude/ and every result will be saved in .aicontext/."
+      },
       "substeps": {
         "setup": {
           "label": "Create the folders",
@@ -49,6 +53,11 @@
 
     "0": {
       "title": "Requirement",
+      "narration": {
+        "locked": "Locked: finish the setup first, so there is a folder to save your requirement in.",
+        "inProgress": "Your requirement is the starting point of everything else. Write it down, and step 1 will work from it.",
+        "complete": "Congratulations! Your requirement is saved. It is the input of step 1."
+      },
       "substeps": {
         "S0": {
           "label": "Write the requirement",
@@ -61,6 +70,11 @@
 
     "1": {
       "title": "Requirement refinement",
+      "narration": {
+        "locked": "Locked: step 1 works from your requirement, so write it in step 0 first.",
+        "inProgress": "Step 1 is in progress: we refine your requirement by asking questions until it is solid.",
+        "complete": "Congratulations! Your requirement is now a clear model of actors, entities, user stories and acceptance criteria."
+      },
       "substeps": {
         "A": {
           "label": "Ask the first questions",
@@ -95,6 +109,11 @@
 
     "2": {
       "title": "Software architecture",
+      "narration": {
+        "locked": "Locked: step 2 designs the architecture from the refined requirement, so step 1 must be complete first.",
+        "inProgress": "Step 2 is in progress: we choose the stack with you and design the architecture.",
+        "complete": "Congratulations! Your architecture is designed: layers, use cases, data model and API contract."
+      },
       "substeps": {
         "A": {
           "label": "Ask the stack questions",
@@ -129,6 +148,11 @@
 
     "3": {
       "title": "Technical implementation",
+      "narration": {
+        "locked": "Locked: step 3 picks libraries inside the architecture, so step 2 must be complete first.",
+        "inProgress": "Step 3 is in progress: we choose libraries, a scaffold and conventions with you.",
+        "complete": "Congratulations! Your libraries, scaffold, conventions and quality gates are chosen."
+      },
       "substeps": {
         "A": {
           "label": "Ask the library questions",
@@ -163,6 +187,10 @@
 
     "4": {
       "title": "Supporting documents",
+      "narration": {
+        "locked": "Locked: the supporting documents are generated from the design, so steps 1 to 3 must be complete first.",
+        "inProgress": "Step 4 is in progress: generate the documents you need. The API contract and the migrations are required before step 5."
+      },
       "intro": "Generate the documents and files you need from the design. Each one is its own action with its own skill, so make only the ones you want. The API contract and the migrations are required before step 5.",
       "deliverables": {
         "migrations": {
@@ -235,6 +263,11 @@
 
     "5": {
       "title": "Task planning",
+      "narration": {
+        "locked": "Locked: the plan needs the design from steps 1 to 3, and the API contract and the migrations from step 4.",
+        "inProgress": "Step 5 is in progress: we break the design into small tasks, each one commit.",
+        "complete": "Congratulations! Your development plan is ready: stories, tasks and sub-tasks, plus a CSV for Jira."
+      },
       "substeps": {
         "run": {
           "label": "Write the plan",

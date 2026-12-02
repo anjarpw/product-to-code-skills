@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
+import type { GroupId } from "@/lib/step-commands/file-groups";
 import { IdDetailProvider } from "@/components/id-detail";
 import { useWorkspaces } from "@/lib/workspaces";
 import { getDetail } from "./actions";
@@ -44,6 +45,12 @@ export default function WorkspaceView({ name }: { name: string }) {
   // One poll feeds both the sidebar and the main panel.
   const [result, setResult] = useWorkspaceStatus(workspace?.rootDirectory);
   const tabs = useFileTabs();
+  // The step the user clicked in the sidebar; null follows the step that is current.
+  const [viewedStep, setViewedStep] = useState<GroupId | null>(null);
+  const showStep = (id: GroupId | null) => {
+    setViewedStep(id);
+    tabs.select(null);
+  };
   const rootDirectory = workspace?.rootDirectory ?? "";
   const loadDetail = useCallback((id: string) => getDetail(rootDirectory, id), [rootDirectory]);
 
@@ -57,7 +64,7 @@ export default function WorkspaceView({ name }: { name: string }) {
 
       <div className={styles.body}>
         <aside className={styles.sidebar}>
-          {result && "status" in result && <FileSidebar status={result.status} active={tabs.active} onOpen={tabs.open} />}
+          {result && "status" in result && <FileSidebar status={result.status} active={tabs.active} onOpen={tabs.open} viewedStep={viewedStep} onSelectStep={showStep} />}
         </aside>
 
         <main className={styles.main}>
@@ -71,7 +78,7 @@ export default function WorkspaceView({ name }: { name: string }) {
                 <div className={styles.pageLinkRow}>
                   <OpenPageLink href={`/workspaces/${encodeURIComponent(name)}`} />
                 </div>
-                <WorkspaceProgress rootDirectory={workspace.rootDirectory} result={result} onResult={setResult} />
+                <WorkspaceProgress rootDirectory={workspace.rootDirectory} result={result} onResult={setResult} viewedStep={viewedStep} onViewStep={setViewedStep} />
               </div>
               {tabs.active !== null && (
                 <div className={styles.fileView}>

@@ -582,3 +582,77 @@
     transform: rotate(360deg);
   }
 }
+
+/* The activities before the current one, fading with age. */
+.recent {
+  list-style: none;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  opacity: 0.6;
+  font-size: 11px;
+}
+
+.recent li {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A step heading in the sidebar: it reads as a heading, and shows that it can be clicked. */
+.stepLink {
+  font: inherit;
+  text-transform: inherit;
+  text-align: left;
+  white-space: pre-line;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.stepLink:hover {
+  text-decoration: underline;
+}
+
+.stepLink[aria-current="step"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* One sentence under a stage's heading, telling where the step stands. */
+.narration {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+/* A button that reads as a link: it opens a result or goes back to a step. */
+.resultLink,
+.revisit {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0369a1;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.resultLink:hover,
+.revisit:hover {
+  text-decoration: underline;
+}
+
+.revisit {
+  align-self: flex-start;
+}
+
+@media (prefers-color-scheme: dark) {
+  .resultLink,
+  .revisit {
+    color: #38bdf8;
+  }
+}

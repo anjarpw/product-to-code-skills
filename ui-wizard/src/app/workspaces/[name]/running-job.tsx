@@ -50,11 +50,16 @@ export function RunningJob({ job }: { job: Job }) {
             {elapsed && <span className={styles.jobTimer}>{elapsed}</span>}
           </p>
           <div className={styles.telemetry}>
-            {job.activity && <p>{job.activity}</p>}
-            {!!job.toolCalls && (
-              <p>
-                {job.toolCalls} tool calls, {job.turns} turns
-              </p>
+            <p>{job.activity ?? "Waiting for Claude to start"}</p>
+            <p>
+              {job.toolCalls ?? 0} tool calls, {job.turns ?? 0} turns
+            </p>
+            {!!job.recent?.length && (
+              <ul className={styles.recent} aria-label="Latest activity">
+                {job.recent.slice(0, -1).map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
             )}
           </div>
           <p className={styles.jobNote}>This can take several minutes. You can hide this box; the work continues.</p>
